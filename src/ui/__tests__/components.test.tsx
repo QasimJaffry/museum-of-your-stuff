@@ -1,0 +1,164 @@
+import { render, screen } from '@testing-library/react-native';
+import { PixelRatio, StyleSheet } from 'react-native';
+
+import { SAMPLE_LABEL } from '@/core/label/sample';
+import { strings } from '@/strings';
+
+import { Button } from '../Button';
+import { Frame } from '../Frame';
+import { LabelCard } from '../LabelCard';
+import { ThemeProvider } from '../theme';
+import { palettes, type WallName } from '../tokens';
+
+interface Node {
+  type: string;
+  props: Record<string, unknown>;
+  children: (Node | string)[] | null;
+}
+
+const isNode = (value: unknown): value is Node =>
+  typeof value === 'object' && value !== null && 'type' in value;
+
+function walk(node: Node | string | null, visit: (node: Node) => void): void {
+  if (!isNode(node)) return;
+  visit(node);
+  for (const child of node.children ?? []) walk(child, visit);
+}
+
+function textOf(node: Node | string | null): string {
+  if (typeof node === 'string') return node;
+  if (!isNode(node)) return '';
+  return (node.children ?? []).map(textOf).join('');
+}
+
+const tree = (): Node => {
+  const json = screen.toJSON();
+  if (!isNode(json)) throw new Error('Expected a single root node.');
+  return json;
+};
+
+const SCALES = [1, 2] as const;
+const WALLS: WallName[] = ['day', 'night'];
+const cases = WALLS.flatMap((wall) => SCALES.map((scale) => ({ wall, scale })));
+
+/**
+ * Jest has no layout engine, so these tests cannot see clipping. They hold the
+ * components to the rules that prevent it: nothing limits lines, nothing turns
+ * off font scaling, nothing has a fixed height. Clipping at 200% is confirmed
+ * on a device (see README, "Not yet verified").
+ */
+function expectNothingCanClip(root: Node): void {
+  walk(root, (node) => {
+    expect(node.props.numberOfLines).toBeUndefined();
+    expect(node.props.allowFontScaling).not.toBe(false);
+    expect(node.props.maxFontSizeMultiplier ?? 0).not.toBeGreaterThan(0);
+    const style = StyleSheet.flatten(node.props.style as never) as
+      Record<string, unknown> | undefined;
+    expect(style?.height).toBeUndefined();
+    expect(style?.maxHeight).toBeUndefined();
+  });
+}
+
+describe.each(cases)('$wall gallery at font scale $scale', ({ wall, scale }) => {
+  beforeEach(() => {
+    jest.spyOn(PixelRatio, 'getFontScale').mockReturnValue(scale);
+  });
+  afterEach(() => jest.restoreAllMocks());
+
+  it('LabelCard shows every field of the sample label, in field order', async () => {
+    await render(
+      <ThemeProvider wall={wall}>
+        <LabelCard label={SAMPLE_LABEL} />
+      </ThemeProvider>,
+    );
+    const root = tree();
+    const text = textOf(root);
+    const order = [
+      'Unknown maker (domestic, early 21st century)',
+      'Air Fryer, c. 2020s',
+      'Moulded plastic, steel, non-stick coating',
+      'Tabletop',
+      'Gift of the Kitchen Counter, 2026.14',
+      'A squat black vessel',
+      'for an entire evening.',
+    ].map((part) => text.indexOf(part));
+    expect(order.every((index) => index >= 0)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+    expect(text).not.toContain(strings.label.revised);
+    expectNothingCanClip(root);
+  });
+
+  it('LabelCard uses the palette for this wall', async () => {
+    await render(
+      <ThemeProvider wall={wall}>
+        <LabelCard label={SAMPLE_LABEL} />
+      </ThemeProvider>,
+    );
+    const root = tree();
+    expect(StyleSheet.flatten(root.props.style as never)).toMatchObject({
+      backgroundColor: palettes[wall].card,
+      borderColor: palettes[wall].hairline,
+    });
+    expect(StyleSheet.flatten(screen.getByText(SAMPLE_LABEL.wallText).props.style)).toMatchObject({
+      color: palettes[wall].ink,
+      fontSize: 16,
+      lineHeight: 24,
+    });
+  });
+
+  it('Frame is described for the screen reader, empty or hung', async () => {
+    await render(
+      <ThemeProvider wall={wall}>
+        <Frame />
+      </ThemeProvider>,
+    );
+    expect(screen.getByLabelText(strings.frame.emptyDescription)).toBeTruthy();
+    expect(StyleSheet.flatten(tree().props.style as never)).toMatchObject({
+      borderColor: palettes[wall].frame,
+      backgroundColor: palettes[wall].mat,
+    });
+    expectNothingCanClip(tree());
+
+    await screen.rerender(
+      <ThemeProvider wall={wall}>
+        <Frame source="file:///objects/1.jpg" description={SAMPLE_LABEL.title} />
+      </ThemeProvider>,
+    );
+    expect(screen.getByLabelText('Air Fryer')).toBeTruthy();
+  });
+
+  it('Button meets the touch target and announces its state', async () => {
+    await render(
+      <ThemeProvider wall={wall}>
+        <Button label={strings.vocabulary.acquire} disabled />
+      </ThemeProvider>,
+    );
+    const button = screen.getByRole('button', { name: 'Acquire' });
+    expect(button.props.accessibilityState).toMatchObject({ disabled: true });
+    expect(StyleSheet.flatten(button.props.style)).toMatchObject({
+      minHeight: 48,
+      backgroundColor: palettes[wall].rope,
+    });
+  });
+});
+
+describe('LabelCard notes', () => {
+  it('marks a revised label', async () => {
+    await render(<LabelCard label={SAMPLE_LABEL} revised />);
+    expect(screen.getByText('Revised by the Director')).toBeTruthy();
+  });
+
+  it('labels each field for the screen reader', async () => {
+    await render(<LabelCard label={SAMPLE_LABEL} />);
+    expect(
+      screen.getByLabelText('Maker: Unknown maker (domestic, early 21st century)'),
+    ).toBeTruthy();
+    expect(screen.getByLabelText('Title: Air Fryer. Date: c. 2020s')).toBeTruthy();
+    expect(screen.getByLabelText('Credit line: Gift of the Kitchen Counter, 2026.14')).toBeTruthy();
+  });
+
+  it('shows a credit line with no accession number as written', async () => {
+    await render(<LabelCard label={{ ...SAMPLE_LABEL, credit: 'Found in the Drawer' }} />);
+    expect(screen.getByText('Found in the Drawer')).toBeTruthy();
+  });
+});
