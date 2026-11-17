@@ -1,0 +1,28 @@
+name = "museum-label-proxy"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+
+# Workers AI: 10,000 neurons a day on the free plan. Cloudflare does not use
+# Workers AI inputs or outputs to train models.
+[ai]
+binding = "AI"
+
+# Counters for the daily limit, verified installs and reports.
+# Create with: npx wrangler kv namespace create STATE   (then paste the id)
+[[kv_namespaces]]
+binding = "STATE"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"
+
+[vars]
+LABEL_PROVIDER = "workers-ai"
+OBSERVE_MODEL = "@cf/meta/llama-4-scout-17b-16e-instruct"
+WRITE_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
+DAILY_LIMIT = "10"
+CONFIG_JSON = '{"flags":{"onDevice":false,"widget":false,"patron":false},"dailyLimit":10}'
+# Set to "true" before launch, once the Google secrets below are in place.
+REQUIRE_INTEGRITY = "false"
+ANDROID_PACKAGE = "com.museumofyourstuff.app"
+
+# Secrets (wrangler secret put NAME):
+#   GOOGLE_CLIENT_EMAIL, GOOGLE_PRIVATE_KEY   Play Integrity service account
+#   PROVIDER_API_KEY                          only for LABEL_PROVIDER = "openai-compatible"

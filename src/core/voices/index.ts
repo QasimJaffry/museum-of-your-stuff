@@ -94,7 +94,7 @@ export function buildObservePrompt(): Prompt {
       'Do not guess at anything that cannot be seen. Reply with one JSON object and nothing else.',
     user: [
       'Describe the main object in this photo as JSON with exactly these keys:',
-      '- "object": the plain, generic name of the object in lower case, with no brand name',
+      '- "object": the plain, generic name of the object in lower case, with no brand name. If there is no single main object, use "none"',
       '- "synonyms": up to three other plain names for the same object',
       '- "category": a short category, such as "kitchen appliance"',
       '- "materials": one to four materials that are visible',

@@ -15,7 +15,9 @@ export type RuleId =
   | 'exclamation-mark'
   | 'size-not-allowed'
   | 'date-form'
-  | 'credit-form';
+  | 'credit-form'
+  /** The writer's reply was not the JSON object asked for. */
+  | 'malformed';
 
 export interface CheckFailure {
   rule: RuleId;
