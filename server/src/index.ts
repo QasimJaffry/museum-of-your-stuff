@@ -5,6 +5,7 @@ import { buildExhibitionPrompt, exhibitionItemsSchema } from '../../src/core/exh
 import { parseRemoteConfig } from '../../src/core/flags';
 import { observationSchema, voiceIdSchema } from '../../src/core/label/schema';
 import { DAILY_WRITE_LIMIT, FREE_DAILY_LIMIT } from '../../src/core/limits';
+import { NOTE_MAX } from '../../src/core/record';
 import { buildObservePrompt, buildWritePrompt } from '../../src/core/voices';
 
 import type { Env } from './env';
@@ -37,6 +38,8 @@ const writeBody = z.object({
   observation: observationSchema,
   voice: voiceIdSchema,
   failures: z.array(failureSchema).max(12).default([]),
+  /** The Director's own note on the object. Used for this label and not kept. */
+  note: z.string().max(NOTE_MAX).default(''),
 });
 const exhibitionBody = z.object({
   items: exhibitionItemsSchema,
@@ -213,13 +216,14 @@ export async function handle(request: Request, env: Env, deps: Deps = {}): Promi
     }
     const active = provider;
     run = async () => {
-      const { observation, voice, failures } = parsed.data;
+      const { observation, voice, failures, note } = parsed.data;
       const text = await active.chat({
         model: active.writeModel,
         prompt: buildWritePrompt(
           observation,
           voice,
           failures.map((failure) => ({ rule: 'malformed', message: failure.message })),
+          note,
         ),
         maxTokens: 600,
       });

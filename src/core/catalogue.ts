@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import { parseAccession } from './accession';
 import { labelSchema, observationSchema, voiceIdSchema } from './label/schema';
+import { NOTE_MAX } from './record';
 
 /**
  * The JSON catalogue inside an exported ZIP. Images sit beside it as
@@ -41,6 +42,8 @@ export const catalogueObjectSchema = z.object({
     .regex(/^\d{4}-\d{2}-\d{2}$/)
     .nullable(),
   displayedLabelId: id.nullable(),
+  /** Added after version 1 shipped; older files have none. */
+  note: z.string().max(NOTE_MAX).default(''),
   labels: z.array(catalogueLabelSchema).max(40),
 });
 export type CatalogueObject = z.infer<typeof catalogueObjectSchema>;

@@ -93,6 +93,10 @@ export const MIGRATIONS: readonly string[] = [
     UNIQUE (object_id, voice)
   );
   `,
+  // 2: the Director's own note on each object
+  `
+  ALTER TABLE objects ADD COLUMN note TEXT NOT NULL DEFAULT '';
+  `,
 ];
 
 export async function migrate(

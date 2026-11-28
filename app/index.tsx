@@ -1,36 +1,13 @@
-import { ScrollView, StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Redirect } from 'expo-router';
 
-import { SAMPLE_LABEL } from '@/core/label/sample';
-import { strings } from '@/strings';
-import { Frame, LabelCard, screenMargin, spacing, Text, useTheme } from '@/ui';
+import { AdmissionScreen } from '@/features/admission/AdmissionScreen';
+import { useMuseumData } from '@/features/museum';
+import { getMuseum } from '@/services/museum';
 
-/**
- * Phase 0 specimen: the reference label from the build prompt, hung beneath an
- * empty frame. Replaced by The Gallery in phase 3.
- */
-export default function Specimen() {
-  const { colors } = useTheme();
-  return (
-    <SafeAreaView style={[styles.screen, { backgroundColor: colors.wall }]}>
-      <ScrollView contentContainerStyle={styles.wall}>
-        <Text variant="display" accessibilityRole="header">
-          {strings.app.name}
-        </Text>
-        <View style={styles.hanging}>
-          <Frame style={styles.frame} />
-          {/* The label sits below and slightly left of the frame, as in a gallery. */}
-          <LabelCard label={SAMPLE_LABEL} style={styles.label} />
-        </View>
-      </ScrollView>
-    </SafeAreaView>
-  );
+/** The entrance: a ticket for a founded museum, the Founding desk for a new one. */
+export default function Index() {
+  const museum = useMuseumData(getMuseum);
+  if (!museum) return null;
+  if (!museum.founded) return <Redirect href="/founding" />;
+  return <AdmissionScreen />;
 }
-
-const styles = StyleSheet.create({
-  screen: { flex: 1 },
-  wall: { padding: screenMargin, paddingBottom: spacing.xxxl },
-  hanging: { marginTop: spacing.xxl },
-  frame: { alignSelf: 'center', width: '84%', maxWidth: 420 },
-  label: { marginTop: spacing.xl, marginRight: spacing.xxl },
-});

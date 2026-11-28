@@ -73,6 +73,12 @@ describe('extractJson', () => {
 });
 
 describe('replyText', () => {
+  it("drops a reasoning model's thinking before the answer", () => {
+    expect(replyText({ response: '<think>maybe {"no": 1}</think>\n{"yes": 2}' })).toBe(
+      '{"yes": 2}',
+    );
+  });
+
   it('reads every reply shape in use', () => {
     expect(replyText({ response: 'x' })).toBe('x');
     expect(replyText({ response: { a: 1 } })).toBe('{"a":1}');
@@ -92,7 +98,7 @@ describe('providers', () => {
       AI: { run: async (_model, input) => (inputs.push(input), { response: '{"ok":true}' }) },
     };
     const provider = providerFor(env);
-    expect(provider.observeModel).toBe('@cf/meta/llama-4-scout-17b-16e-instruct');
+    expect(provider.observeModel).toBe('@cf/google/gemma-4-26b-a4b-it');
     await provider.chat({
       model: 'm',
       prompt: { system: 's', user: 'u' },
@@ -181,6 +187,27 @@ describe('the proxy', () => {
     expect(provider.calls[0]?.imageDataUrl).toBeUndefined();
     expect(provider.calls[0]?.prompt.system).toContain('hushed wildlife narrator');
     expect(provider.calls[0]?.prompt.user).toContain('It was "Big".');
+  });
+
+  it("passes the Director's note to the writer and refuses an over-long one", async () => {
+    const { env, provider, deps } = setup();
+    const ok = await handle(
+      post('/v1/write', {
+        observation: SAMPLE_OBSERVATION,
+        voice: 'plain',
+        note: 'Gift of Aunt Maria.',
+      }),
+      env,
+      deps,
+    );
+    expect(ok.status).toBe(200);
+    expect(provider.calls[0]?.prompt.user).toContain('"Gift of Aunt Maria."');
+    const long = await handle(
+      post('/v1/write', { observation: SAMPLE_OBSERVATION, voice: 'plain', note: 'x'.repeat(301) }),
+      env,
+      deps,
+    );
+    expect(long.status).toBe(400);
   });
 
   it('refuses to write about a person even if a client asks', async () => {

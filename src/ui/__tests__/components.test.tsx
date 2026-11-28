@@ -95,12 +95,12 @@ describe.each(cases)('$wall gallery at font scale $scale', ({ wall, scale }) => 
       </ThemeProvider>,
     );
     const root = tree();
+    // A paper label on the wall: paper ground, ink text.
     expect(StyleSheet.flatten(root.props.style as never)).toMatchObject({
       backgroundColor: palettes[wall].card,
-      borderColor: palettes[wall].hairline,
     });
     expect(StyleSheet.flatten(screen.getByText(SAMPLE_LABEL.wallText).props.style)).toMatchObject({
-      color: palettes[wall].ink,
+      color: palettes[wall].paperInk,
       fontSize: 16,
       lineHeight: 24,
     });
@@ -113,9 +113,9 @@ describe.each(cases)('$wall gallery at font scale $scale', ({ wall, scale }) => 
       </ThemeProvider>,
     );
     expect(screen.getByLabelText(strings.frame.emptyDescription)).toBeTruthy();
+    // Gilt is drawn by Skia over the frame tone.
     expect(StyleSheet.flatten(tree().props.style as never)).toMatchObject({
-      borderColor: palettes[wall].frame,
-      backgroundColor: palettes[wall].mat,
+      backgroundColor: palettes[wall].frame,
     });
     expectNothingCanClip(tree());
 

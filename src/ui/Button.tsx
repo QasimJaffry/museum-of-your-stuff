@@ -6,8 +6,8 @@ import { cardRadius, minTouchTarget, spacing } from './tokens';
 
 export interface ButtonProps extends Omit<PressableProps, 'children' | 'style'> {
   label: string;
-  /** One filled style in the accent colour, one text style. */
-  kind?: 'filled' | 'text';
+  /** Filled in brass; text in brass on the wall; or 'paper', an underlined link in ink on a paper label. */
+  kind?: 'filled' | 'text' | 'paper';
 }
 
 export function Button({ label, kind = 'filled', disabled, ...rest }: ButtonProps) {
@@ -24,10 +24,15 @@ export function Button({ label, kind = 'filled', disabled, ...rest }: ButtonProp
         filled && { backgroundColor: colors.rope },
         // Disabled and pressed are shown by opacity and, for disabled, announced
         // through accessibilityState: colour is never the only signal.
+        kind === 'paper' && styles.compact,
         (pressed || disabled) && styles.dimmed,
       ]}
     >
-      <Text variant="button" color={filled ? 'onRope' : 'rope'} style={styles.label}>
+      <Text
+        variant="button"
+        color={filled ? 'onRope' : kind === 'paper' ? 'paperInk' : 'rope'}
+        style={[styles.label, kind === 'paper' && styles.underline]}
+      >
         {label}
       </Text>
     </Pressable>
@@ -44,6 +49,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  // A link on paper sits inside a small card; it keeps the 48pt height, not the wide padding.
+  compact: { paddingHorizontal: spacing.sm },
   dimmed: { opacity: 0.6 },
   label: { textAlign: 'center' },
+  underline: { textDecorationLine: 'underline' },
 });

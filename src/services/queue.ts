@@ -58,8 +58,12 @@ export async function processJob(deps: MuseumDeps, job: Job): Promise<JobOutcome
       await repo.setObservation(db, object.id, observation);
     }
 
-    const written = await writeCheckedLabel(observation, job.voice, object.accessionNo, (o, v, f) =>
-      deps.provider.write(o, v, f),
+    const written = await writeCheckedLabel(
+      observation,
+      job.voice,
+      object.accessionNo,
+      (o, v, f, n) => deps.provider.write(o, v, f, n),
+      object.note,
     );
     const labelId = deps.newId();
     await repo.insertLabel(db, {
@@ -96,20 +100,35 @@ export async function processJob(deps: MuseumDeps, job: Job): Promise<JobOutcome
 }
 
 let running: Promise<JobOutcome[]> | null = null;
+/** Set when a call joins a run, so the run reads the queue again before it ends. */
+let again = false;
 
-/** Runs every due job, oldest first. Calls made while a run is in progress join that run. */
+/**
+ * Runs every due job, oldest first. Calls made while a run is in progress
+ * join that run, which then looks again for jobs added since it started.
+ */
 export function processQueue(deps: MuseumDeps): Promise<JobOutcome[]> {
-  running ??= (async () => {
+  if (running) {
+    again = true;
+    return running;
+  }
+  running = (async () => {
     const outcomes: JobOutcome[] = [];
     try {
-      if (!(await deps.isOnline())) return outcomes;
-      for (const job of await repo.dueJobs(deps.db, deps.clock.now().getTime())) {
-        const outcome = await processJob(deps, job);
-        outcomes.push(outcome);
-        deps.changed();
-        // No network: stop rather than burn attempts on every waiting job.
-        if (outcome === 'retry' && !(await deps.isOnline())) break;
-      }
+      do {
+        again = false;
+        if (!(await deps.isOnline())) break;
+        for (const job of await repo.dueJobs(deps.db, deps.clock.now().getTime())) {
+          const outcome = await processJob(deps, job);
+          outcomes.push(outcome);
+          deps.changed();
+          // No network: stop rather than burn attempts on every waiting job.
+          if (outcome === 'retry' && !(await deps.isOnline())) {
+            again = false;
+            break;
+          }
+        }
+      } while (again);
       return outcomes;
     } finally {
       running = null;

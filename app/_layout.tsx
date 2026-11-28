@@ -2,21 +2,43 @@ import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { MuseumProvider, museumChanged, useMuseumData } from '@/features/museum';
+import { useRecordKeeping } from '@/features/record/useRecordKeeping';
+import { useQueueTriggers } from '@/features/useQueueTriggers';
+import { getMuseum } from '@/services/museum';
+import { createPhoneDeps } from '@/services/phone';
+import type { MuseumDeps } from '@/services/ports';
 import { ThemeProvider, useTheme } from '@/ui';
 import { bundledFonts } from '@/ui/fonts';
 import { useReduceMotion } from '@/ui/useReduceMotion';
 
+export { ErrorRoom as ErrorBoundary } from '@/features/ErrorRoom';
+
 void SplashScreen.preventAutoHideAsync();
 
+/** The wall chosen in Museum Office, or the phone's setting. Also starts the queue triggers and keeps the widget and notices current. */
+function Building({ deps }: { deps: MuseumDeps }) {
+  const museum = useMuseumData(getMuseum);
+  useQueueTriggers(deps);
+  useRecordKeeping(deps);
+  return (
+    <ThemeProvider {...(museum?.wall ? { wall: museum.wall } : {})}>
+      <Rooms />
+    </ThemeProvider>
+  );
+}
+
 function Rooms() {
-  const { colors, wall } = useTheme();
+  const { colors } = useTheme();
   const reduceMotion = useReduceMotion();
   return (
     <>
-      <StatusBar style={wall === 'night' ? 'light' : 'dark'} />
+      {/* The gallery wall is dark by day and by night. */}
+      <StatusBar style="light" />
       <Stack
         screenOptions={{
           headerShown: false,
@@ -32,19 +54,33 @@ function Rooms() {
 
 export default function RootLayout() {
   const [loaded, error] = useFonts(bundledFonts);
+  const [deps, setDeps] = useState<MuseumDeps | null>(null);
+  const [, setOpenError] = useState();
 
   useEffect(() => {
-    if (loaded || error) void SplashScreen.hideAsync();
-  }, [loaded, error]);
+    createPhoneDeps(museumChanged).then(setDeps, (failure: unknown) =>
+      // Rethrown during render, so the error boundary shows it instead of a stuck splash.
+      setOpenError(() => {
+        throw failure;
+      }),
+    );
+  }, []);
+
+  const ready = (loaded || error) && deps;
+  useEffect(() => {
+    if (ready) void SplashScreen.hideAsync();
+  }, [ready]);
 
   // If the bundled fonts fail to load, the museum opens in the system typeface.
-  if (!loaded && !error) return null;
+  if (!ready) return null;
 
   return (
-    <SafeAreaProvider>
-      <ThemeProvider>
-        <Rooms />
-      </ThemeProvider>
-    </SafeAreaProvider>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <SafeAreaProvider>
+        <MuseumProvider deps={deps}>
+          <Building deps={deps} />
+        </MuseumProvider>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
   );
 }

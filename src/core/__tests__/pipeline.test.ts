@@ -211,6 +211,7 @@ describe('catalogue schema', () => {
         observation: SAMPLE_OBSERVATION,
         requestDate: null,
         displayedLabelId: 'l1',
+        note: '',
         labels: [label],
       },
     ],
@@ -235,6 +236,16 @@ describe('catalogue schema', () => {
 
   it('accepts a well-formed catalogue', () => {
     expect(catalogueSchema.parse(catalogue)).toEqual(catalogue);
+  });
+
+  it('opens files exported before notes existed', () => {
+    const older = structuredClone(catalogue) as { objects: Record<string, unknown>[] };
+    delete older.objects[0]?.note;
+    expect(catalogueSchema.parse(older).objects[0]?.note).toBe('');
+  });
+
+  it('refuses an over-long note', () => {
+    expect(broken((c) => ((c.objects[0] as { note: string }).note = 'x'.repeat(301)))).toBe(false);
   });
 
   it('rejects dangling references, duplicates, stale counters and unsafe ids', () => {

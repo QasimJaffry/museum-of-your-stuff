@@ -57,6 +57,19 @@ describe('migrations', () => {
   });
 });
 
+describe('migration 2', () => {
+  it('gives objects hung before notes existed an empty note', async () => {
+    const old = nodeDb();
+    await migrate(old, MIGRATIONS.slice(0, 1));
+    await old.runAsync(
+      `INSERT INTO objects (id, accession_no, stop_no, acquired_at, image_uri, thumb_uri, status)
+       VALUES ('o', '2026.1', 1, 0, 'i', 't', 'pending')`,
+    );
+    await migrate(old);
+    expect((await repo.getObject(old, 'o'))?.note).toBe('');
+  });
+});
+
 describe('settings', () => {
   it('reads, writes and overwrites', async () => {
     expect(await repo.getSetting(db, 'museum_name')).toBeNull();

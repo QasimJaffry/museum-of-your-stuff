@@ -15,11 +15,12 @@ export interface LabelProvider {
   readonly name: string;
   /** Stage 1. Takes the reduced upload image and returns unvalidated JSON. */
   observe(uploadUri: string): Promise<unknown>;
-  /** Stage 2. Receives the observation, never the photo. */
+  /** Stage 2. Receives the observation and the Director's note, never the photo. */
   write(
     observation: Observation,
     voice: VoiceId,
     failures: readonly CheckFailure[],
+    note?: string,
   ): Promise<WriterReply>;
   writeExhibition(
     items: readonly ExhibitionItem[],
