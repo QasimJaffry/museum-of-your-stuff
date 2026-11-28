@@ -43,7 +43,11 @@ export type SettingKey =
   | 'expansion_announced'
   | 'remote_config'
   | 'patron'
-  | 'privacy_acknowledged';
+  | 'privacy_acknowledged'
+  /** Total acquired when the collection was last exported or the reminder dismissed. */
+  | 'backup_reminded_at'
+  /** '1' when anniversary notices are wanted. */
+  | 'anniversaries';
 
 export async function getSetting(db: SqlDb, key: SettingKey): Promise<string | null> {
   const row = await db.getFirstAsync<{ value: string }>(
@@ -124,6 +128,7 @@ interface ObjectRow {
   request_date: string | null;
   displayed_label_id: string | null;
   refusal_reason: RefusalReason | null;
+  note: string;
 }
 
 function parseJson(text: string | null): unknown {
@@ -173,6 +178,7 @@ function toObject(row: ObjectRow): MuseumObject {
     requestDate: row.request_date,
     displayedLabelId: row.displayed_label_id,
     refusalReason: row.refusal_reason,
+    note: row.note,
   };
 }
 
@@ -185,6 +191,7 @@ export interface NewObject {
   thumbPath: string;
   wingId: string | null;
   requestDate: string | null;
+  note?: string;
 }
 
 /**
@@ -200,8 +207,8 @@ export async function insertObject(db: SqlDb, input: NewObject): Promise<MuseumO
     const stopNo = Number((await getSetting(db, 'stop_counter')) ?? '0') + 1;
     await setSetting(db, 'stop_counter', String(stopNo));
     await db.runAsync(
-      `INSERT INTO objects (id, accession_no, stop_no, acquired_at, image_uri, thumb_uri, wing_id, status, request_date)
-       VALUES (?, ?, ?, ?, ?, ?, ?, 'pending', ?)`,
+      `INSERT INTO objects (id, accession_no, stop_no, acquired_at, image_uri, thumb_uri, wing_id, status, request_date, note)
+       VALUES (?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?)`,
       [
         input.id,
         issued.accessionNo,
@@ -211,6 +218,7 @@ export async function insertObject(db: SqlDb, input: NewObject): Promise<MuseumO
         input.thumbPath,
         input.wingId,
         input.requestDate,
+        input.note ?? '',
       ],
     );
     created = {
@@ -226,6 +234,7 @@ export async function insertObject(db: SqlDb, input: NewObject): Promise<MuseumO
       requestDate: input.requestDate,
       displayedLabelId: null,
       refusalReason: null,
+      note: input.note ?? '',
     };
   });
   if (!created) throw new Error('The object was not recorded.');
@@ -272,6 +281,42 @@ export async function getHungObject(db: SqlDb, id: string): Promise<HungObject |
   if (!row) return null;
   const [hung] = await hang(db, [row]);
   return hung ?? null;
+}
+
+export async function setNote(db: SqlDb, id: string, note: string): Promise<void> {
+  await db.runAsync('UPDATE objects SET note = ? WHERE id = ?', [note, id]);
+}
+
+/**
+ * The Catalogue: objects whose note, accession number, observed name or
+ * materials, wing or any label contains `query`, ignoring ASCII case. Newest first.
+ * shortcut: a LIKE scan over every row; move to FTS5 if collections reach the thousands.
+ */
+export async function searchObjects(db: SqlDb, query: string): Promise<HungObject[]> {
+  const trimmed = query.trim();
+  if (!trimmed) return [];
+  const pattern = `%${trimmed.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
+  const rows = await db.getAllAsync<ObjectRow>(
+    `SELECT o.* FROM objects o
+     LEFT JOIN wings w ON w.id = o.wing_id
+     WHERE o.note LIKE ?1 ESCAPE '\\'
+        OR o.accession_no LIKE ?1 ESCAPE '\\'
+        OR json_extract(o.observation_json, '$.object') LIKE ?1 ESCAPE '\\'
+        OR EXISTS (SELECT 1 FROM json_each(o.observation_json, '$.synonyms') s
+                   WHERE s.value LIKE ?1 ESCAPE '\\')
+        OR EXISTS (SELECT 1 FROM json_each(o.observation_json, '$.materials') m
+                   WHERE m.value LIKE ?1 ESCAPE '\\')
+        OR w.name LIKE ?1 ESCAPE '\\'
+        OR EXISTS (
+          SELECT 1 FROM labels l WHERE l.object_id = o.id
+          AND (l.title LIKE ?1 ESCAPE '\\' OR l.wall_text LIKE ?1 ESCAPE '\\'
+            OR l.maker LIKE ?1 ESCAPE '\\' OR l.medium LIKE ?1 ESCAPE '\\'
+            OR l.credit LIKE ?1 ESCAPE '\\')
+        )
+     ORDER BY o.acquired_at DESC, o.stop_no DESC`,
+    [pattern],
+  );
+  return hang(db, rows);
 }
 
 export async function countObjects(db: SqlDb): Promise<number> {
@@ -719,6 +764,7 @@ export interface ImportedObject {
   observation: Observation | null;
   requestDate: string | null;
   displayedLabelId: string | null;
+  note: string;
   labels: (Label & {
     id: string;
     revised: boolean;
@@ -747,8 +793,8 @@ export async function importCollection(
     }
     for (const object of input.objects) {
       await db.runAsync(
-        `INSERT INTO objects (id, accession_no, stop_no, acquired_at, image_uri, thumb_uri, wing_id, status, observation_json, request_date, displayed_label_id)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        `INSERT INTO objects (id, accession_no, stop_no, acquired_at, image_uri, thumb_uri, wing_id, status, observation_json, request_date, displayed_label_id, note)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           object.id,
           object.accessionNo,
@@ -761,6 +807,7 @@ export async function importCollection(
           object.observation ? JSON.stringify(object.observation) : null,
           object.requestDate,
           object.displayedLabelId,
+          object.note,
         ],
       );
       for (const label of object.labels) {

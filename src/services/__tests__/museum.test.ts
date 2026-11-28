@@ -184,6 +184,22 @@ describe('acquisition and cataloguing', () => {
     expect(a).toEqual(b);
     expect(h.provider.observe).toHaveBeenCalledTimes(1);
   });
+
+  it('catalogues an object acquired while a run is in progress', async () => {
+    await museum.acquire(h.deps, 'file:///first.jpg');
+    let release: () => void = () => undefined;
+    h.provider.observe.mockImplementationOnce(
+      () => new Promise((resolve) => (release = () => resolve(SAMPLE_OBSERVATION))),
+    );
+    const run = processQueue(h.deps);
+    await new Promise((resolve) => setImmediate(resolve));
+    const second = await museum.acquire(h.deps, 'file:///second.jpg');
+    const joined = processQueue(h.deps);
+    release();
+    expect(await joined).toEqual(['done', 'done']);
+    expect(await run).toEqual(['done', 'done']);
+    expect((await repo.getObject(h.deps.db, second.id))?.status).toBe('catalogued');
+  });
 });
 
 describe('re-labelling and editing', () => {
@@ -447,3 +463,62 @@ describe('export and import', () => {
 function h2Online(target: Harness) {
   target.state.online = true;
 }
+
+describe('the record', () => {
+  it("sends the Director's note to the curator and keeps it with the object", async () => {
+    const object = await museum.acquire(h.deps, 'file:///photo.jpg', {
+      note: '  Gift of Aunt Maria.  ',
+    });
+    await processQueue(h.deps);
+    expect(h.provider.write).toHaveBeenCalledWith(
+      SAMPLE_OBSERVATION,
+      'critic',
+      [],
+      'Gift of Aunt Maria.',
+    );
+    await museum.setNote(h.deps, object.id, 'x'.repeat(400));
+    expect((await repo.getObject(h.deps.db, object.id))?.note).toHaveLength(300);
+  });
+
+  it('finds objects by label, note, accession number, wing and material, and escapes wildcards', async () => {
+    const first = await catalogued();
+    await museum.setNote(h.deps, first.id, 'Bought in Lisbon, 100% wool');
+    const second = await catalogued();
+    const ids = async (q: string) => (await repo.searchObjects(h.deps.db, q)).map((o) => o.id);
+    expect(await ids('air fryer')).toEqual([second.id, first.id]);
+    expect(await ids('lisbon')).toEqual([first.id]);
+    expect(await ids('100%')).toEqual([first.id]);
+    expect(await ids('%')).toEqual([first.id]);
+    expect(await ids(second.accessionNo)).toContain(second.id);
+    expect(await ids('steel')).toHaveLength(2);
+    expect(await ids('synonyms')).toEqual([]); // a JSON key, not a word in the record
+    expect(await ids('","')).toEqual([]); // JSON punctuation is not searched either
+    expect(await ids('[')).toEqual([]);
+    expect(await ids('   ')).toEqual([]);
+    await repo.addWing(h.deps.db, 'w-kitchen', 'Kitchen Wing');
+    await repo.moveToWing(h.deps.db, first.id, 'w-kitchen');
+    expect(await ids('kitchen wing')).toEqual([first.id]);
+  });
+
+  it('suggests an export after every 25 acquisitions until a copy is made or set aside', async () => {
+    for (let i = 0; i < 25; i += 1) await museum.acquire(h.deps, 'file:///photo.jpg');
+    expect((await museum.getMuseum(h.deps)).backupDue).toBe(true);
+    // Building the archive alone is not a copy: the share sheet may yet fail.
+    const bytes = await museum.exportCollection(h.deps);
+    expect((await museum.getMuseum(h.deps)).backupDue).toBe(true);
+    await museum.setBackupReminded(h.deps);
+    expect((await museum.getMuseum(h.deps)).backupDue).toBe(false);
+    // A collection restored from a copy is not nagged about.
+    await repo.setSetting(h.deps.db, 'backup_reminded_at', '0');
+    await museum.importCollection(h.deps, bytes);
+    expect((await museum.getMuseum(h.deps)).backupDue).toBe(false);
+  });
+
+  it('carries notes through export and import', async () => {
+    const object = await museum.acquire(h.deps, 'file:///photo.jpg', { note: 'From the attic.' });
+    const bytes = await museum.exportCollection(h.deps);
+    await museum.deaccessionEverything(h.deps);
+    await museum.importCollection(h.deps, bytes);
+    expect((await repo.getObject(h.deps.db, object.id))?.note).toBe('From the attic.');
+  });
+});

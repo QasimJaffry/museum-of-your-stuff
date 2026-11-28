@@ -1,0 +1,55 @@
+# End-to-end flow (phase 7): found the museum, acquire a test image, see a label,
+# edit it, loan it out, deaccession it. Run on a development build with the
+# proxy reachable:  maestro test .maestro/museum.yaml
+# Before running, push a test photo to the device gallery:
+#   adb push evals/fixtures/<photo>.jpg /sdcard/Pictures/
+appId: com.museumofyourstuff.app
+---
+- clearState
+- launchApp
+- tapOn: 'A surname, a street, a cat'
+- inputText: 'Pemberton'
+- hideKeyboard
+- assertVisible: 'The Pemberton Museum of Everyday Objects'
+- tapOn: 'The Naturalist'
+- tapOn: 'Open the museum'
+- assertVisible: 'The collection awaits its first object.'
+- tapOn: 'Acquire'
+- tapOn: 'Allow the camera'
+- tapOn:
+    text: 'While using the app'
+    optional: true
+- tapOn: 'Choose from the library'
+- tapOn:
+    id: 'com.google.android.providers.media.module:id/icon_thumbnail'
+    index: 0
+- tapOn: 'Use'
+- extendedWaitUntil:
+    visible: 'Hang it in the Gallery'
+    timeout: 30000
+- extendedWaitUntil:
+    visible: 'Credit line.*'
+    timeout: 30000
+    optional: true
+- tapOn: 'Hang it in the Gallery'
+- tapOn:
+    id: 'gallery-object'
+    index: 0
+- tapOn: 'Edit'
+- tapOn: 'Wall text'
+- eraseText: 400
+- inputText: 'A revised text, written by the Director.'
+- hideKeyboard
+- tapOn: 'Save the revision'
+- assertVisible: 'Revised by the Director'
+- tapOn: 'Loan out'
+- tapOn: 'Story'
+- tapOn: 'Share'
+- back
+- back
+- tapOn: 'Deaccession'
+# The confirmation dialog's button; Android may set it in capitals.
+- tapOn:
+    text: '(?i)deaccession'
+    index: 1
+- assertVisible: 'The collection awaits its first object.'

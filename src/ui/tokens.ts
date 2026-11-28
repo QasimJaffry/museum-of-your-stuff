@@ -4,52 +4,68 @@
  */
 
 export interface Palette {
-  /** Screen background. */
+  /** The painted gallery wall: the screen background. */
   wall: string;
-  /** Primary text. */
+  /** Text on the wall. */
   ink: string;
-  /** Captions and secondary text. */
+  /** Captions and secondary text on the wall. */
   inkSoft: string;
-  /** Label cards. */
+  /** Paper: labels, notices, cards and fields. */
   card: string;
-  /** Borders and rules. */
+  /** Text on paper. */
+  paperInk: string;
+  /** Secondary text on paper. */
+  paperInkSoft: string;
+  /** Rules and borders. */
   hairline: string;
-  /** The single accent: primary button, active tab, request stamp. */
+  /** Brass, the single accent: primary button, active tab, picture rail, request pin. */
   rope: string;
-  /** Text on the accent. */
+  /** Text on brass. */
   onRope: string;
-  /** Picture frame moulding. Not a text colour. */
+  /** Gilt frame, the base tone the gradient is drawn from. Not a text colour. */
   frame: string;
   /** The mat inside the frame. Not a text colour. */
   mat: string;
+  /** The oak floor under the wall. Not a text colour. */
+  floor: string;
 }
 
 export type WallName = 'day' | 'night';
 
+/** The museum's wall is oxblood, as in the red rooms of old picture galleries; night is the same room with the lights lowered. */
 export const palettes: Readonly<Record<WallName, Palette>> = {
   day: {
-    wall: '#F4F1EA',
-    ink: '#1B1A17',
-    inkSoft: '#6B665B',
-    card: '#FFFFFF',
-    hairline: '#D9D4C7',
-    rope: '#9B2C2C',
-    onRope: '#FFFFFF',
-    frame: '#1B1A17',
-    mat: '#FFFFFF',
+    wall: '#5C2320',
+    ink: '#F4EBDD',
+    inkSoft: '#E3CDB8',
+    card: '#EFE6D2',
+    paperInk: '#2A1513',
+    paperInkSoft: '#6B4A44',
+    hairline: '#8A4A40',
+    rope: '#E2C27F',
+    onRope: '#2A1513',
+    frame: '#B8914A',
+    mat: '#F2EEE3',
+    floor: '#7E5A3A',
   },
   night: {
-    wall: '#151412',
-    ink: '#ECE7DC',
-    inkSoft: '#A39D90',
-    card: '#1F1D1A',
-    hairline: '#34312C',
-    rope: '#C96A5F',
-    onRope: '#151412',
-    frame: '#3B3731',
-    mat: '#E9E4D9',
+    wall: '#3A1513',
+    ink: '#EFE6D7',
+    inkSoft: '#D2BBA6',
+    card: '#E4D9C2',
+    paperInk: '#241311',
+    paperInkSoft: '#5E433D',
+    hairline: '#6E3A33',
+    rope: '#D9B66E',
+    onRope: '#241311',
+    frame: '#9C7A3E',
+    mat: '#E6E0D2',
+    floor: '#5A4029',
   },
 };
+
+/** The gilt gradient, light to dark, drawn by Skia across every frame. */
+export const gilt = ['#E2C47E', '#A47A33', '#D9B66E', '#8A6327'] as const;
 
 /** Spacing scale: 4, 8, 12, 16, 24, 32, 48. */
 export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32, xxxl: 48 } as const;
@@ -58,13 +74,13 @@ export const screenMargin = spacing.xl;
 export const minTouchTarget = 48;
 export const cardRadius = 2;
 
-/** Font family names as registered by src/ui/fonts.ts. */
+/** Font family names as registered by src/ui/fonts.ts: Jost, close to the geometric faces of gallery wall lettering. */
 export const fontFamily = {
-  display: 'InstrumentSerif_400Regular',
-  sans: 'IBMPlexSans_400Regular',
-  sansItalic: 'IBMPlexSans_400Regular_Italic',
-  sansMedium: 'IBMPlexSans_500Medium',
-  mono: 'IBMPlexMono_400Regular',
+  display: 'Jost_500Medium',
+  sans: 'Jost_400Regular',
+  sansItalic: 'Jost_400Regular_Italic',
+  sansMedium: 'Jost_600SemiBold',
+  mono: 'Jost_500Medium',
 } as const;
 
 export interface TypeStyle {
@@ -76,7 +92,7 @@ export interface TypeStyle {
 
 export const typography = {
   /** Museum name and exhibition titles. Large sizes only. */
-  display: { fontFamily: fontFamily.display, fontSize: 34, lineHeight: 40 },
+  display: { fontFamily: fontFamily.display, fontSize: 34, lineHeight: 38, letterSpacing: -0.5 },
   /** Wall text: 16sp on a 24 line. */
   wallText: { fontFamily: fontFamily.sans, fontSize: 16, lineHeight: 24 },
   body: { fontFamily: fontFamily.sans, fontSize: 16, lineHeight: 24 },
@@ -98,10 +114,10 @@ export const labelMaxWidth = 520;
 /** Text and background pairs in use. Each must meet WCAG AA (4.5:1). */
 export const textPairs: readonly (readonly [text: keyof Palette, background: keyof Palette])[] = [
   ['ink', 'wall'],
-  ['ink', 'card'],
   ['inkSoft', 'wall'],
-  ['inkSoft', 'card'],
   ['rope', 'wall'],
-  ['rope', 'card'],
   ['onRope', 'rope'],
+  ['paperInk', 'card'],
+  ['paperInkSoft', 'card'],
+  ['paperInk', 'mat'],
 ];

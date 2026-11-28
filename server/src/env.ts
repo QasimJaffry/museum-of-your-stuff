@@ -38,5 +38,6 @@ export interface Env {
   GOOGLE_PRIVATE_KEY?: string;
 }
 
-export const DEFAULT_OBSERVE_MODEL = '@cf/meta/llama-4-scout-17b-16e-instruct';
-export const DEFAULT_WRITE_MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
+// Gemma 4 26B A4B: sees photographs, about 4B parameters active per token, so quick and light on the free allowance.
+export const DEFAULT_OBSERVE_MODEL = '@cf/google/gemma-4-26b-a4b-it';
+export const DEFAULT_WRITE_MODEL = '@cf/google/gemma-4-26b-a4b-it';

@@ -81,8 +81,10 @@ export function createProxyClient(options: ProxyOptions) {
       const payload = await call('/v1/observe', { image: await options.readBase64(uploadUri) });
       return reply(payload, 'observation').draft;
     },
-    async write(observation, voice, failures) {
-      return reply(await call('/v1/write', { observation, voice, failures }), 'draft');
+    async write(observation, voice, failures, note) {
+      // The note leaves the phone only when there is one.
+      const body = { observation, voice, failures, ...(note?.trim() ? { note: note.trim() } : {}) };
+      return reply(await call('/v1/write', body), 'draft');
     },
     async writeExhibition(items, voice, failures) {
       return reply(await call('/v1/exhibition', { items, voice, failures }), 'draft');

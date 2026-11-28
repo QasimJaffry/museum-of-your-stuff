@@ -6,7 +6,10 @@ import { typography, type Palette, type TypeVariant } from './tokens';
 export interface TextProps extends NativeTextProps {
   variant?: TypeVariant;
   /** A text colour token. Defaults to ink. */
-  color?: Extract<keyof Palette, 'ink' | 'inkSoft' | 'rope' | 'onRope'>;
+  color?: Extract<
+    keyof Palette,
+    'ink' | 'inkSoft' | 'rope' | 'onRope' | 'paperInk' | 'paperInkSoft'
+  >;
 }
 
 /**

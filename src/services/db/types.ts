@@ -48,6 +48,8 @@ export interface MuseumObject {
   displayedLabelId: string | null;
   /** Why the museum declined it, when status is 'refused'. */
   refusalReason: RefusalReason | null;
+  /** The Director's own account of the object, in their words. Empty when none. */
+  note: string;
 }
 
 /** An object as hung in the Gallery: with the label it displays. */

@@ -9,6 +9,7 @@ import {
 } from '@/core/exhibition';
 import { labelSchema, voiceIdSchema, type Label, type VoiceId } from '@/core/label/schema';
 import { EXHIBITION_MAX_OBJECTS, EXHIBITION_MIN_OBJECTS, WINGS_UNLOCK_AT } from '@/core/limits';
+import { backupDue, NOTE_MAX } from '@/core/record';
 import { requestDateKey, requestForDate } from '@/core/requests';
 import { DEFAULT_VOICE } from '@/core/voices';
 import type { WallName } from '@/ui/tokens';
@@ -40,6 +41,10 @@ export interface MuseumState {
   expansionPending: boolean;
   patron: boolean;
   privacyAcknowledged: boolean;
+  /** Enough has been acquired since the last export that the museum suggests one. */
+  backupDue: boolean;
+  /** Anniversary notices are wanted. */
+  anniversaries: boolean;
 }
 
 export async function getMuseum({ db, config }: MuseumDeps): Promise<MuseumState> {
@@ -62,6 +67,8 @@ export async function getMuseum({ db, config }: MuseumDeps): Promise<MuseumState
     expansionPending: total >= WINGS_UNLOCK_AT && settings.expansion_announced !== '1',
     patron: flags.patron && settings.patron === '1',
     privacyAcknowledged: settings.privacy_acknowledged === '1',
+    backupDue: backupDue(total, Number(settings.backup_reminded_at ?? '0') || 0),
+    anniversaries: settings.anniversaries === '1',
   };
 }
 
@@ -86,6 +93,7 @@ export async function updateOffice(
     wall: WallName | null;
     speechRate: number;
     speechVoice: string | null;
+    anniversaries: boolean;
   }>,
 ): Promise<void> {
   const { db } = deps;
@@ -98,6 +106,23 @@ export async function updateOffice(
   if (changes.speechVoice !== undefined) {
     await repo.setSetting(db, 'speech_voice', changes.speechVoice ?? '');
   }
+  if (changes.anniversaries !== undefined) {
+    await repo.setSetting(db, 'anniversaries', changes.anniversaries ? '1' : '0');
+  }
+  deps.changed();
+}
+
+/** Export done, or the reminder set aside: the next comes after another round of acquisitions. */
+export async function setBackupReminded(deps: MuseumDeps): Promise<void> {
+  await repo.setSetting(deps.db, 'backup_reminded_at', String(await repo.totalAcquired(deps.db)));
+  deps.changed();
+}
+
+const cleanNote = (note: string): string => note.trim().slice(0, NOTE_MAX);
+
+/** The Director's own account of an object. An empty note removes it. */
+export async function setNote(deps: MuseumDeps, objectId: string, note: string): Promise<void> {
+  await repo.setNote(deps.db, objectId, cleanNote(note));
   deps.changed();
 }
 
@@ -116,7 +141,7 @@ export async function acknowledgeExpansion(deps: MuseumDeps): Promise<void> {
 export async function acquire(
   deps: MuseumDeps,
   sourceUri: string,
-  options: { forRequest?: boolean; wingId?: string | null } = {},
+  options: { forRequest?: boolean; wingId?: string | null; note?: string } = {},
 ): Promise<MuseumObject> {
   const now = deps.clock.now();
   const id = deps.newId();
@@ -130,6 +155,7 @@ export async function acquire(
       thumbPath: paths.thumbPath,
       wingId: options.wingId ?? null,
       requestDate: options.forRequest ? requestDateKey(now) : null,
+      note: cleanNote(options.note ?? ''),
     });
   } catch (error) {
     await deps.images.remove([paths.imagePath, paths.thumbPath]);
@@ -503,7 +529,8 @@ export async function importCollection(deps: MuseumDeps, bytes: Uint8Array): Pro
       });
     }
   }
-  deps.changed();
+  // A collection just restored from a copy needs no reminder to copy it.
+  await setBackupReminded(deps);
   return catalogue.objects.length;
 }
 

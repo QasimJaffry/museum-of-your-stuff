@@ -61,9 +61,14 @@ function objectNames(observation: Observation): string[] {
   return [...new Set([...names, ...heads])];
 }
 
-export function checkLabel(draft: LabelDraft, observation: Observation): CheckFailure[] {
+/**
+ * `note` is the Director's own account of the object. What it states counts as
+ * known, like text legible in the photo: a year or a brand in the note may
+ * appear on the label.
+ */
+export function checkLabel(draft: LabelDraft, observation: Observation, note = ''): CheckFailure[] {
   const failures: CheckFailure[] = [];
-  const visible = observation.visibleText.join(' \n ');
+  const visible = [...observation.visibleText, note].join(' \n ');
   const visibleLower = visible.toLowerCase();
   const names = objectNames(observation);
   const namesJoined = names.join(' \n ');
@@ -183,6 +188,6 @@ export function checkLabel(draft: LabelDraft, observation: Observation): CheckFa
   return failures;
 }
 
-export function passesChecks(draft: LabelDraft, observation: Observation): boolean {
-  return checkLabel(draft, observation).length === 0;
+export function passesChecks(draft: LabelDraft, observation: Observation, note = ''): boolean {
+  return checkLabel(draft, observation, note).length === 0;
 }

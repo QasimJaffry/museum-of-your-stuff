@@ -39,6 +39,13 @@ const SAFETY = /safety|content.?(policy|filter)|moderation|blocked/i;
 
 /** Reads the text out of the reply shapes in use: Workers AI, OpenAI-style, or a bare object. */
 export function replyText(reply: unknown): string {
+  // Reasoning models may think aloud first; braces in the thinking would derail the JSON reader.
+  return readText(reply)
+    .replace(/<think>[\s\S]*?<\/think>/g, '')
+    .trim();
+}
+
+function readText(reply: unknown): string {
   if (typeof reply === 'string') return reply;
   if (typeof reply !== 'object' || reply === null) throw new ValidationError('Empty reply.');
   const record = reply as Record<string, unknown>;

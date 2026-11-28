@@ -302,3 +302,24 @@ describe('property: a label that passes contains no digits outside visibleText',
     );
   });
 });
+
+describe("the Director's note", () => {
+  const dated = withDraft({
+    date: '2019',
+    creditSource: 'Gift of Aunt Maria, who insisted',
+    wallText: `${SAMPLE_DRAFT.wallText} It was bought in Lisbon in 2019, according to the Director.`,
+  });
+
+  it('lets the label state what the note states', () => {
+    expect(rules(dated)).toEqual(expect.arrayContaining(['invented-number', 'date-form']));
+    expect(
+      checkLabel(dated, SAMPLE_OBSERVATION, 'Bought in Lisbon in 2019. Gift of Aunt Maria.'),
+    ).toEqual([]);
+  });
+
+  it('does not excuse a number the note does not state', () => {
+    expect(
+      checkLabel(dated, SAMPLE_OBSERVATION, 'Bought in Lisbon.').map((failure) => failure.rule),
+    ).toContain('invented-number');
+  });
+});

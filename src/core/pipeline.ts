@@ -24,6 +24,7 @@ export type Writer = (
   observation: Observation,
   voice: VoiceId,
   failures: readonly CheckFailure[],
+  note: string,
 ) => Promise<WriterReply>;
 
 export interface WrittenLabel {
@@ -56,7 +57,11 @@ export function screenObservation(observation: Observation): void {
   if (observation.confidence < MIN_CONFIDENCE) throw new RefusedError('unclear');
 }
 
-function assess(raw: unknown, observation: Observation): LabelDraft | readonly CheckFailure[] {
+function assess(
+  raw: unknown,
+  observation: Observation,
+  note: string,
+): LabelDraft | readonly CheckFailure[] {
   const parsed = labelDraftSchema.safeParse(raw);
   if (!parsed.success) {
     return [
@@ -67,7 +72,7 @@ function assess(raw: unknown, observation: Observation): LabelDraft | readonly C
       },
     ];
   }
-  const failures = checkLabel(parsed.data, observation);
+  const failures = checkLabel(parsed.data, observation, note);
   return failures.length === 0 ? parsed.data : failures;
 }
 
@@ -85,6 +90,8 @@ export async function writeCheckedLabel(
   voice: VoiceId,
   accessionNo: string,
   write: Writer,
+  /** The Director's note on the object, quoted by the curator if it wishes. */
+  note = '',
 ): Promise<WrittenLabel> {
   let failures: readonly CheckFailure[] = [];
   let last: WriterReply | null = null;
@@ -92,8 +99,8 @@ export async function writeCheckedLabel(
   for (let attempt = 1; attempt <= 2; attempt += 1) {
     let outcome: LabelDraft | readonly CheckFailure[];
     try {
-      last = await write(observation, voice, failures);
-      outcome = assess(last.draft, observation);
+      last = await write(observation, voice, failures, note);
+      outcome = assess(last.draft, observation, note);
     } catch (error) {
       // A reply that could not be read at all counts as a failed attempt.
       if (!(error instanceof ValidationError)) throw error;

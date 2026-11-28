@@ -18,6 +18,7 @@ interface NodeDatabase {
 export function nodeDb(path = ':memory:'): SqlDb {
   // Loaded lazily and by a computed name so Metro never tries to resolve it.
   const moduleName = 'node:sqlite';
+  // eslint-disable-next-line @typescript-eslint/no-require-imports -- a static import would make Metro bundle node:sqlite
   const { DatabaseSync } = require(moduleName) as {
     DatabaseSync: new (path: string) => NodeDatabase;
   };

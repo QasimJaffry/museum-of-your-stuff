@@ -15,7 +15,12 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # Every native package stays on the version this Expo SDK was tested with.
+      - run: npx expo install --check
+      - run: npx expo-doctor
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run format:check
       - run: npm test -- --ci
+      # Replays recorded model output; needs no API key.
+      - run: npm run eval
