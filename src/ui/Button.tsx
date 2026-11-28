@@ -17,6 +17,8 @@ export function Button({ label, kind = 'filled', disabled, ...rest }: ButtonProp
     <Pressable
       {...rest}
       disabled={disabled}
+      // A link is only as wide as its word; the 48dp target reaches past it instead of pushing its neighbours away.
+      hitSlop={kind === 'text' ? { left: 12, right: 12 } : undefined}
       accessibilityRole="button"
       accessibilityState={{ disabled: disabled === true }}
       style={({ pressed }) => [
@@ -59,6 +61,7 @@ const styles = StyleSheet.create({
   link: {
     alignSelf: 'flex-start',
     alignItems: 'flex-start',
+    minWidth: 0,
     paddingHorizontal: 0,
     marginRight: spacing.lg,
   },
