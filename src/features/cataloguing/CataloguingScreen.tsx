@@ -1,3 +1,4 @@
+import * as Haptics from 'expo-haptics';
 import { useNetworkState } from 'expo-network';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
@@ -63,6 +64,10 @@ export function CataloguingScreen() {
     const timer = setInterval(() => setShown((n) => (n >= FIELD_COUNT ? n : n + 1)), FIELD_STEP_MS);
     return () => clearInterval(timer);
   }, [label, reduceMotion]);
+  const complete = label !== null && shown >= FIELD_COUNT && !reduceMotion;
+  useEffect(() => {
+    if (complete) void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+  }, [complete]);
   // With reduced motion the label appears whole.
   const revealed = reduceMotion ? FIELD_COUNT : shown;
 

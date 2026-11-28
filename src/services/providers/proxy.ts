@@ -19,7 +19,11 @@ export function createProxyClient(options: ProxyOptions) {
   const fetcher = options.fetcher ?? fetch;
   const base = options.baseUrl.replace(/\/+$/, '');
 
+  // Photographs and notes must not cross the network in the clear; plain http is for a machine on this one.
+  const clear = /^http:\/\/(?!localhost|127\.0\.0\.1|10\.0\.2\.2)/.test(base);
+
   async function call(path: string, body: unknown): Promise<unknown> {
+    if (clear) throw new NetworkError();
     const headers: Record<string, string> = {
       'content-type': 'application/json',
       'x-install-id': await options.installId(),

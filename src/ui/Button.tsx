@@ -25,7 +25,10 @@ export function Button({ label, kind = 'filled', disabled, ...rest }: ButtonProp
         // Disabled and pressed are shown by opacity and, for disabled, announced
         // through accessibilityState: colour is never the only signal.
         kind === 'paper' && styles.compact,
+        // A text link sits on the page's left edge with the words around it, not centred in a column.
+        kind === 'text' && styles.link,
         (pressed || disabled) && styles.dimmed,
+        pressed && styles.sunk,
       ]}
     >
       <Text
@@ -51,7 +54,11 @@ const styles = StyleSheet.create({
   },
   // A link on paper sits inside a small card; it keeps the 48pt height, not the wide padding.
   compact: { paddingHorizontal: spacing.sm },
+  // The right margin keeps neighbouring links in a row apart.
+  link: { alignSelf: 'flex-start', paddingHorizontal: 0, marginRight: spacing.lg },
   dimmed: { opacity: 0.6 },
+  // The press answers the finger at once; no timing curve to wait for.
+  sunk: { transform: [{ scale: 0.97 }] },
   label: { textAlign: 'center' },
   underline: { textDecorationLine: 'underline' },
 });

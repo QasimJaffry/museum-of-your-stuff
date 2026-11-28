@@ -6,6 +6,7 @@ import { ValidationError } from '@/core/errors';
 /** The exported collection: a ZIP of images plus a JSON catalogue. */
 
 const MAX_ENTRIES = 20_000;
+const MAX_ENTRY_BYTES = 40_000_000;
 
 export function buildArchive(catalogue: Catalogue, files: Record<string, Uint8Array>): Uint8Array {
   return zipSync(
@@ -28,7 +29,8 @@ export interface OpenedArchive {
 export function openArchive(bytes: Uint8Array): OpenedArchive {
   let entries: Record<string, Uint8Array>;
   try {
-    entries = unzipSync(bytes);
+    // A photograph is a few MB; refuse to inflate anything claiming to be larger (a zip bomb).
+    entries = unzipSync(bytes, { filter: (file) => file.originalSize <= MAX_ENTRY_BYTES });
   } catch {
     throw new ValidationError('The file is not a ZIP archive.');
   }

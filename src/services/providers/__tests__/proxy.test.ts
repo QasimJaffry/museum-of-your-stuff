@@ -32,6 +32,19 @@ const ok = (body: unknown) => new Response(JSON.stringify(body));
 const err = (status: number, error: string) => new Response(JSON.stringify({ error }), { status });
 
 describe('proxy client', () => {
+  it('will not send a photograph over plain http to a remote host', async () => {
+    const fetcher = jest.fn();
+    const client = createProxyClient({
+      baseUrl: 'http://proxy.example.com',
+      installId: async () => 'install-0123456789abcdef',
+      integrityToken: async () => null,
+      readBase64: async () => 'x',
+      fetcher: fetcher as unknown as typeof fetch,
+    });
+    await expect(client.provider.observe('file:///up.jpg')).rejects.toBeInstanceOf(NetworkError);
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
   it('observes: sends the photo with the install id and integrity token', async () => {
     const { provider, calls } = make(() =>
       ok({ observation: SAMPLE_OBSERVATION, provider: 'p', model: 'm' }),

@@ -1,4 +1,5 @@
 import { Canvas, Circle, DashPathEffect, Line, vec } from '@shopify/react-native-skia';
+import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -47,7 +48,10 @@ const load = async (d: MuseumDeps) => {
   };
 };
 
-const enter = () => router.replace('/gallery');
+const enter = () => {
+  void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+  router.replace('/gallery');
+};
 
 /** The perforated line between ticket and stub, with a notch punched at each end. Drawn by Skia. */
 function Perforation({ wall, paper }: { wall: string; paper: string }) {

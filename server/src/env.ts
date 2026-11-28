@@ -27,6 +27,8 @@ export interface Env {
 
   /** Objects per install per day. Defaults to FREE_DAILY_LIMIT. */
   DAILY_LIMIT?: string;
+  /** Model calls per day across all installs. Defaults to 1500. */
+  GLOBAL_DAILY_LIMIT?: string;
   /** JSON for GET /v1/config: flags and the daily limit. */
   CONFIG_JSON?: string;
 

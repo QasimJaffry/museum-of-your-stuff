@@ -95,7 +95,7 @@ export function GalleryScreen() {
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.wall }]}>
-      <WallBackdrop width={width} height={height} metrics={metrics} />
+      <WallBackdrop key={`${width}x${height}`} width={width} height={height} metrics={metrics} />
 
       <Animated.ScrollView
         horizontal

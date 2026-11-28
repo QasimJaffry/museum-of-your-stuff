@@ -247,6 +247,15 @@ export const en = {
     none: 'No requests have been fulfilled yet.',
   },
 
+  // Development builds only; never shown in a release.
+  dev: {
+    heading: 'Development',
+    seed: 'Fill with sample objects',
+    seeding: 'Hanging forty-eight objects',
+    unseed: 'Remove sample objects',
+    done: (count: number) => `${count} objects.`,
+  },
+
   office: {
     heading: 'Museum Office',
     name: 'Name of the museum',

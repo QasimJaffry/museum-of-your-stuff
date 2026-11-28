@@ -450,6 +450,16 @@ describe('export and import', () => {
     expect(await repo.getObject(h.deps.db, object.id)).not.toBeNull();
   });
 
+  it('does not inflate an entry that claims to be enormous', async () => {
+    const good = openArchive(await museum.exportCollection(h.deps)).catalogue;
+    const bomb = zipSync({
+      'catalogue.json': strToU8(JSON.stringify(good)),
+      'big.bin': new Uint8Array(41_000_000),
+    });
+    const opened = openArchive(bomb).files;
+    expect(Object.keys(opened)).not.toContain('big.bin');
+  });
+
   it('deaccessions everything but keeps the founding and the numbers', async () => {
     await catalogued();
     await museum.deaccessionEverything(h.deps);

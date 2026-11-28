@@ -15,6 +15,7 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": true,
+      "allowBackup": false,
       "package": "com.museumofyourstuff.app",
       "blockedPermissions": [
         "android.permission.RECORD_AUDIO",
