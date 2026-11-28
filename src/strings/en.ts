@@ -129,6 +129,7 @@ export const en = {
   catalogue: {
     heading: 'The Catalogue',
     field: 'Search the collection',
+    placeholder: 'A name, a material, a number',
     hint: 'Titles, notes, materials, wings or accession numbers.',
     none: 'Nothing in the collection answers to that description.',
     found: (n: number) => `${plural(n, 'object', 'objects')} found.`,
@@ -207,6 +208,7 @@ export const en = {
     locked: 'New wings open at the tenth acquisition.',
     add: 'Open a new wing',
     newName: 'Name of the new wing',
+    newNamePlaceholder: 'A room, a shelf, a drawer',
     rename: 'Rename',
     moveUp: 'Move up',
     moveDown: 'Move down',

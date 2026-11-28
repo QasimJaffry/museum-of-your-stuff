@@ -55,7 +55,13 @@ const styles = StyleSheet.create({
   // A link on paper sits inside a small card; it keeps the 48pt height, not the wide padding.
   compact: { paddingHorizontal: spacing.sm },
   // The right margin keeps neighbouring links in a row apart.
-  link: { alignSelf: 'flex-start', paddingHorizontal: 0, marginRight: spacing.lg },
+  // alignItems keeps a short label on the left edge instead of centred in the 48dp minimum width.
+  link: {
+    alignSelf: 'flex-start',
+    alignItems: 'flex-start',
+    paddingHorizontal: 0,
+    marginRight: spacing.lg,
+  },
   dimmed: { opacity: 0.6 },
   // The press answers the finger at once; no timing curve to wait for.
   sunk: { transform: [{ scale: 0.97 }] },
