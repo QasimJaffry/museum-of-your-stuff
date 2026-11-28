@@ -36,6 +36,7 @@ export function CatalogueScreen() {
       <Field
         label={s.field}
         hint={s.hint}
+        placeholder={s.placeholder}
         value={query}
         onChangeText={setQuery}
         autoCorrect={false}

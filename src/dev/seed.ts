@@ -5,7 +5,8 @@ import { observationSchema, VOICE_IDS, type Observation } from '@/core/label/sch
 import { templateLabel } from '@/core/label/templates';
 import { writeCheckedLabel } from '@/core/pipeline';
 import * as repo from '@/services/db/repo';
-import { addWing, moveToWing } from '@/services/museum';
+import { templateExhibition } from '@/core/exhibition';
+import { addWing, moveToWing, saveExhibition } from '@/services/museum';
 import type { MuseumDeps } from '@/services/ports';
 
 import { SAMPLE_OBJECTS, SAMPLE_WINGS, type Shape } from './sampleObjects';
@@ -143,6 +144,20 @@ export async function seedSamples(deps: MuseumDeps): Promise<number> {
       if (objectId) await moveToWing(deps, objectId, wingId);
     }
   }
+  // One exhibition, so its screens have something to show.
+  const chosen = ids.slice(0, 4);
+  const items = [];
+  for (const id of chosen) {
+    const hung = await repo.getHungObject(deps.db, id);
+    if (hung?.label) items.push({ title: hung.label.title, wallText: hung.label.wallText });
+  }
+  const draft = templateExhibition(items);
+  await saveExhibition(deps, {
+    title: draft.title,
+    introText: draft.intro,
+    voice: 'plain',
+    objectIds: chosen,
+  });
   deps.changed();
   return ids.length;
 }
@@ -157,6 +172,9 @@ export async function removeSamples(deps: MuseumDeps): Promise<number> {
     if (!object) continue;
     await repo.deleteObject(deps.db, object_id);
     await deps.images.remove([object.imagePath, object.thumbPath]);
+  }
+  for (const exhibition of await repo.listExhibitions(deps.db)) {
+    if (exhibition.objectIds.length === 0) await repo.deleteExhibition(deps.db, exhibition.id);
   }
   for (const wing of await repo.listWings(deps.db)) {
     if (wing.objectCount === 0) await repo.removeWing(deps.db, wing.id);

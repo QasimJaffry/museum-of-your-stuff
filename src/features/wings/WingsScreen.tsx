@@ -118,7 +118,12 @@ export function WingsScreen() {
 
       {museum.wingsUnlocked ? (
         <View style={styles.add}>
-          <Field label={s.newName} value={newName} onChangeText={setNewName} />
+          <Field
+            label={s.newName}
+            placeholder={s.newNamePlaceholder}
+            value={newName}
+            onChangeText={setNewName}
+          />
           <Button
             label={s.add}
             disabled={!newName.trim()}
@@ -136,7 +141,9 @@ export function WingsScreen() {
 
 const styles = StyleSheet.create({
   card: {
-    padding: spacing.lg,
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.lg,
+    paddingBottom: spacing.sm,
     marginBottom: spacing.md,
     borderWidth: StyleSheet.hairlineWidth,
     borderRadius: cardRadius,
