@@ -7,6 +7,9 @@ import { ValidationError } from '@/core/errors';
 
 const MAX_ENTRIES = 20_000;
 const MAX_ENTRY_BYTES = 40_000_000;
+const MAX_CATALOGUE_BYTES = 20_000_000;
+/** Everything inflated for one import, photographs included. */
+const MAX_ARCHIVE_BYTES = 1_500_000_000;
 
 export function buildArchive(catalogue: Catalogue, files: Record<string, Uint8Array>): Uint8Array {
   return zipSync(
@@ -27,16 +30,34 @@ export interface OpenedArchive {
  * returned, so a crafted entry name cannot write outside the collection.
  */
 export function openArchive(bytes: Uint8Array): OpenedArchive {
-  let entries: Record<string, Uint8Array>;
-  try {
-    // A photograph is a few MB; refuse to inflate anything claiming to be larger (a zip bomb).
-    entries = unzipSync(bytes, { filter: (file) => file.originalSize <= MAX_ENTRY_BYTES });
-  } catch {
-    throw new ValidationError('The file is not a ZIP archive.');
-  }
-  if (Object.keys(entries).length > MAX_ENTRIES)
-    throw new ValidationError('The archive is too large.');
-  const raw = entries[CATALOGUE_FILE];
+  // The filter runs before an entry is inflated, so a crafted archive is refused on the size
+  // it claims, never after it has been expanded in memory.
+  const unzip = (wanted: (name: string) => boolean, entryCap: number, totalCap: number) => {
+    let seen = 0;
+    let total = 0;
+    try {
+      return unzipSync(bytes, {
+        filter: (file) => {
+          seen += 1;
+          if (seen > MAX_ENTRIES) throw new ValidationError('The archive is too large.');
+          if (!wanted(file.name)) return false;
+          total += file.originalSize;
+          if (file.originalSize > entryCap || total > totalCap) {
+            throw new ValidationError('The archive is too large.');
+          }
+          return true;
+        },
+      });
+    } catch (error) {
+      if (error instanceof ValidationError) throw error;
+      throw new ValidationError('The file is not a ZIP archive.');
+    }
+  };
+
+  // First only the catalogue; then only the photographs it names.
+  const raw = unzip((name) => name === CATALOGUE_FILE, MAX_CATALOGUE_BYTES, MAX_CATALOGUE_BYTES)[
+    CATALOGUE_FILE
+  ];
   if (!raw) throw new ValidationError('The archive has no catalogue.');
   let json: unknown;
   try {
@@ -48,13 +69,12 @@ export function openArchive(bytes: Uint8Array): OpenedArchive {
   if (!parsed.success)
     throw new ValidationError('The catalogue did not match the expected format.');
 
-  const files: Record<string, Uint8Array> = {};
-  for (const object of parsed.data.objects) {
-    for (const path of [`images/${object.id}.jpg`, `thumbs/${object.id}.jpg`]) {
-      const file = entries[path];
-      if (!file) throw new ValidationError('The archive is missing a photograph.');
-      files[path] = file;
-    }
+  const names = new Set(
+    parsed.data.objects.flatMap((object) => [`images/${object.id}.jpg`, `thumbs/${object.id}.jpg`]),
+  );
+  const files = unzip((name) => names.has(name), MAX_ENTRY_BYTES, MAX_ARCHIVE_BYTES);
+  for (const name of names) {
+    if (!files[name]) throw new ValidationError('The archive is missing a photograph.');
   }
   return { catalogue: parsed.data, files };
 }

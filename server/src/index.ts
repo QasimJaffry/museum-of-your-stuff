@@ -26,6 +26,7 @@ const COUNTER_TTL_SECONDS = 2 * 86_400;
 /** Model calls per day across every install. The free Workers AI allowance is the real limit. */
 const GLOBAL_DAILY_LIMIT = 1500;
 const REPORTS_PER_INSTALL_PER_DAY = 10;
+const REPORTS_PER_DAY = 500;
 
 const installIdSchema = z.string().regex(/^[A-Za-z0-9-]{16,64}$/);
 const failureSchema = z.object({ rule: z.string().max(40), message: z.string().max(400) });
@@ -189,8 +190,14 @@ export async function handle(request: Request, env: Env, deps: Deps = {}): Promi
     // Reports are stored, so each install may send only a few a day.
     const reportKey = `count:report:${utcDay(now)}:${installId.data}`;
     const sent = Number((await env.STATE.get(reportKey)) ?? '0');
-    if (sent >= REPORTS_PER_INSTALL_PER_DAY) return finish(fail(429, 'daily-limit'));
+    // An install id is free to invent, so reports also share one ceiling across every install.
+    const allKey = `count:report-all:${utcDay(now)}`;
+    const all = Number((await env.STATE.get(allKey)) ?? '0');
+    if (sent >= REPORTS_PER_INSTALL_PER_DAY || all >= REPORTS_PER_DAY) {
+      return finish(fail(429, 'daily-limit'));
+    }
     await env.STATE.put(reportKey, String(sent + 1), { expirationTtl: COUNTER_TTL_SECONDS });
+    await env.STATE.put(allKey, String(all + 1), { expirationTtl: COUNTER_TTL_SECONDS });
     const reportId = `report:${utcDay(now)}:${crypto.randomUUID()}`;
     await env.STATE.put(reportId, JSON.stringify({ ...parsed.data, at: now.toISOString() }), {
       expirationTtl: REPORT_TTL_SECONDS,
