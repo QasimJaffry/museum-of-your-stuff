@@ -275,6 +275,21 @@ describe('the proxy', () => {
     expect((await report()).status).toBe(429);
   });
 
+  it('stops all reports at a shared ceiling, whatever install ids are used', async () => {
+    const { env, deps, kv } = setup();
+    kv.data.set('count:report-all:2026-11-17', '500');
+    const response = await handle(
+      post(
+        '/v1/report',
+        { reason: 'wrong', label: { title: 'x' } },
+        { 'x-install-id': 'install-zzzzzzzzzzzzzzzz' },
+      ),
+      env,
+      deps,
+    );
+    expect(response.status).toBe(429);
+  });
+
   it('does not count a failed call against the day', async () => {
     const { env, deps, kv } = setup(() => new QuotaError('provider'));
     const response = await handle(post('/v1/observe', { image: IMAGE }), env, deps);
