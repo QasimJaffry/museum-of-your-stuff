@@ -1,3 +1,4 @@
+import * as Haptics from 'expo-haptics';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet } from 'react-native';
 
@@ -27,11 +28,15 @@ export function Choice({
   const { colors } = useTheme();
   return (
     <Pressable
-      onPress={onPress}
+      onPress={() => {
+        void Haptics.selectionAsync();
+        onPress();
+      }}
       accessibilityRole={role}
       accessibilityState={role === 'radio' ? { selected } : { checked: selected }}
-      style={[
+      style={({ pressed }) => [
         styles.card,
+        pressed && styles.sunk,
         {
           backgroundColor: colors.card,
           // The rule is always reserved so the text does not shift when a card is selected.
@@ -60,4 +65,5 @@ const styles = StyleSheet.create({
     borderRadius: cardRadius,
     marginBottom: spacing.md,
   },
+  sunk: { transform: [{ scale: 0.98 }] },
 });

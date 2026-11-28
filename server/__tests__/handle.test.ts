@@ -257,6 +257,24 @@ describe('the proxy', () => {
     expect((await observe(INSTALL, () => new Date('2026-11-18T00:00:01Z'))).status).toBe(200);
   });
 
+  it('stops every install at the shared daily ceiling, even with invented install ids', async () => {
+    const { env, deps } = setup(() => JSON.stringify(SAMPLE_OBSERVATION));
+    env.GLOBAL_DAILY_LIMIT = '2';
+    const as = (install: string) =>
+      handle(post('/v1/observe', { image: IMAGE }, { 'x-install-id': install }), env, deps);
+    expect((await as('install-aaaaaaaaaaaaaaaa')).status).toBe(200);
+    expect((await as('install-bbbbbbbbbbbbbbbb')).status).toBe(200);
+    expect((await as('install-cccccccccccccccc')).status).toBe(429);
+  });
+
+  it('limits how many reports one install may store in a day', async () => {
+    const { env, deps } = setup();
+    const report = () =>
+      handle(post('/v1/report', { reason: 'wrong', label: { title: 'x' } }), env, deps);
+    for (let i = 0; i < 10; i += 1) expect((await report()).status).toBe(204);
+    expect((await report()).status).toBe(429);
+  });
+
   it('does not count a failed call against the day', async () => {
     const { env, deps, kv } = setup(() => new QuotaError('provider'));
     const response = await handle(post('/v1/observe', { image: IMAGE }), env, deps);

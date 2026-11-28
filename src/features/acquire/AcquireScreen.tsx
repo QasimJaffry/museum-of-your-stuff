@@ -1,6 +1,7 @@
 import { CameraView, useCameraPermissions, type FlashMode } from 'expo-camera';
 import { Image } from 'expo-image';
 import { launchImageLibraryAsync } from 'expo-image-picker';
+import * as Haptics from 'expo-haptics';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useRef, useState } from 'react';
 import { KeyboardAvoidingView, Linking, Pressable, StyleSheet, View } from 'react-native';
@@ -45,6 +46,7 @@ export function AcquireScreen() {
   const { acquire: s } = strings;
 
   const shoot = async () => {
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     setBusy(true);
     try {
       const picture = await camera.current?.takePictureAsync({ quality: 1 });

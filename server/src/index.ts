@@ -23,6 +23,9 @@ const MAX_IMAGE_BASE64 = 1_600_000; // a 1024px JPEG is far below this
 const MAX_BODY_BYTES = 2_200_000;
 const REPORT_TTL_SECONDS = 90 * 86_400;
 const COUNTER_TTL_SECONDS = 2 * 86_400;
+/** Model calls per day across every install. The free Workers AI allowance is the real limit. */
+const GLOBAL_DAILY_LIMIT = 1500;
+const REPORTS_PER_INSTALL_PER_DAY = 10;
 
 const installIdSchema = z.string().regex(/^[A-Za-z0-9-]{16,64}$/);
 const failureSchema = z.object({ rule: z.string().max(40), message: z.string().max(400) });
@@ -87,10 +90,17 @@ async function spend(
   limit: number,
   now: Date,
 ) {
+  // Until Play Integrity is switched on an install id costs nothing to invent, so
+  // one shared ceiling stops a rotating id from draining the day's model allowance.
+  // shortcut: KV is not atomic, so the ceiling can overshoot by a few calls under load; move to a Durable Object if that matters.
+  const globalKey = `count:all:${utcDay(now)}`;
+  const global = Number((await env.STATE.get(globalKey)) ?? '0');
+  if (global >= Number(env.GLOBAL_DAILY_LIMIT ?? GLOBAL_DAILY_LIMIT)) return false;
   const key = `count:${kind}:${utcDay(now)}:${installId}`;
   const used = Number((await env.STATE.get(key)) ?? '0');
   if (used >= limit) return false;
   await env.STATE.put(key, String(used + 1), { expirationTtl: COUNTER_TTL_SECONDS });
+  await env.STATE.put(globalKey, String(global + 1), { expirationTtl: COUNTER_TTL_SECONDS });
   return true;
 }
 
@@ -98,6 +108,10 @@ async function refund(env: Env, installId: string, kind: 'observe' | 'write', no
   const key = `count:${kind}:${utcDay(now)}:${installId}`;
   const used = Number((await env.STATE.get(key)) ?? '0');
   if (used > 0) await env.STATE.put(key, String(used - 1), { expirationTtl: COUNTER_TTL_SECONDS });
+  const globalKey = `count:all:${utcDay(now)}`;
+  const all = Number((await env.STATE.get(globalKey)) ?? '0');
+  if (all > 0)
+    await env.STATE.put(globalKey, String(all - 1), { expirationTtl: COUNTER_TTL_SECONDS });
 }
 
 function errorResponse(error: unknown): Response {
@@ -172,6 +186,11 @@ export async function handle(request: Request, env: Env, deps: Deps = {}): Promi
   if (route === 'POST /v1/report') {
     const parsed = reportBody.safeParse(body);
     if (!parsed.success) return finish(fail(400, 'bad-request'));
+    // Reports are stored, so each install may send only a few a day.
+    const reportKey = `count:report:${utcDay(now)}:${installId.data}`;
+    const sent = Number((await env.STATE.get(reportKey)) ?? '0');
+    if (sent >= REPORTS_PER_INSTALL_PER_DAY) return finish(fail(429, 'daily-limit'));
+    await env.STATE.put(reportKey, String(sent + 1), { expirationTtl: COUNTER_TTL_SECONDS });
     const reportId = `report:${utcDay(now)}:${crypto.randomUUID()}`;
     await env.STATE.put(reportId, JSON.stringify({ ...parsed.data, at: now.toISOString() }), {
       expirationTtl: REPORT_TTL_SECONDS,

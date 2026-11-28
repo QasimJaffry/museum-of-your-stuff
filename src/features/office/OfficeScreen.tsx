@@ -83,6 +83,14 @@ export function OfficeScreen() {
     ]);
   };
 
+  const runSample = async (action: 'seed' | 'unseed') => {
+    if (!__DEV__) return;
+    setNotice(strings.dev.seeding);
+    const { seedSamples, removeSamples } = await import('@/dev/seed');
+    const count = await (action === 'seed' ? seedSamples(deps) : removeSamples(deps));
+    setNotice(strings.dev.done(count));
+  };
+
   const toggleAnniversaries = async () => {
     if (museum.anniversaries) {
       await updateOffice(deps, { anniversaries: false });
@@ -227,6 +235,13 @@ export function OfficeScreen() {
       <Section title={s.privacyHeading}>
         <Text variant="body">{s.privacy}</Text>
       </Section>
+
+      {__DEV__ ? (
+        <Section title={strings.dev.heading}>
+          <Button kind="text" label={strings.dev.seed} onPress={() => void runSample('seed')} />
+          <Button kind="text" label={strings.dev.unseed} onPress={() => void runSample('unseed')} />
+        </Section>
+      ) : null}
     </Screen>
   );
 }
