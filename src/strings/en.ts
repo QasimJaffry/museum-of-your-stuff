@@ -93,6 +93,7 @@ export const en = {
   },
 
   object: {
+    backToGallery: 'Return to the Gallery',
     notFound: 'This object is no longer in the collection.',
     listen: 'Listen',
     stopListening: 'Stop',

@@ -76,6 +76,11 @@ export function CataloguingScreen() {
     return (
       <Screen>
         <Text>{strings.object.notFound}</Text>
+        <Button
+          kind="text"
+          label={strings.object.backToGallery}
+          onPress={() => router.replace('/gallery')}
+        />
       </Screen>
     );
   }
