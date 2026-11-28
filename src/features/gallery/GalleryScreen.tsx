@@ -1,8 +1,12 @@
 import { useNetworkState } from 'expo-network';
 import { router, type Href } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
-import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
+import Animated, {
+  useAnimatedRef,
+  useAnimatedScrollHandler,
+  useSharedValue,
+} from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
@@ -76,6 +80,22 @@ export function GalleryScreen() {
     },
   });
 
+  // Arriving from a fresh acquisition, walk straight to it so the visitor sees it hung.
+  const wall = useAnimatedRef<Animated.ScrollView>();
+  const walked = useRef(false);
+  useEffect(() => {
+    // Wait for the header to be measured: it sets the frame sizes, and so every slot's x.
+    if (walked.current || slots.length === 0 || headerHeight === 0) return;
+    walked.current = true;
+    const fresh = slots.find(
+      (slot) => slot.kind === 'object' && now - slot.object.acquiredAt < FRESH_MS,
+    );
+    if (fresh) {
+      const x = Math.max(0, fresh.x + fresh.width / 2 - width / 2);
+      wall.current?.scrollTo({ x, animated: false });
+    }
+  }, [slots, now, width, wall, headerHeight]);
+
   // Catalogue whatever is waiting from earlier visits.
   useEffect(() => void processQueue(deps), [deps]);
 
@@ -98,6 +118,7 @@ export function GalleryScreen() {
       <WallBackdrop key={`${width}x${height}`} width={width} height={height} metrics={metrics} />
 
       <Animated.ScrollView
+        ref={wall}
         horizontal
         showsHorizontalScrollIndicator={false}
         onScroll={onScroll}
