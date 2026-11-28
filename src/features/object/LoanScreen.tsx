@@ -131,7 +131,7 @@ export function LoanScreen() {
               description={label.title}
               style={[
                 styles.frame,
-                { width: format === 'story' ? '70%' : wallText ? '48%' : '60%' },
+                { width: format === 'story' ? '70%' : wallText ? '38%' : '60%' },
               ]}
             />
             <LabelCard label={label} showWallText={wallText} style={styles.label} />
@@ -159,8 +159,8 @@ const styles = StyleSheet.create({
   card: { flex: 1, padding: spacing.lg, justifyContent: 'space-between' },
   cardBody: { flex: 1, justifyContent: 'center' },
   frame: { alignSelf: 'center' },
-  label: { marginTop: spacing.lg },
-  footer: { textAlign: 'center' },
+  label: { marginTop: spacing.md },
+  footer: { textAlign: 'center', paddingTop: spacing.sm },
   notice: { marginTop: spacing.md },
   actions: { marginTop: spacing.lg, gap: spacing.sm },
 });

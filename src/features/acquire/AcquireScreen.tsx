@@ -205,7 +205,12 @@ const styles = StyleSheet.create({
   // The camera room is always the night wall, so its controls keep their contrast.
   dark: { flex: 1, backgroundColor: palettes.night.wall },
   overlay: { flex: 1, justifyContent: 'space-between' },
-  topRow: { flexDirection: 'row', justifyContent: 'space-between', padding: spacing.sm },
+  topRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingHorizontal: spacing.xl,
+    paddingTop: spacing.sm,
+  },
   finder: { flex: 1, margin: spacing.xxl },
   marks: { ...StyleSheet.absoluteFill },
   mark: { position: 'absolute', width: MARK, height: MARK, borderColor: '#FFFFFF' },

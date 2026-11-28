@@ -118,6 +118,11 @@ export function ObjectScreen() {
     return (
       <Screen>
         <Text>{s.notFound}</Text>
+        <Button
+          kind="text"
+          label={strings.object.backToGallery}
+          onPress={() => router.replace('/gallery')}
+        />
       </Screen>
     );
   }
