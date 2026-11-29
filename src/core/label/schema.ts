@@ -41,17 +41,25 @@ export function sizeForClass(sizeClass: SizeClass): Size {
 
 const shortText = z.string().trim().min(1).max(80);
 
+/** A list the model may overfill (a clock face reads as 24 numerals): keep the first `max`, do not reject. */
+function upTo<T extends z.ZodType>(item: T, max: number) {
+  return z.preprocess(
+    (value) => (Array.isArray(value) ? value.slice(0, max) : value),
+    z.array(item).max(max),
+  );
+}
+
 /**
  * Stage 1 output: facts visible in the photo, and nothing else.
  * `synonyms` and `isAnimal` extend the shape in the build prompt; see DECISIONS.md.
  */
 export const observationSchema = z.object({
   object: shortText,
-  synonyms: z.array(shortText).max(8).default([]),
+  synonyms: upTo(shortText, 8).default([]),
   category: shortText,
-  materials: z.array(shortText).min(1).max(6),
-  colours: z.array(shortText).max(6),
-  visibleText: z.array(z.string().max(120)).max(20),
+  materials: upTo(shortText, 6).pipe(z.array(shortText).min(1)),
+  colours: upTo(shortText, 6),
+  visibleText: upTo(z.string().max(120), 20),
   sizeClass: z.preprocess(
     (value) => (typeof value === 'string' ? value.trim().toLowerCase() : value),
     sizeClassSchema,

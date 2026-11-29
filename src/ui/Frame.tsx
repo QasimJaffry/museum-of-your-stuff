@@ -5,6 +5,7 @@ import { strings } from '@/strings';
 
 import { Gilt } from './Gilt';
 import { useTheme } from './theme';
+import type { FrameFinish } from './tokens';
 
 export interface FrameProps {
   /** The photograph. Omit for an empty frame (the bare wall of a new museum). */
@@ -14,6 +15,8 @@ export interface FrameProps {
   /** Outer width in points. The moulding and mat scale with it; omit to size by `style`. */
   width?: number;
   style?: StyleProp<ViewStyle>;
+  /** The moulding; gilt unless a curator's own finish is given. */
+  finish?: FrameFinish;
 }
 
 /** Width over height of the picture window. */
@@ -36,10 +39,10 @@ export function frameHeight(width: number): number {
 }
 
 /**
- * A gilt frame drawn by Skia, a mat, and one shadow falling downward as if lit
+ * A frame drawn by Skia, a mat, and one shadow falling downward as if lit
  * from above.
  */
-export function Frame({ source, description, width, style }: FrameProps) {
+export function Frame({ source, description, width, style, finish }: FrameProps) {
   const { colors } = useTheme();
   const label = description ?? strings.frame.emptyDescription;
   const { moulding, mat } = borders(width);
@@ -53,7 +56,7 @@ export function Frame({ source, description, width, style }: FrameProps) {
         style,
       ]}
     >
-      <Gilt />
+      <Gilt finish={finish} />
       <View style={{ padding: mat, backgroundColor: colors.mat }}>
         {source ? (
           <Image

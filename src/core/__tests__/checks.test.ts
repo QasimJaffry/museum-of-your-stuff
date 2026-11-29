@@ -197,6 +197,7 @@ describe('checkLabel', () => {
       'Its journey ends here.',
       'A game-changer for the counter.',
       'It elevates the counter.',
+      'It features the visibleText on its face.',
     ])('rejects: %s', (sentence) => {
       expect(rules(withDraft({ wallText: `${SAMPLE_DRAFT.wallText} ${sentence}` }))).toEqual([
         'banned-phrase',

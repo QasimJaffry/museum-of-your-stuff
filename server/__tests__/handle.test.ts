@@ -106,6 +106,8 @@ describe('providers', () => {
       maxTokens: 10,
     });
     expect(JSON.stringify(inputs[0])).toContain('"image_url":{"url":"data:image/jpeg;base64,AAA"}');
+    // Gemma 4 thinks by default and spends the whole token budget before any JSON.
+    expect(inputs[0]).toMatchObject({ chat_template_kwargs: { enable_thinking: false } });
 
     env.AI = {
       run: async () =>

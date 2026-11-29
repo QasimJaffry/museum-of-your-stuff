@@ -10,7 +10,9 @@ import { cardRadius, Field, Screen, spacing, Text, useTheme } from '@/ui';
 
 import { useDeps, useMuseumData } from '../museum';
 
-const THUMB = 56;
+const THUMB = 64;
+/** The red ruled line of a library index card. Decorative, not a text colour. */
+const INDEX_RED = '#B4473C';
 
 /**
  * The card index. With nothing typed it lists the whole collection, newest
@@ -70,7 +72,8 @@ export function CatalogueScreen() {
             accessible={false}
           />
           <View style={styles.text}>
-            <Text variant="title" color="paperInk" numberOfLines={1}>
+            {/* An index card: the heading sits on the red rule. */}
+            <Text variant="title" color="paperInk" numberOfLines={1} style={styles.heading}>
               {object.label?.title ?? strings.label.awaitingCataloguing}
             </Text>
             <Text variant="mono" color="paperInkSoft" numberOfLines={1}>
@@ -87,6 +90,7 @@ export function CatalogueScreen() {
               </Text>
             ) : null}
           </View>
+          <View style={[styles.hole, { backgroundColor: colors.wall }]} />
         </Pressable>
       ))}
     </Screen>
@@ -99,11 +103,28 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: spacing.md,
     padding: spacing.md,
-    marginBottom: spacing.sm,
+    paddingBottom: spacing.xl,
+    marginBottom: spacing.md,
     borderRadius: cardRadius,
     boxShadow: '0px 2px 4px rgba(0, 0, 0, 0.3)',
   },
   pressed: { opacity: 0.85 },
-  thumb: { width: THUMB, height: THUMB },
+  thumb: { width: THUMB, height: THUMB, borderWidth: 3, borderColor: '#FFFDF6' },
+  heading: {
+    borderBottomWidth: 1.5,
+    borderBottomColor: INDEX_RED,
+    paddingBottom: 2,
+    marginBottom: 4,
+  },
+  // The punched hole the drawer rod runs through.
+  hole: {
+    position: 'absolute',
+    bottom: 6,
+    left: '50%',
+    marginLeft: -6,
+    width: 12,
+    height: 12,
+    borderRadius: 6,
+  },
   text: { flex: 1, gap: 2, justifyContent: 'center' },
 });

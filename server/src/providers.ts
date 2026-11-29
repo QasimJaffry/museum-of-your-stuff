@@ -78,6 +78,7 @@ function workersAi(env: Env): ModelProvider {
           messages: messages(request),
           max_tokens: request.maxTokens,
           temperature: request.imageDataUrl ? 0.1 : 0.8,
+          chat_template_kwargs: { enable_thinking: false },
         });
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error);

@@ -19,6 +19,11 @@ export const BANNED_PHRASES: readonly BannedPhrase[] = [
   { phrase: 'unlock', pattern: /\bunlock(?:s|ed|ing)?\b/i },
   { phrase: 'journey', pattern: /\bjourneys?\b/i },
   { phrase: 'game-changer', pattern: /\bgame[- ]chang(?:er|ers|ing)\b/i },
+  // The observation's field names leak into the prose ("features the visibleText 0:04").
+  {
+    phrase: 'a field name',
+    pattern: /\b(?:visibleText|sizeClass|containsPerson|isAnimal|wallText|dateText)\b/,
+  },
 ];
 
 /** Returns the banned phrases found in `text`. */
