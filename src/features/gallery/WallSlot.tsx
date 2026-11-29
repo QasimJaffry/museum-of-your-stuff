@@ -10,10 +10,21 @@ import Animated, {
   type SharedValue,
 } from 'react-native-reanimated';
 
+import { closingLine } from '@/core/label';
 import { deaccession, tryAgain } from '@/services/museum';
 import { processQueue } from '@/services/queue';
 import { strings } from '@/strings';
-import { Button, cardRadius, fontFamily, Frame, gilt, spacing, Text, useTheme } from '@/ui';
+import {
+  Button,
+  cardRadius,
+  finishForVoice,
+  fontFamily,
+  Frame,
+  gilt,
+  spacing,
+  Text,
+  useTheme,
+} from '@/ui';
 
 import { useDeps } from '../museum';
 import { statusMessage, type ObjectView } from '../objectStatus';
@@ -161,6 +172,9 @@ function WallLabel({ object, online }: { object: ObjectView; online: boolean }) 
       <Text variant="caption" color="paperInkSoft">
         {number}
       </Text>
+      <Text variant="caption" color="paperInk" style={[styles.italic, styles.quote]}>
+        {closingLine(label.wallText)}
+      </Text>
       {object.requestDate ? (
         <Text variant="caption" color="paperInkSoft">
           {strings.label.acquiredByRequest}
@@ -238,7 +252,12 @@ export function WallSlot({
             accessibilityElementsHidden
             style={{ position: 'absolute', left: frameLeft, top: slot.frameTop }}
           >
-            <Frame width={slot.frameWidth} source={deps.images.uri(slot.object.imagePath)} />
+            <Frame
+              width={slot.frameWidth}
+              source={deps.images.uri(slot.object.imagePath)}
+              description={slot.object.label?.title}
+              finish={slot.object.label ? finishForVoice[slot.object.label.voice] : undefined}
+            />
           </Pressable>
         ) : (
           <Frame
@@ -283,6 +302,7 @@ const styles = StyleSheet.create({
   stopText: { lineHeight: 16, fontSize: 11 },
   flex: { flex: 1 },
   italic: { fontFamily: fontFamily.sansItalic },
+  quote: { marginTop: spacing.xs },
   lintel: { position: 'absolute', left: 0, right: 0, textAlign: 'center' },
   door: {
     position: 'absolute',

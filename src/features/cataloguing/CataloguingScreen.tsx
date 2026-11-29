@@ -130,7 +130,7 @@ export function CataloguingScreen() {
           <Button
             kind={label ? 'filled' : 'text'}
             label={strings.cataloguing.toGallery}
-            onPress={() => router.replace('/gallery')}
+            onPress={() => router.replace({ pathname: '/gallery', params: { hung: object.id } })}
           />
         )}
       </View>

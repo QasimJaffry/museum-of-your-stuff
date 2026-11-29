@@ -15,7 +15,10 @@ import { FoundingScreen } from '../founding/FoundingScreen';
 import { GalleryScreen } from '../gallery/GalleryScreen';
 import { MuseumProvider, museumChanged } from '../museum';
 
-jest.mock('expo-router', () => ({ router: { replace: jest.fn() } }));
+jest.mock('expo-router', () => ({
+  router: { replace: jest.fn() },
+  useLocalSearchParams: () => ({}),
+}));
 let mockOnline = true;
 jest.mock('expo-network', () => ({
   useNetworkState: () => ({ isConnected: mockOnline, isInternetReachable: mockOnline }),

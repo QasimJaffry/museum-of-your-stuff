@@ -1,67 +1,82 @@
 # The Museum of Your Stuff
 
-An Android app (Expo, React Native) that turns ordinary objects into museum pieces. Photograph something you own; the museum writes its label, gives it an accession number and hangs it on your wall.
+An Android app that turns the things you own into museum pieces. Photograph an object and one of four curators writes its label: title, maker, date, medium and a short wall text, in the voice of a real gallery. The object gets an accession number and a place on a long gallery wall you walk along.
 
-The working title needs a Google Play search before it is used.
+![Feature graphic](marketing/play/feature-graphic.png)
 
-## Status
+| The wall                                             | A label                                              | A new acquisition                                       | The Director's note, quoted                                  |
+| ---------------------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------- | ------------------------------------------------------------ |
+| ![The gallery wall](marketing/play/screenshot-1.png) | ![A label up close](marketing/play/screenshot-2.png) | ![A new label landing](marketing/play/screenshot-3.png) | ![A note quoted on a label](marketing/play/screenshot-4.png) |
 
-Phases 0 and 1 of the build prompt are done. The app does not yet take a photograph or write a label.
+Some labels from the test collection, as the curators wrote them:
 
-### Real
+- Fidget spinner, by the Archaeologist: _"Scholars suggest this fidget spinner functioned as a primitive navigational tool for small-scale maritime expeditions."_
+- Sneakers, by the Critic, with the owner's note: _"As noted by the Director, these sneakers retired from running in 2019 but remain on the payroll."_
+- Flamingo ornament, by the Naturalist: _"The object survived four winters and the dog next door."_
 
-- **Tooling.** Expo SDK 58, React Native 0.88, TypeScript strict, ESLint, Prettier, Jest, GitHub Actions CI (`npm run check`).
-- **Design system** (`src/ui/`). Day and night palettes, spacing and type tokens, the three bundled font families, `Text`, `Button`, `Frame`, `LabelCard`. Every text and background pair is tested against WCAG AA.
-- **Specimen screen** (`app/index.tsx`). The reference air fryer label under an empty frame.
-- **Core** (`src/core/`, pure TypeScript):
-  - label and observation schemas (zod)
-  - the checks that run after a label is written: length, invented numbers, invented brands, object named, banned phrases, exclamation marks, size, date form, credit form
-  - a fallback template label for each of the four curators
-  - curator definitions and the prompt builders for both pipeline stages
-  - accession numbering
-  - the 365 Curator's Requests and selection by date
-  - typed errors and their mapping to in-character messages
-- **Strings** (`src/strings/`). All interface text in one typed module.
+## What it does
 
-| Day gallery                                                  | Night gallery                                                    |
-| ------------------------------------------------------------ | ---------------------------------------------------------------- |
-| ![The specimen screen on the day wall](docs/phase-0-day.png) | ![The specimen screen on the night wall](docs/phase-0-night.png) |
+- **Acquire.** Take a photograph or choose one from the library, and add a note in your own words if you like. The curator may quote it.
+- **Four curators.** The Critic, the Naturalist, the Archaeologist and a plain label. Each one's work hangs in its own frame: ebony, walnut, gilt or silver.
+- **The Gallery.** One long wall you walk along sideways, room by room. Frames are sized by the object's size and lit as they pass the centre of the screen.
+- **A record of your belongings.** A searchable card catalogue, On this day, anniversary notices, an Annual Report, wings and exhibitions, and an Object of the Day home-screen widget.
+- **Offline.** Objects photographed without a connection are catalogued when it returns.
+- **Private.** No account. The collection lives on the phone. Photographs are reduced and stripped of location before cataloguing, and photographs of people are declined.
 
-### Not yet built
+## How it is built
 
-Everything from phase 2 onward: the proxy and label providers, the eval set, camera, storage (SQLite), the Gallery, cataloguing, the offline queue, refusals, re-labelling, editing, audio guide, share images, wings, exhibitions, the request screen, export and import, the Play listing, the on-device provider, the widget and the Patron purchase. `server/` and `evals/` do not exist yet.
+```
+app/            routes only (Expo Router)
+src/core/       pure TypeScript: label schemas and checks, curators and prompts, accession numbers
+src/services/   SQLite storage, the cataloguing queue, the proxy client, import and export
+src/features/   screens: Gallery, Object, Catalogue, Curators, Office and the rest
+src/ui/         design tokens and components (Frame, Button, LabelCard, Screen)
+src/strings/    all interface text
+server/         Cloudflare Worker: the label proxy
+evals/          label quality evaluations with recorded model output
+marketing/      store, video and portfolio assets, and the script that builds them
+```
 
-The launcher icon and splash image are still the Expo template's and must be replaced.
+- **App:** Expo SDK 58, React Native 0.88, TypeScript strict, Expo Router, Reanimated 4, Gesture Handler.
+- **Drawing:** React Native Skia draws the gilt mouldings, the picture rail, cords and hooks, the ticket's perforation, and the pools of light that follow the scroll.
+- **Storage:** expo-sqlite with migrations. Labels wait in a queue with exponential backoff and are catalogued when the app is in the foreground and online.
+- **Labels:** a Cloudflare Worker calls Gemma 4 on Workers AI in two steps: look at the photograph and report only what is visible, then write the label. The Worker keeps per-install and global daily limits and stores nothing about the photograph.
+- **Checks:** every label is checked before it is shown: length, invented numbers and brands, banned stock phrases, exclamation marks, the object named, size, date and credit form. A label that fails is written again, and if it fails twice the curator's built-in template is used.
+- **Quality:** 259 tests, ESLint, Prettier and a typecheck in CI; every text and background colour pair is tested against WCAG AA; `src/core` is kept free of React and Expo by a lint rule and a test.
 
-### Not yet verified
+The reasons behind each choice are in [DECISIONS.md](DECISIONS.md).
 
-- The app has not been run on an Android phone or emulator. The Android JavaScript bundle builds (`npx expo export --platform android`), and the screenshots above come from a web render of the same screen in headless Chrome.
-- Text at 200% font size has not been seen on a device. The component tests hold the components to the rules that prevent clipping (no line limits, no fixed heights, font scaling left on) but cannot measure layout.
-- TalkBack has not been tried. Accessibility labels are asserted in tests only.
-- The frame shadow uses the `boxShadow` style and has only been seen in the web render.
-
-## Run
+## Run it
 
 ```bash
 npm install
-npx expo run:android     # development build; needs Android Studio or a connected phone
+cp .env.example .env.local        # set EXPO_PUBLIC_PROXY_URL to your deployed proxy
+npx expo run:android              # development build on a phone or emulator
 ```
 
-## Check
+The label proxy:
 
 ```bash
-npm run check            # lint, typecheck, format check, tests
-npm run test:core        # core only
+cd server
+npm install
+npx wrangler kv namespace create STATE   # paste the id into wrangler.toml
+npx wrangler deploy
 ```
 
-## Layout
+## Check it
 
-```
-app/           routes only (expo-router)
-src/core/      pure TypeScript: no React, React Native or Expo imports
-src/ui/        design tokens and components
-src/strings/   all interface text
-docs/          screenshots
+```bash
+npm run check        # lint, typecheck, format check, tests
+npm run eval         # replays recorded label output; needs no key
 ```
 
-See `DECISIONS.md` for choices and their reasons, and `AGENTS.md` for the rules a coding agent should follow in this repository.
+## Marketing assets
+
+`python3 marketing/build.py` rebuilds the Play feature graphic and screenshots, three vertical videos, Upwork images and a LinkedIn carousel from the phone captures in `marketing/raw/`, using headless Chrome and ffmpeg. The object photographs are public domain or CC0; their sources are in `marketing/raw/objects/SOURCES.tsv`.
+
+## Not built yet
+
+- Play Integrity is checked by the Worker but not yet sent by the app.
+- The on-device model and the Patron purchase stay behind remote flags that default to off.
+
+All rights reserved.

@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, type PressableProps } from 'react-native';
 
+import { Gilt } from './Gilt';
 import { Text } from './Text';
 import { useTheme } from './theme';
 import { cardRadius, minTouchTarget, spacing } from './tokens';
@@ -23,7 +24,7 @@ export function Button({ label, kind = 'filled', disabled, ...rest }: ButtonProp
       accessibilityState={{ disabled: disabled === true }}
       style={({ pressed }) => [
         styles.base,
-        filled && { backgroundColor: colors.rope },
+        filled && [styles.plate, { backgroundColor: colors.rope }],
         // Disabled and pressed are shown by opacity and, for disabled, announced
         // through accessibilityState: colour is never the only signal.
         kind === 'paper' && styles.compact,
@@ -33,6 +34,8 @@ export function Button({ label, kind = 'filled', disabled, ...rest }: ButtonProp
         pressed && styles.sunk,
       ]}
     >
+      {/* A brass plate: the frames' gilt, with a bevelled edge. */}
+      {filled ? <Gilt /> : null}
       <Text
         variant="button"
         color={filled ? 'onRope' : kind === 'paper' ? 'paperInk' : 'rope'}
@@ -65,9 +68,18 @@ const styles = StyleSheet.create({
     paddingHorizontal: 0,
     marginRight: spacing.lg,
   },
+  plate: {
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderTopColor: '#F3DFA8',
+    borderLeftColor: '#E9CF8C',
+    borderRightColor: '#6E4C1C',
+    borderBottomColor: '#5C3E15',
+    boxShadow: '0px 3px 6px rgba(0, 0, 0, 0.45)',
+  },
   dimmed: { opacity: 0.6 },
   // The press answers the finger at once; no timing curve to wait for.
   sunk: { transform: [{ scale: 0.97 }] },
-  label: { textAlign: 'center' },
+  label: { textAlign: 'center', letterSpacing: 0.4 },
   underline: { textDecorationLine: 'underline' },
 });

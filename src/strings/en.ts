@@ -171,6 +171,8 @@ export const en = {
     ask: 'Ask for a label',
     alreadyWritten: 'Display their label',
     queued: 'The curator has the object under consideration.',
+    hangsIn: (finish: string) => `Their labels hang in ${finish} frames.`,
+    finishes: { gilt: 'gilt', ebony: 'ebony', walnut: 'walnut', silver: 'silver' },
   },
 
   loan: {

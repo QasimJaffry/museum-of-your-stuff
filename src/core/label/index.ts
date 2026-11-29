@@ -4,3 +4,4 @@ export * from './checks';
 export * from './sample';
 export * from './schema';
 export * from './templates';
+export * from './closingLine';

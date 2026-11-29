@@ -67,6 +67,21 @@ export const palettes: Readonly<Record<WallName, Palette>> = {
 /** The gilt gradient, light to dark, drawn by Skia across every frame. */
 export const gilt = ['#E2C47E', '#A47A33', '#D9B66E', '#8A6327'] as const;
 
+/** Each curator's work hangs in its own moulding, so the wall shows who wrote which label. */
+export type FrameFinish = 'gilt' | 'ebony' | 'walnut' | 'silver';
+export const finishes: Readonly<Record<FrameFinish, readonly string[]>> = {
+  gilt,
+  ebony: ['#4A403B', '#151110', '#3A322E', '#0E0B0A'],
+  walnut: ['#A06A40', '#5A341C', '#8C5A33', '#43271A'],
+  silver: ['#F1EFEA', '#9E9B95', '#DAD7D0', '#7F7C77'],
+};
+export const finishForVoice: Readonly<Record<string, FrameFinish>> = {
+  critic: 'ebony',
+  naturalist: 'walnut',
+  archaeologist: 'gilt',
+  plain: 'silver',
+};
+
 /** Spacing scale: 4, 8, 12, 16, 24, 32, 48. */
 export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32, xxxl: 48 } as const;
 

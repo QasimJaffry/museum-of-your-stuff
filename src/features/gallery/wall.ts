@@ -48,7 +48,8 @@ export function wallMetrics(
 ): WallMetrics {
   const railY = insetTop + Math.max(176, headerHeight + 16);
   const floorY = height - insetBottom - 112;
-  const labelY = floorY - 116;
+  // Room for the label and its quoted closing line.
+  const labelY = floorY - 168;
   const top = railY + 34;
   const bottom = labelY - 22;
   return {

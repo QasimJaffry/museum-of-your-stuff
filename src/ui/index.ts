@@ -7,3 +7,4 @@ export * from './tokens';
 export { Choice, type ChoiceProps } from './Choice';
 export { Field, type FieldProps } from './Field';
 export { Screen } from './Screen';
+export { Gilt } from './Gilt';

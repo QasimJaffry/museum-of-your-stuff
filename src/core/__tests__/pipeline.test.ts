@@ -42,6 +42,11 @@ describe('screenObservation', () => {
   it('rejects a malformed observation', () => {
     expect(() => parseObservation({ object: 'mug' })).toThrow(ValidationError);
     expect(parseObservation(SAMPLE_OBSERVATION)).toEqual(SAMPLE_OBSERVATION);
+    // A clock face reads as two dozen numerals; the extra are dropped, not the observation.
+    const numerals = Array.from({ length: 24 }, (_, i) => String(i + 1));
+    expect(
+      parseObservation({ ...SAMPLE_OBSERVATION, visibleText: numerals }).visibleText,
+    ).toHaveLength(20);
   });
 });
 

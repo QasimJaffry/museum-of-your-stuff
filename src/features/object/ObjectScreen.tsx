@@ -17,7 +17,9 @@ import {
   Button,
   Choice,
   Field,
+  finishForVoice,
   Frame,
+  type FrameFinish,
   gilt,
   LabelCard,
   Screen,
@@ -31,7 +33,15 @@ import { useDeps, useMuseumData } from '../museum';
 import { loadObjectViews, statusMessage } from '../objectStatus';
 
 /** Pinch to zoom; springs back on release so the frame never stays cropped. */
-function ZoomablePhoto({ uri, description }: { uri: string; description: string }) {
+function ZoomablePhoto({
+  uri,
+  description,
+  finish,
+}: {
+  uri: string;
+  description: string;
+  finish?: FrameFinish;
+}) {
   const scale = useSharedValue(1);
   const pinch = Gesture.Pinch()
     .onUpdate((event) => {
@@ -44,7 +54,7 @@ function ZoomablePhoto({ uri, description }: { uri: string; description: string 
   return (
     <GestureDetector gesture={pinch}>
       <Animated.View style={[styles.zoom, style]}>
-        <Frame source={uri} description={description} style={styles.frame} />
+        <Frame source={uri} description={description} finish={finish} style={styles.frame} />
       </Animated.View>
     </GestureDetector>
   );
@@ -167,6 +177,7 @@ export function ObjectScreen() {
       <ZoomablePhoto
         uri={deps.images.uri(object.imagePath)}
         description={label?.title ?? strings.label.awaitingCataloguing}
+        finish={label ? finishForVoice[label.voice] : undefined}
       />
       <Text variant="caption" color="inkSoft" style={styles.hint}>
         {s.zoomHint}

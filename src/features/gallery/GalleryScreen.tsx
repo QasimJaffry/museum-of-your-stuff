@@ -1,5 +1,5 @@
 import { useNetworkState } from 'expo-network';
-import { router, type Href } from 'expo-router';
+import { router, useLocalSearchParams, type Href } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, {
@@ -26,8 +26,6 @@ import { WallSlot } from './WallSlot';
 import { layoutWall, roomAt, wallMetrics, wallWidth, type Room } from './wall';
 
 /** An object acquired this recently swings into place on the wall. */
-const FRESH_MS = 20_000;
-
 const NAV: { label: string; href: Href }[] = [
   { label: strings.gallery.nav.exhibitions, href: '/exhibitions' },
   { label: strings.gallery.nav.wings, href: '/wings' },
@@ -63,7 +61,8 @@ export function GalleryScreen() {
   const data = useMuseumData(load);
   const scrollX = useSharedValue(0);
   const [room, setRoom] = useState(0);
-  const [now] = useState(() => Date.now());
+  // Set by Cataloguing's "Hang it in the Gallery": cataloguing can take a minute, so time since acquisition cannot say what is new.
+  const { hung } = useLocalSearchParams<{ hung?: string }>();
 
   const [headerHeight, setHeaderHeight] = useState(0);
   const metrics = useMemo(
@@ -87,14 +86,12 @@ export function GalleryScreen() {
     // Wait for the header to be measured: it sets the frame sizes, and so every slot's x.
     if (walked.current || slots.length === 0 || headerHeight === 0) return;
     walked.current = true;
-    const fresh = slots.find(
-      (slot) => slot.kind === 'object' && now - slot.object.acquiredAt < FRESH_MS,
-    );
+    const fresh = slots.find((slot) => slot.kind === 'object' && slot.object.id === hung);
     if (fresh) {
       const x = Math.max(0, fresh.x + fresh.width / 2 - width / 2);
       wall.current?.scrollTo({ x, animated: false });
     }
-  }, [slots, now, width, wall, headerHeight]);
+  }, [slots, hung, width, wall, headerHeight]);
 
   // Catalogue whatever is waiting from earlier visits.
   useEffect(() => void processQueue(deps), [deps]);
@@ -136,7 +133,7 @@ export function GalleryScreen() {
             scrollX={scrollX}
             screenWidth={width}
             online={online}
-            fresh={slot.kind === 'object' && now - slot.object.acquiredAt < FRESH_MS}
+            fresh={slot.kind === 'object' && slot.object.id === hung}
             reduceMotion={reduceMotion}
           />
         ))}
