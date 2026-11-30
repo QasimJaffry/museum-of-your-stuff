@@ -48,6 +48,11 @@ module.exports = {
   FadeIn: chain(),
   FadeOut: chain(),
   ZoomIn: chain(),
+  Keyframe: class {
+    duration() {
+      return this;
+    }
+  },
   SlideInRight: chain(),
   ReduceMotion: { System: 'system', Always: 'always', Never: 'never' },
 };

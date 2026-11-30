@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import * as Speech from 'expo-speech';
 import { useCallback, useEffect, useState } from 'react';
 import { Canvas, Line, Rect, vec } from '@shopify/react-native-skia';
-import { Alert, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
@@ -26,6 +26,7 @@ import {
   screenMargin,
   spacing,
   Text,
+  useConfirm,
   useTheme,
 } from '@/ui';
 
@@ -96,6 +97,7 @@ function spokenLabel(label: StoredLabel): string {
 
 export function ObjectScreen() {
   const deps = useDeps();
+  const confirm = useConfirm();
   const { colors } = useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
   const [speaking, setSpeaking] = useState(false);
@@ -156,15 +158,16 @@ export function ObjectScreen() {
     });
   };
 
-  const confirmDeaccession = () =>
-    Alert.alert(s.deaccessionTitle, s.deaccessionBody, [
-      { text: s.cancel, style: 'cancel' },
-      {
-        text: s.deaccession,
-        style: 'destructive',
-        onPress: () => void deaccession(deps, object.id).then(() => router.back()),
-      },
-    ]);
+  const confirmDeaccession = async () => {
+    const remove = await confirm({
+      title: s.deaccessionTitle,
+      body: s.deaccessionBody,
+      action: s.deaccession,
+      cancel: s.cancel,
+      destructive: true,
+    });
+    if (remove) await deaccession(deps, object.id).then(() => router.back());
+  };
 
   const destinations = [
     { id: null, name: strings.gallery.mainHall },
@@ -185,7 +188,11 @@ export function ObjectScreen() {
 
       <View style={styles.label}>
         {label ? (
-          <LabelCard label={label} revised={label.revised} />
+          <LabelCard
+            label={label}
+            revised={label.revised}
+            stamp={new Date(object.acquiredAt).toLocaleDateString()}
+          />
         ) : (
           <Text color="inkSoft">{statusMessage(object, true)}</Text>
         )}

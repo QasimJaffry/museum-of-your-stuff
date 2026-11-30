@@ -11,6 +11,16 @@ export const en = {
     name: 'The Museum of Your Stuff',
   },
 
+  /** The way back out of a room, at the top of every room but the Gallery. */
+  nav: {
+    back: 'Back',
+  },
+
+  dialog: {
+    /** The one answer to a notice. */
+    understood: 'Understood',
+  },
+
   vocabulary: {
     gallery: 'The Gallery',
     acquire: 'Acquire',
@@ -339,6 +349,8 @@ export const en = {
     /** Between title and date, and between credit source and accession number. */
     separator: ', ',
     revised: 'Revised by the Director',
+    /** The registrar's rubber stamp on a catalogued label, over the date of acquisition. */
+    stamp: 'Accessioned',
     acquiredByRequest: 'Acquired by request',
     awaitingCataloguing: 'Awaiting cataloguing',
   },

@@ -10,12 +10,14 @@ export interface Palette {
   ink: string;
   /** Captions and secondary text on the wall. */
   inkSoft: string;
-  /** Paper: labels, notices, cards and fields. */
+  /** Paper: labels, notices, cards and fields. Manila, like the registrar's index cards. */
   card: string;
   /** Text on paper. */
   paperInk: string;
   /** Secondary text on paper. */
   paperInkSoft: string;
+  /** The registrar's rubber stamp and the rule on an index card. On paper only: it fails on the wall. */
+  stamp: string;
   /** Rules and borders. */
   hairline: string;
   /** Brass, the single accent: primary button, active tab, picture rail, request pin. */
@@ -38,9 +40,10 @@ export const palettes: Readonly<Record<WallName, Palette>> = {
     wall: '#5C2320',
     ink: '#F4EBDD',
     inkSoft: '#E3CDB8',
-    card: '#EFE6D2',
-    paperInk: '#2A1513',
-    paperInkSoft: '#6B4A44',
+    card: '#EBDDB6',
+    paperInk: '#2B2118',
+    paperInkSoft: '#5E4A33',
+    stamp: '#A3231B',
     hairline: '#8A4A40',
     rope: '#E2C27F',
     onRope: '#2A1513',
@@ -52,9 +55,10 @@ export const palettes: Readonly<Record<WallName, Palette>> = {
     wall: '#3A1513',
     ink: '#EFE6D7',
     inkSoft: '#D2BBA6',
-    card: '#E4D9C2',
-    paperInk: '#241311',
-    paperInkSoft: '#5E433D',
+    card: '#DED0A8',
+    paperInk: '#241B13',
+    paperInkSoft: '#56432E',
+    stamp: '#A3231B',
     hairline: '#6E3A33',
     rope: '#D9B66E',
     onRope: '#241311',
@@ -89,9 +93,9 @@ export const screenMargin = spacing.xl;
 export const minTouchTarget = 48;
 export const cardRadius = 2;
 
-/** Font family names as registered by src/ui/fonts.ts: Jost, close to the geometric faces of gallery wall lettering. */
+/** Font family names as registered by src/ui/fonts.ts. On the wall: Bodoni Moda for room names, Jost for the rest, close to gallery wall lettering. */
 export const fontFamily = {
-  display: 'Jost_500Medium',
+  display: 'BodoniModa_500Medium_Italic',
   sans: 'Jost_400Regular',
   sansItalic: 'Jost_400Regular_Italic',
   sansMedium: 'Jost_600SemiBold',
@@ -123,6 +127,25 @@ export const typography = {
 
 export type TypeVariant = keyof typeof typography;
 
+/** On paper everything is typed by the registrar: Courier Prime replaces the wall faces, variant by variant. */
+const typewriter = {
+  regular: 'CourierPrime_400Regular',
+  italic: 'CourierPrime_400Regular_Italic',
+  bold: 'CourierPrime_700Bold',
+} as const;
+export const paperFamily: Readonly<Record<TypeVariant, string>> = {
+  display: typewriter.bold,
+  wallText: typewriter.regular,
+  body: typewriter.regular,
+  tombstone: typewriter.regular,
+  maker: typewriter.bold,
+  title: typewriter.italic,
+  caption: typewriter.regular,
+  button: typewriter.bold,
+  mono: typewriter.bold,
+};
+export const paperItalic = typewriter.italic;
+
 /** About 60 characters of wall text at 16sp. */
 export const labelMaxWidth = 520;
 
@@ -135,4 +158,5 @@ export const textPairs: readonly (readonly [text: keyof Palette, background: key
   ['paperInk', 'card'],
   ['paperInkSoft', 'card'],
   ['paperInk', 'mat'],
+  ['stamp', 'card'],
 ];
