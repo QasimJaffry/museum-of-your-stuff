@@ -18,9 +18,9 @@ import {
   Button,
   cardRadius,
   finishForVoice,
-  fontFamily,
   Frame,
   gilt,
+  paperItalic,
   spacing,
   Text,
   useTheme,
@@ -209,6 +209,10 @@ export function WallSlot({
     angle.value = withSpring(0, { damping: 3, stiffness: 40 });
   }, [angle]);
   const swing = useAnimatedStyle(() => ({ transform: [{ rotate: `${angle.value}deg` }] }));
+  // The air the frame pushes stirs the label pinned below it: a little, and against the swing.
+  const flutter = useAnimatedStyle(() => ({
+    transform: [{ rotate: `${angle.value * LABEL_FLUTTER}deg` }],
+  }));
 
   if (slot.kind === 'doorway') {
     const doorTop = metrics.railY + (metrics.floorY - metrics.railY) * 0.22;
@@ -267,7 +271,13 @@ export function WallSlot({
         )}
       </Animated.View>
 
-      <View style={{ position: 'absolute', left: 0, right: 0, top: metrics.labelY }}>
+      <Animated.View
+        style={[
+          { position: 'absolute', left: 0, right: 0, top: metrics.labelY },
+          styles.pinned,
+          flutter,
+        ]}
+      >
         {slot.kind === 'object' ? (
           <WallLabel object={slot.object} online={online} />
         ) : (
@@ -277,13 +287,30 @@ export function WallSlot({
             </Text>
           </View>
         )}
-      </View>
+        {/* The brass pin the label hangs from. */}
+        <View style={[styles.pin, { backgroundColor: gilt[0], borderColor: gilt[3] }]} />
+      </Animated.View>
     </View>
   );
 }
 
+/** How far a label turns for each degree its frame swings, the other way. */
+const LABEL_FLUTTER = -0.35;
+
 const styles = StyleSheet.create({
   slot: { position: 'absolute', top: 0 },
+  pinned: { transformOrigin: 'top' },
+  pin: {
+    position: 'absolute',
+    top: -3,
+    left: '50%',
+    marginLeft: -4,
+    width: 8,
+    aspectRatio: 1,
+    borderRadius: 4,
+    borderWidth: 1,
+    boxShadow: '0px 1px 1px rgba(0, 0, 0, 0.5)',
+  },
   paper: {
     padding: spacing.sm,
     gap: 2,
@@ -301,7 +328,7 @@ const styles = StyleSheet.create({
   },
   stopText: { lineHeight: 16, fontSize: 11 },
   flex: { flex: 1 },
-  italic: { fontFamily: fontFamily.sansItalic },
+  italic: { fontFamily: paperItalic },
   quote: { marginTop: spacing.xs },
   lintel: { position: 'absolute', left: 0, right: 0, textAlign: 'center' },
   door: {

@@ -3,7 +3,7 @@ import { File } from 'expo-file-system';
 import { router } from 'expo-router';
 import * as Speech from 'expo-speech';
 import { useEffect, useState } from 'react';
-import { Alert, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { CURATORS } from '@/core/voices';
 import {
@@ -13,7 +13,17 @@ import {
   updateOffice,
 } from '@/services/museum';
 import { strings } from '@/strings';
-import { Button, Choice, Field, Screen, spacing, Text, useTheme, type WallName } from '@/ui';
+import {
+  Button,
+  Choice,
+  Field,
+  Screen,
+  spacing,
+  Text,
+  useConfirm,
+  useTheme,
+  type WallName,
+} from '@/ui';
 
 import { useDeps, useMuseumData } from '../museum';
 import { requestAnniversaryPermission } from '../record/anniversaries';
@@ -35,6 +45,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 export function OfficeScreen() {
   const deps = useDeps();
+  const confirm = useConfirm();
   const museum = useMuseumData(getMuseum);
   const [name, setName] = useState<string | null>(null);
   const [voices, setVoices] = useState<Speech.Voice[]>([]);
@@ -65,22 +76,21 @@ export function OfficeScreen() {
     const picked = await getDocumentAsync({ type: 'application/zip', copyToCacheDirectory: true });
     const asset = picked.canceled ? undefined : picked.assets[0];
     if (!asset) return;
-    Alert.alert(s.importTitle, s.importBody, [
-      { text: s.cancel, style: 'cancel' },
-      {
-        text: s.importConfirm,
-        style: 'destructive',
-        onPress: async () => {
-          try {
-            const count = await importCollection(deps, await new File(asset.uri).bytes());
-            setNotice(s.imported(count));
-          } catch {
-            // The archive is validated in full before anything is removed.
-            setNotice(s.importFailed);
-          }
-        },
-      },
-    ]);
+    const replace = await confirm({
+      title: s.importTitle,
+      body: s.importBody,
+      action: s.importConfirm,
+      cancel: s.cancel,
+      destructive: true,
+    });
+    if (!replace) return;
+    try {
+      const count = await importCollection(deps, await new File(asset.uri).bytes());
+      setNotice(s.imported(count));
+    } catch {
+      // The archive is validated in full before anything is removed.
+      setNotice(s.importFailed);
+    }
   };
 
   const runSample = async (action: 'seed' | 'unseed') => {
@@ -146,6 +156,11 @@ export function OfficeScreen() {
           kind="text"
           label={strings.annualReport.open}
           onPress={() => router.push('/report')}
+        />
+        <Button
+          kind="text"
+          label={strings.gallery.nav.requests}
+          onPress={() => router.push('/requests')}
         />
         <Button kind="text" label={s.export} onPress={() => void exportZip()} />
         <Button kind="text" label={s.import} onPress={() => void importZip()} />

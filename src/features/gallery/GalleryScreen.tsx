@@ -1,7 +1,7 @@
 import { useNetworkState } from 'expo-network';
-import { router, useLocalSearchParams, type Href } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, {
   useAnimatedRef,
   useAnimatedScrollHandler,
@@ -15,24 +15,27 @@ import { dismissRequest, getMuseum, setBackupReminded, todaysRequest } from '@/s
 import type { MuseumDeps } from '@/services/ports';
 import { processQueue } from '@/services/queue';
 import { strings } from '@/strings';
-import { Button, cardRadius, screenMargin, spacing, Text, useTheme } from '@/ui';
+import {
+  Button,
+  cardRadius,
+  noticeOf,
+  screenMargin,
+  spacing,
+  Text,
+  useConfirm,
+  useTheme,
+} from '@/ui';
 import { useReduceMotion } from '@/ui/useReduceMotion';
 
 import { useDeps, useMuseumData } from '../museum';
 import { loadObjectViews } from '../objectStatus';
 import { shareCollection } from '../office/shareCollection';
+import { FloorDirectory } from './FloorDirectory';
 import { WallBackdrop } from './WallBackdrop';
 import { WallSlot } from './WallSlot';
 import { layoutWall, roomAt, wallMetrics, wallWidth, type Room } from './wall';
 
 /** An object acquired this recently swings into place on the wall. */
-const NAV: { label: string; href: Href }[] = [
-  { label: strings.gallery.nav.exhibitions, href: '/exhibitions' },
-  { label: strings.gallery.nav.wings, href: '/wings' },
-  { label: strings.gallery.nav.requests, href: '/requests' },
-  { label: strings.gallery.nav.catalogue, href: '/catalogue' },
-  { label: strings.gallery.nav.office, href: '/office' },
-];
 
 /** Every room in order, Main Hall first, each with its objects. */
 async function load(d: MuseumDeps) {
@@ -53,6 +56,7 @@ async function load(d: MuseumDeps) {
  */
 export function GalleryScreen() {
   const deps = useDeps();
+  const confirm = useConfirm();
   const { colors } = useTheme();
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
@@ -144,18 +148,6 @@ export function GalleryScreen() {
         pointerEvents="box-none"
         onLayout={(event) => setHeaderHeight(Math.round(event.nativeEvent.layout.height))}
       >
-        <View style={styles.nav}>
-          {NAV.map((item) => (
-            <Pressable
-              key={item.label}
-              onPress={() => router.push(item.href)}
-              accessibilityRole="link"
-              style={styles.navLink}
-            >
-              <Text color="rope">{item.label}</Text>
-            </Pressable>
-          ))}
-        </View>
         <View style={styles.titleRow} pointerEvents="box-none">
           <View style={styles.title}>
             <Text variant="display" accessibilityRole="header" accessibilityLiveRegion="polite">
@@ -189,7 +181,9 @@ export function GalleryScreen() {
                   kind="paper"
                   label={strings.gallery.backupAction}
                   onPress={() =>
-                    shareCollection(deps).catch(() => Alert.alert(strings.office.exportFailed))
+                    shareCollection(deps).catch(() =>
+                      confirm(noticeOf(strings.office.exportFailed)),
+                    )
                   }
                 />
                 <Button
@@ -222,9 +216,7 @@ export function GalleryScreen() {
         </View>
       </View>
 
-      <View style={[styles.acquire, { bottom: insets.bottom + spacing.xl }]}>
-        <Button label={strings.vocabulary.acquire} onPress={() => acquire(false)} />
-      </View>
+      <FloorDirectory bottom={insets.bottom + spacing.sm} onAcquire={() => acquire(false)} />
     </View>
   );
 }
@@ -236,14 +228,6 @@ const styles = StyleSheet.create({
     left: screenMargin - spacing.md,
     right: screenMargin - spacing.md,
   },
-  nav: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
-    paddingHorizontal: spacing.md,
-  },
-  // No side padding: five links must share one line at the default text size.
-  navLink: { minHeight: 48, minWidth: 44, justifyContent: 'center', alignItems: 'center' },
   noticeActions: { flexDirection: 'row', flexWrap: 'wrap', marginLeft: -spacing.sm },
   titleRow: {
     flexDirection: 'row',
@@ -268,5 +252,4 @@ const styles = StyleSheet.create({
     minHeight: 10,
     borderRadius: 5,
   },
-  acquire: { position: 'absolute', left: screenMargin, right: screenMargin },
 });

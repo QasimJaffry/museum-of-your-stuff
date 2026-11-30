@@ -12,7 +12,7 @@ import { useQueueTriggers } from '@/features/useQueueTriggers';
 import { getMuseum } from '@/services/museum';
 import { createPhoneDeps } from '@/services/phone';
 import type { MuseumDeps } from '@/services/ports';
-import { ThemeProvider, useTheme } from '@/ui';
+import { DialogProvider, ThemeProvider, useTheme } from '@/ui';
 import { bundledFonts } from '@/ui/fonts';
 import { useReduceMotion } from '@/ui/useReduceMotion';
 
@@ -27,7 +27,9 @@ function Building({ deps }: { deps: MuseumDeps }) {
   useRecordKeeping(deps);
   return (
     <ThemeProvider {...(museum?.wall ? { wall: museum.wall } : {})}>
-      <Rooms />
+      <DialogProvider>
+        <Rooms />
+      </DialogProvider>
     </ThemeProvider>
   );
 }

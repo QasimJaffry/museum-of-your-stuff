@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import * as Sharing from 'expo-sharing';
 import { useCallback, useRef, useState } from 'react';
-import { Alert, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import type { HostInstance } from 'react-native';
 import { captureRef } from 'react-native-view-shot';
 
@@ -10,12 +10,13 @@ import type { HungObject } from '@/services/db/types';
 import { getMuseum, removeExhibition, updateExhibition } from '@/services/museum';
 import type { MuseumDeps } from '@/services/ports';
 import { strings } from '@/strings';
-import { Button, Field, Frame, LabelCard, Screen, spacing, Text, useTheme } from '@/ui';
+import { Button, Field, Frame, LabelCard, Screen, spacing, Text, useConfirm, useTheme } from '@/ui';
 
 import { useDeps, useMuseumData } from '../museum';
 
 export function ExhibitionScreen() {
   const deps = useDeps();
+  const confirm = useConfirm();
   const { colors } = useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
   const load = useCallback(
@@ -52,15 +53,16 @@ export function ExhibitionScreen() {
     await Sharing.shareAsync(uri, { mimeType: 'image/png' });
   };
 
-  const confirmRemove = () =>
-    Alert.alert(exhibition.title, s.removeBody, [
-      { text: strings.office.cancel, style: 'cancel' },
-      {
-        text: s.remove,
-        style: 'destructive',
-        onPress: () => void removeExhibition(deps, exhibition.id).then(() => router.back()),
-      },
-    ]);
+  const confirmRemove = async () => {
+    const remove = await confirm({
+      title: exhibition.title,
+      body: s.removeBody,
+      action: s.remove,
+      cancel: strings.office.cancel,
+      destructive: true,
+    });
+    if (remove) await removeExhibition(deps, exhibition.id).then(() => router.back());
+  };
 
   if (editing) {
     return (
