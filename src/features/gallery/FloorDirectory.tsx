@@ -4,7 +4,7 @@ import { router, type Href } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { strings } from '@/strings';
-import { Button, Gilt, minTouchTarget, spacing, Text, useTheme } from '@/ui';
+import { Button, minTouchTarget, spacing, Text, useTheme } from '@/ui';
 
 const ICON = 26;
 /** How far the Acquire plate stands above the plinth. */
@@ -64,8 +64,8 @@ function Door({ room, href }: { room: Room; href: Href }) {
       accessibilityLabel={label}
       style={({ pressed }) => [styles.door, pressed && styles.pressed]}
     >
-      <Sign room={room} colour={colors.rope} />
-      <Text variant="caption" color="rope" style={styles.word}>
+      <Sign room={room} colour={colors.inkSoft} />
+      <Text variant="caption" color="ink" style={styles.word}>
         {label}
       </Text>
     </Pressable>
@@ -81,9 +81,6 @@ export function FloorDirectory({ bottom, onAcquire }: { bottom: number; onAcquir
   return (
     <View style={[styles.directory, { bottom }]}>
       <View style={styles.plinth}>
-        <View style={styles.edge}>
-          <Gilt />
-        </View>
         <View style={styles.row}>
           {DOORS.map((door) => (
             <Door key={door.room} {...door} />
@@ -105,8 +102,6 @@ const styles = StyleSheet.create({
     borderRadius: 3,
     boxShadow: '0px 8px 16px rgba(0, 0, 0, 0.55)',
   },
-  // A gilt moulding along the plinth's top.
-  edge: { height: 3, borderTopLeftRadius: 3, borderTopRightRadius: 3, overflow: 'hidden' },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -122,8 +117,8 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   icon: { width: ICON, height: ICON },
-  word: { textAlign: 'center', textTransform: 'uppercase', letterSpacing: 0.8, fontSize: 11 },
+  word: { textAlign: 'center' },
   pressed: { opacity: 0.6, transform: [{ translateY: 1 }] },
-  // The plate stands on the plinth's gilt edge, half above it.
+  // The plate stands on the plinth's top edge, half above it.
   plate: { position: 'absolute', top: 0, alignSelf: 'center', minWidth: 168 },
 });

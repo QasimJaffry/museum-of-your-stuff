@@ -8,7 +8,7 @@ import { Button } from '../Button';
 import { Frame } from '../Frame';
 import { LabelCard, typedLength } from '../LabelCard';
 import { ThemeProvider } from '../theme';
-import { palettes, type WallName } from '../tokens';
+import { fontFamily, palettes, type WallName } from '../tokens';
 
 interface Node {
   type: string;
@@ -136,8 +136,9 @@ describe.each(cases)('$wall gallery at font scale $scale', ({ wall, scale }) => 
     });
     expect(StyleSheet.flatten(screen.getByText(SAMPLE_LABEL.wallText).props.style)).toMatchObject({
       color: palettes[wall].paperInk,
-      fontSize: 16,
-      lineHeight: 24,
+      fontFamily: fontFamily.sans,
+      fontSize: 17,
+      lineHeight: 26,
     });
   });
 

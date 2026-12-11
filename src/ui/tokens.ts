@@ -112,22 +112,26 @@ export interface TypeStyle {
 export const typography = {
   /** Museum name and exhibition titles. Large sizes only. */
   display: { fontFamily: fontFamily.display, fontSize: 34, lineHeight: 38, letterSpacing: -0.5 },
-  /** Wall text: 16sp on a 24 line. */
-  wallText: { fontFamily: fontFamily.sans, fontSize: 16, lineHeight: 24 },
+  /** Wall text: 17sp on a 26 line. The longest thing anyone reads in the app. */
+  wallText: { fontFamily: fontFamily.sans, fontSize: 17, lineHeight: 26 },
   body: { fontFamily: fontFamily.sans, fontSize: 16, lineHeight: 24 },
   /** Tombstone lines. */
   tombstone: { fontFamily: fontFamily.sans, fontSize: 15, lineHeight: 22 },
   maker: { fontFamily: fontFamily.sansMedium, fontSize: 15, lineHeight: 22 },
   title: { fontFamily: fontFamily.sansItalic, fontSize: 15, lineHeight: 22 },
-  caption: { fontFamily: fontFamily.sans, fontSize: 13, lineHeight: 18 },
+  /** The smallest text in the app. Nothing goes below 14sp. */
+  caption: { fontFamily: fontFamily.sans, fontSize: 14, lineHeight: 20 },
   button: { fontFamily: fontFamily.sansMedium, fontSize: 16, lineHeight: 24 },
   /** Accession and stop numbers: small, tracked slightly. */
-  mono: { fontFamily: fontFamily.mono, fontSize: 13, lineHeight: 22, letterSpacing: 0.4 },
+  mono: { fontFamily: fontFamily.mono, fontSize: 14, lineHeight: 22, letterSpacing: 0.4 },
 } as const satisfies Record<string, TypeStyle>;
 
 export type TypeVariant = keyof typeof typography;
 
-/** On paper everything is typed by the registrar: Courier Prime replaces the wall faces, variant by variant. */
+/**
+ * On paper the registrar's typing is Courier Prime: accession number, tombstone, stamp.
+ * Wall text stays in Jost, because a paragraph of monospace is hard to read on a phone.
+ */
 const typewriter = {
   regular: 'CourierPrime_400Regular',
   italic: 'CourierPrime_400Regular_Italic',
@@ -135,7 +139,7 @@ const typewriter = {
 } as const;
 export const paperFamily: Readonly<Record<TypeVariant, string>> = {
   display: typewriter.bold,
-  wallText: typewriter.regular,
+  wallText: fontFamily.sans,
   body: typewriter.regular,
   tombstone: typewriter.regular,
   maker: typewriter.bold,
@@ -146,7 +150,7 @@ export const paperFamily: Readonly<Record<TypeVariant, string>> = {
 };
 export const paperItalic = typewriter.italic;
 
-/** About 60 characters of wall text at 16sp. */
+/** About 60 characters of wall text at 17sp. */
 export const labelMaxWidth = 520;
 
 /** Text and background pairs in use. Each must meet WCAG AA (4.5:1). */

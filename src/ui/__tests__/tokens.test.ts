@@ -22,6 +22,6 @@ describe('design tokens', () => {
   });
 
   it('sets wall text at 16 on a 24 line', () => {
-    expect(typography.wallText).toMatchObject({ fontSize: 16, lineHeight: 24 });
+    expect(typography.wallText).toMatchObject({ fontSize: 17, lineHeight: 26 });
   });
 });
