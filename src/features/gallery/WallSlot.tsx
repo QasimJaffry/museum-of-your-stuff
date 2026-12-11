@@ -172,7 +172,13 @@ function WallLabel({ object, online }: { object: ObjectView; online: boolean }) 
       <Text variant="caption" color="paperInkSoft">
         {number}
       </Text>
-      <Text variant="caption" color="paperInk" style={[styles.italic, styles.quote]}>
+      {/* Four lines at most: a long closing line ran onto the floor directory. The whole text is one tap away. */}
+      <Text
+        variant="caption"
+        color="paperInk"
+        style={[styles.italic, styles.quote]}
+        numberOfLines={4}
+      >
         {closingLine(label.wallText)}
       </Text>
       {object.requestDate ? (

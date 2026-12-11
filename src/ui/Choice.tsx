@@ -1,6 +1,6 @@
 import * as Haptics from 'expo-haptics';
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Text } from './Text';
 import { useTheme } from './theme';
@@ -45,9 +45,17 @@ export function Choice({
         },
       ]}
     >
-      <Text variant="maker" color="paperInk">
-        {title}
-      </Text>
+      <View style={styles.head}>
+        <Text variant="maker" color="paperInk" style={styles.title}>
+          {title}
+        </Text>
+        {/* A checkbox on its own has nothing to be compared with, so it carries the ruled box of a registrar's form. */}
+        {role === 'checkbox' ? (
+          <View style={[styles.box, { borderColor: colors.paperInk }]}>
+            {selected ? <View style={[styles.tick, { backgroundColor: colors.paperInk }]} /> : null}
+          </View>
+        ) : null}
+      </View>
       {detail ? (
         <Text variant="title" color="paperInkSoft">
           {detail}
@@ -66,4 +74,8 @@ const styles = StyleSheet.create({
     marginBottom: spacing.md,
   },
   sunk: { transform: [{ scale: 0.98 }] },
+  head: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
+  title: { flex: 1 },
+  box: { width: 22, height: 22, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
+  tick: { width: 12, height: 12 },
 });

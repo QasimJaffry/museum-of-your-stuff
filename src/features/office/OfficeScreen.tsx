@@ -221,12 +221,19 @@ export function OfficeScreen() {
           />
           {/* The phone lists dozens of engine voices; only the chosen one shows until asked. */}
           {voices
-            .filter((voice) => allVoices || voice.identifier === museum.speechVoice)
-            .map((voice) => (
+            .map((voice, i, all) => ({
+              voice,
+              // Numbered within its accent, in the engine's order, so the number stays put.
+              n: all.slice(0, i + 1).filter((v) => v.language === voice.language).length,
+            }))
+            .filter(({ voice }) => allVoices || voice.identifier === museum.speechVoice)
+            .map(({ voice, n }) => (
               <Choice
                 key={voice.identifier}
-                title={voice.name}
-                detail={voice.language}
+                title={s.voiceName(voice.language, n)}
+                detail={
+                  voice.identifier.includes('network') ? s.voiceNeedsConnection : s.voiceOffline
+                }
                 selected={museum.speechVoice === voice.identifier}
                 onPress={() => void updateOffice(deps, { speechVoice: voice.identifier })}
               />

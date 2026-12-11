@@ -132,7 +132,15 @@ export function CataloguingScreen() {
             label={label}
             typed={done ? undefined : typed}
             // The stamp comes down once the last character is typed.
-            stamp={done ? new Date(object.acquiredAt).toLocaleDateString() : undefined}
+            stamp={
+              done
+                ? new Date(object.acquiredAt).toLocaleDateString(undefined, {
+                    day: 'numeric',
+                    month: 'short',
+                    year: 'numeric',
+                  })
+                : undefined
+            }
           />
         ) : (
           <Animated.View entering={reduceMotion ? undefined : FadeIn}>

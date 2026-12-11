@@ -191,7 +191,11 @@ export function ObjectScreen() {
           <LabelCard
             label={label}
             revised={label.revised}
-            stamp={new Date(object.acquiredAt).toLocaleDateString()}
+            stamp={new Date(object.acquiredAt).toLocaleDateString(undefined, {
+              day: 'numeric',
+              month: 'short',
+              year: 'numeric',
+            })}
           />
         ) : (
           <Text color="inkSoft">{statusMessage(object, true)}</Text>
@@ -249,7 +253,12 @@ export function ObjectScreen() {
           {s.accessionNo}: <Text variant="mono">{object.accessionNo}</Text>
         </Text>
         <Text variant="tombstone">
-          {s.acquired}: {new Date(object.acquiredAt).toLocaleDateString()}
+          {s.acquired}:{' '}
+          {new Date(object.acquiredAt).toLocaleDateString(undefined, {
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric',
+          })}
         </Text>
         {label ? (
           <Text variant="tombstone">

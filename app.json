@@ -67,9 +67,7 @@
           "photosPermission": false,
           "savePhotosPermission": "The museum saves loaned-out images to your photos.",
           "isAccessMediaLocationEnabled": false,
-          "granularPermissions": [
-            "photo"
-          ]
+          "granularPermissions": ["photo"]
         }
       ],
       [

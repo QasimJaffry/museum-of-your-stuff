@@ -49,8 +49,10 @@ export function AnnualReportScreen() {
     objects.map((o) => ({ ...o, materials: o.observation?.materials ?? [] })),
     year,
   );
-  const titleOf = (id: string | null) =>
-    objects.find((o) => o.id === id)?.label?.title ?? s.untitled;
+  const titleOf = (id: string | null) => {
+    const title = objects.find((o) => o.id === id)?.label?.title;
+    return title ? s.titled(title) : s.untitled;
+  };
   const month =
     report.busiestMonth === null
       ? null

@@ -72,7 +72,10 @@ async function reschedule(
   // Only objects that hang with a label are remembered; a declined photograph is not.
   const catalogued = objects.filter((o) => o.status === 'catalogued' && o.label);
   const titles = new Map(
-    catalogued.map((o) => [o.id, o.label?.title ?? strings.anniversary.untitled]),
+    catalogued.map((o) => [
+      o.id,
+      o.label ? strings.annualReport.titled(o.label.title) : strings.anniversary.untitled,
+    ]),
   );
   for (const anniversary of upcomingAnniversaries(catalogued, now)) {
     const [first, ...others] = anniversary.ids;

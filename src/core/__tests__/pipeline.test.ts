@@ -6,6 +6,7 @@ import {
   buildExhibitionPrompt,
   checkExhibition,
   templateExhibition,
+  tidyTitle,
   type ExhibitionItem,
 } from '../exhibition';
 import { DEFAULT_REMOTE_CONFIG, parseRemoteConfig } from '../flags';
@@ -265,5 +266,13 @@ describe('catalogue schema', () => {
     ).toBe(false);
     expect(broken((c) => ((c.objects[0] as { id: string }).id = '../../etc/passwd'))).toBe(false);
     expect(broken((c) => ((c as { version: number }).version = 2))).toBe(false);
+  });
+});
+
+describe('tidyTitle', () => {
+  it('lowers joining words inside a title, not at its ends', () => {
+    expect(tidyTitle('Vessels Of Silent Resistance')).toBe('Vessels of Silent Resistance');
+    expect(tidyTitle('The Art And The Kettle')).toBe('The Art and the Kettle');
+    expect(tidyTitle('What It Comes To')).toBe('What It Comes To');
   });
 });
