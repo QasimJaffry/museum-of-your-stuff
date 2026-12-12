@@ -183,7 +183,7 @@ describe('remote config', () => {
   it('defaults every flag to off and survives nonsense', () => {
     expect(DEFAULT_REMOTE_CONFIG).toEqual({
       flags: { onDevice: false, widget: false, patron: false },
-      dailyLimit: 10,
+      dailyLimit: 3,
     });
     expect(parseRemoteConfig('<html>')).toEqual(DEFAULT_REMOTE_CONFIG);
     expect(parseRemoteConfig({ flags: { patron: true } }).flags).toEqual({

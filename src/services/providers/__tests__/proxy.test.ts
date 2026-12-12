@@ -126,6 +126,6 @@ describe('proxy client', () => {
       widget: false,
       patron: false,
     });
-    expect((await make(() => new Response('x', { status: 500 })).config()).dailyLimit).toBe(10);
+    expect((await make(() => new Response('x', { status: 500 })).config()).dailyLimit).toBe(3);
   });
 });

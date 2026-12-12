@@ -1,7 +1,7 @@
 /** Numbers the app and the proxy must agree on. */
 
 /** Catalogued objects per day in the free version. */
-export const FREE_DAILY_LIMIT = 10;
+export const FREE_DAILY_LIMIT = 3;
 
 /** Text-only calls (second labels, exhibition panels) per install per day, enforced by the proxy. */
 export const DAILY_WRITE_LIMIT = 60;

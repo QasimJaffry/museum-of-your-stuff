@@ -395,12 +395,12 @@ describe('the proxy', () => {
     const get = () => handle(new Request('https://proxy.test/v1/config'), env, deps);
     expect(await (await get()).json()).toEqual({
       flags: { onDevice: false, widget: false, patron: false },
-      dailyLimit: 10,
+      dailyLimit: 3,
     });
     env.CONFIG_JSON = '{"flags":{"patron":true},"dailyLimit":25}';
     expect(await (await get()).json()).toMatchObject({ flags: { patron: true }, dailyLimit: 25 });
     env.CONFIG_JSON = 'not json';
-    expect((await (await get()).json()) as object).toMatchObject({ dailyLimit: 10 });
+    expect((await (await get()).json()) as object).toMatchObject({ dailyLimit: 3 });
   });
 
   it('turns away unverified installs when integrity is required', async () => {
