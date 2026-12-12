@@ -1,0 +1,45 @@
+{
+  "observation": {
+    "object": "typewriter",
+    "synonyms": [
+      "writing machine"
+    ],
+    "category": "office equipment",
+    "materials": [
+      "metal",
+      "plastic"
+    ],
+    "colours": [
+      "black",
+      "gold",
+      "silver"
+    ],
+    "visibleText": [
+      "KLEIN-ADLER",
+      "Adlerwerke vorm. Heinrich Kleyer A.",
+      "Frankfurt a/m"
+    ],
+    "sizeClass": "tabletop",
+    "condition": "vintage, some surface wear and dust",
+    "setting": "pavement",
+    "containsPerson": false,
+    "isAnimal": false,
+    "unsafe": false,
+    "confidence": 1
+  },
+  "replies": [
+    {
+      "draft": {
+        "maker": "Unknown maker (industrial, mid-20th century)",
+        "title": "Typewriter",
+        "date": "c. 1950s",
+        "medium": "metal, plastic",
+        "size": "Tabletop",
+        "creditSource": "Found in the Attic",
+        "wallText": "This Klein-Adler typewriter presents a study in black, gold, and silver surfaces. The presence of surface wear and dust suggests a temporal distance from its functional origin. Scholars suggest the work interrogates the tension between mechanical precision and the entropy of neglect. The interplay of metal and plastic facilitates a dialogue regarding the permanence of recorded thought."
+      },
+      "provider": "workers-ai",
+      "model": "@cf/google/gemma-4-26b-a4b-it"
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-import { Canvas, Path } from '@shopify/react-native-skia';
+import { Canvas, LinearGradient, Path, Rect, vec } from '@shopify/react-native-skia';
 import * as Haptics from 'expo-haptics';
 import { useNetworkState } from 'expo-network';
 import { StatusBar } from 'expo-status-bar';
@@ -190,6 +190,25 @@ function Door({ icon, label, href }: { icon: IconName; label: string; href: Href
   );
 }
 
+const FADE = 220;
+
+/** The wall's own colour rising behind the toolbar, so stickers dissolve under it instead of being cut. */
+function WallFade({ width }: { width: number }) {
+  const { colors } = useTheme();
+  return (
+    <Canvas style={[styles.fade, { width }]} pointerEvents="none">
+      <Rect x={0} y={0} width={width} height={FADE}>
+        <LinearGradient
+          start={vec(0, 0)}
+          end={vec(0, FADE)}
+          colors={[`${colors.wall}00`, `${colors.wall}E6`, colors.wall]}
+          positions={[0, 0.55, 1]}
+        />
+      </Rect>
+    </Canvas>
+  );
+}
+
 /** The dark toolbar floating over the wall: four doors, and Acquire in the middle, raised. */
 function Toolbar({ bottom, onAcquire }: { bottom: number; onAcquire: () => void }) {
   const { colors } = useTheme();
@@ -356,16 +375,6 @@ export function GalleryScreen() {
         ref={scroll}
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 140 }]}
       >
-        <View style={styles.topRow}>
-          <Text variant="caption" style={styles.museum} numberOfLines={2}>
-            {museum.name}
-          </Text>
-          <RoundButton icon="moon" label={strings.gallery.afterHours} href="/night" />
-          {all.length > 0 ? (
-            <RoundButton icon="share" label={strings.gallery.share} href="/poster" />
-          ) : null}
-        </View>
-
         <View style={styles.titleRow}>
           <Text
             variant="display"
@@ -375,10 +384,21 @@ export function GalleryScreen() {
           >
             {here.name}
           </Text>
-          <Text variant="caption" color="inkSoft" style={styles.count}>
-            {strings.gallery.onDisplay(here.objects.length)}
-          </Text>
+          <View style={styles.buttons}>
+            <RoundButton icon="moon" label={strings.gallery.afterHours} href="/night" />
+            {all.length > 0 ? (
+              <RoundButton icon="share" label={strings.gallery.share} href="/poster" />
+            ) : null}
+          </View>
         </View>
+
+        {/* The museum's name is a plaque under the room, whole, not squeezed beside the buttons. */}
+        <Text variant="maker" style={styles.museum}>
+          {museum.name}
+        </Text>
+        <Text variant="caption" color="inkSoft">
+          {strings.gallery.onDisplay(here.objects.length).replace('\n', ' ')}
+        </Text>
 
         <ScrollView
           horizontal
@@ -448,6 +468,7 @@ export function GalleryScreen() {
         )}
       </ScrollView>
 
+      <WallFade width={width} />
       <Toolbar bottom={insets.bottom + spacing.md} onAcquire={() => acquire(false)} />
     </SafeAreaView>
   );
@@ -456,8 +477,8 @@ export function GalleryScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   content: { paddingHorizontal: screenMargin, paddingTop: spacing.md },
-  topRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  museum: { flex: 1, fontSize: 15 },
+  buttons: { flexDirection: 'row', gap: spacing.sm },
+  museum: { marginTop: spacing.sm },
   round: {
     width: minTouchTarget,
     height: minTouchTarget,
@@ -465,14 +486,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  titleRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    gap: spacing.md,
-    marginTop: spacing.md,
-  },
+  titleRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
   roomTitle: { flex: 1, fontSize: 60, lineHeight: 58, letterSpacing: -2 },
-  count: { paddingBottom: spacing.xs, maxWidth: 130 },
   chipsScroll: { marginHorizontal: -screenMargin, marginTop: spacing.lg },
   chips: { paddingHorizontal: screenMargin, gap: spacing.sm },
   chip: {
@@ -532,6 +547,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     gap: spacing.xs,
   },
+  fade: { position: 'absolute', left: 0, bottom: 0, height: FADE },
   toolbar: {
     position: 'absolute',
     left: spacing.lg,

@@ -25,20 +25,23 @@ import {
   type WallName,
 } from '@/ui';
 
+import { art } from '../art';
 import { useDeps, useMuseumData } from '../museum';
+import { Decor } from '../onboarding/pieces';
 import { requestAnniversaryPermission } from '../record/anniversaries';
 import { shareCollection } from './shareCollection';
 
 const SPEEDS = { slow: 0.8, normal: 1, fast: 1.2 } as const;
 
+/** A drawer of the office: a title, and its contents on a darker panel of the wall. */
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   const { colors } = useTheme();
   return (
-    <View style={[styles.section, { borderTopColor: colors.hairline }]}>
+    <View style={styles.section}>
       <Text variant="maker" accessibilityRole="header" style={styles.sectionTitle}>
         {title}
       </Text>
-      {children}
+      <View style={[styles.panel, { backgroundColor: colors.mat }]}>{children}</View>
     </View>
   );
 }
@@ -120,7 +123,13 @@ export function OfficeScreen() {
   ];
 
   return (
-    <Screen title={s.heading}>
+    <Screen room="object">
+      <View style={styles.header}>
+        <Text variant="display" accessibilityRole="header" style={styles.headerTitle}>
+          {s.heading}
+        </Text>
+        <Decor sticker={art.typewriter} width={120} style={styles.headerSticker} />
+      </View>
       {notice ? (
         <Text color="inkSoft" accessibilityLiveRegion="polite" style={styles.notice}>
           {notice}
@@ -138,7 +147,7 @@ export function OfficeScreen() {
 
       <Section title={s.defaultCurator}>
         <Text>{CURATORS[museum.defaultVoice].name}</Text>
-        <Button kind="text" label={s.change} onPress={() => router.push('/curators')} />
+        <Button kind="paper" label={s.change} onPress={() => router.push('/curators')} />
       </Section>
 
       <Section title={s.anniversariesHeading}>
@@ -162,10 +171,10 @@ export function OfficeScreen() {
           label={strings.gallery.nav.requests}
           onPress={() => router.push('/requests')}
         />
-        <Button kind="text" label={s.export} onPress={() => void exportZip()} />
-        <Button kind="text" label={s.import} onPress={() => void importZip()} />
+        <Button kind="paper" label={s.export} onPress={() => void exportZip()} />
+        <Button kind="paper" label={s.import} onPress={() => void importZip()} />
         {confirming === null ? (
-          <Button kind="text" label={s.deaccessionAll} onPress={() => setConfirming('')} />
+          <Button kind="paper" label={s.deaccessionAll} onPress={() => setConfirming('')} />
         ) : (
           <View style={styles.confirm}>
             <Text style={styles.caption}>{s.deaccessionAllBody(s.deaccessionWord)}</Text>
@@ -180,7 +189,7 @@ export function OfficeScreen() {
               disabled={confirming.trim() !== s.deaccessionWord}
               onPress={() => void deaccessionEverything(deps).then(() => setConfirming(null))}
             />
-            <Button kind="text" label={s.cancel} onPress={() => setConfirming(null)} />
+            <Button kind="paper" label={s.cancel} onPress={() => setConfirming(null)} />
           </View>
         )}
       </Section>
@@ -240,7 +249,7 @@ export function OfficeScreen() {
             ))}
         </View>
         {!allVoices && voices.length > 0 ? (
-          <Button kind="text" label={s.voiceOthers} onPress={() => setAllVoices(true)} />
+          <Button kind="paper" label={s.voiceOthers} onPress={() => setAllVoices(true)} />
         ) : null}
         <Button
           kind="text"
@@ -260,8 +269,12 @@ export function OfficeScreen() {
 
       {__DEV__ ? (
         <Section title={strings.dev.heading}>
-          <Button kind="text" label={strings.dev.seed} onPress={() => void runSample('seed')} />
-          <Button kind="text" label={strings.dev.unseed} onPress={() => void runSample('unseed')} />
+          <Button kind="paper" label={strings.dev.seed} onPress={() => void runSample('seed')} />
+          <Button
+            kind="paper"
+            label={strings.dev.unseed}
+            onPress={() => void runSample('unseed')}
+          />
         </Section>
       ) : null}
     </Screen>
@@ -270,12 +283,16 @@ export function OfficeScreen() {
 
 const styles = StyleSheet.create({
   notice: { marginBottom: spacing.lg },
-  section: {
-    marginTop: spacing.xl,
-    paddingTop: spacing.lg,
-    borderTopWidth: StyleSheet.hairlineWidth,
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  headerTitle: { flex: 1, marginBottom: spacing.xl },
+  headerSticker: {
+    marginRight: spacing.sm,
+    marginTop: -spacing.md,
+    transform: [{ rotate: '8deg' }],
   },
-  sectionTitle: { marginBottom: spacing.md },
+  section: { marginTop: spacing.xl },
+  sectionTitle: { marginBottom: spacing.sm },
+  panel: { borderRadius: 22, padding: spacing.lg },
   caption: { marginBottom: spacing.sm },
   row: { flexDirection: 'row', gap: spacing.sm },
   cell: { flex: 1 },

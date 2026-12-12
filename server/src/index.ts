@@ -5,12 +5,13 @@ import { buildExhibitionPrompt, exhibitionItemsSchema } from '../../src/core/exh
 import { parseRemoteConfig } from '../../src/core/flags';
 import { observationSchema, voiceIdSchema } from '../../src/core/label/schema';
 import { DAILY_WRITE_LIMIT, FREE_DAILY_LIMIT } from '../../src/core/limits';
+import { declinedObservation } from '../../src/core/pipeline';
 import { NOTE_MAX } from '../../src/core/record';
 import { buildObservePrompt, buildWritePrompt } from '../../src/core/voices';
 
 import type { Env } from './env';
 import { verifyInstall } from './integrity';
-import { extractJson } from './json';
+import { extractJson, extractJsonObjects } from './json';
 import { providerFor, type ModelProvider } from './providers';
 
 /**
@@ -221,17 +222,26 @@ export async function handle(request: Request, env: Env, deps: Deps = {}): Promi
     if (!parsed.success) return finish(fail(400, 'bad-request'));
     const active = provider;
     run = async () => {
-      const text = await active.chat({
-        model: active.observeModel,
-        prompt: buildObservePrompt(),
-        imageDataUrl: `data:image/jpeg;base64,${parsed.data.image}`,
-        maxTokens: 500,
-      });
-      return json(200, {
-        observation: extractJson(text),
-        provider: active.name,
-        model: active.observeModel,
-      });
+      // The model sometimes drops fields; one more try usually returns them all.
+      let observation: unknown = null;
+      for (let attempt = 0; attempt < 2; attempt += 1) {
+        const text = await active.chat({
+          model: active.observeModel,
+          prompt: buildObservePrompt(),
+          imageDataUrl: `data:image/jpeg;base64,${parsed.data.image}`,
+          maxTokens: 1200,
+        });
+        const candidates = extractJsonObjects(text);
+        if (candidates.length === 0) {
+          if (attempt === 1) throw new ValidationError('No JSON object in the reply.');
+          continue;
+        }
+        const whole = candidates.find((c) => observationSchema.safeParse(c).success);
+        const declined = whole ? null : candidates.map(declinedObservation).find(Boolean);
+        observation = whole ?? declined ?? candidates[0];
+        if (whole || declined) break;
+      }
+      return json(200, { observation, provider: active.name, model: active.observeModel });
     };
   } else if (route === 'POST /v1/write') {
     const parsed = writeBody.safeParse(body);

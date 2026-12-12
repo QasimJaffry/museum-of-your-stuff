@@ -12,7 +12,7 @@ export interface Curator {
   name: string;
   /** Shown on the Curators screen. */
   description: string;
-  /** Three sample sentences; the first is used on the Founding screen. */
+  /** Three sample sentences; the first is used when appointing a curator on the first day. */
   samples: readonly [string, string, string];
   /** Instructions given to the writer. Never shown to the user. */
   voiceRules: string;
@@ -93,8 +93,9 @@ export function buildObservePrompt(): Prompt {
       'You catalogue photographs of household objects. Report only what is visible in the photo. ' +
       'Do not guess at anything that cannot be seen. Reply with one JSON object and nothing else.',
     user: [
+      'The main object is the one the photograph is of: the largest, nearest the centre. If several things qualify, choose the one that fills most of the frame. Ignore things in the background or fixed to a wall.',
       'Describe the main object in this photo as JSON with exactly these keys:',
-      '- "object": the plain, generic name of the object in lower case, with no brand name. If there is no single main object, use "none"',
+      '- "object": the plain, generic name of the object in lower case, with no brand name. If the photo shows no object at all, use "none"',
       '- "synonyms": up to three other plain names for the same object',
       '- "category": a short category, such as "kitchen appliance"',
       '- "materials": one to four materials that are visible',

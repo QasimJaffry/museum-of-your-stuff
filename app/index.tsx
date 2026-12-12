@@ -8,6 +8,6 @@ import { getMuseum } from '@/services/museum';
 export default function Index() {
   const museum = useMuseumData(getMuseum);
   if (!museum) return null;
-  if (!museum.founded) return <Redirect href="/founding" />;
+  if (!museum.founded) return <Redirect href="/onboarding" />;
   return <AdmissionScreen />;
 }

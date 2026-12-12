@@ -45,6 +45,13 @@ describe('prompts', () => {
     for (const key of Object.keys(SAMPLE_OBSERVATION)) expect(user).toContain(`"${key}"`);
   });
 
+  it('tells the observer which object is the subject, so the label matches the cut-out', () => {
+    // A monstera photographed under a wall-mounted fire extinguisher was once catalogued as the extinguisher.
+    expect(buildObservePrompt().user).toContain(
+      'fills most of the frame. Ignore things in the background',
+    );
+  });
+
   it('gives the writer the observation, the voice and the rules', () => {
     const { system, user } = buildWritePrompt(SAMPLE_OBSERVATION, 'archaeologist');
     expect(system).toContain(CURATORS.archaeologist.voiceRules);

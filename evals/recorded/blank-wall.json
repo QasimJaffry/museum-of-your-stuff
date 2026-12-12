@@ -1,0 +1,20 @@
+{
+  "observation": {
+    "object": "none",
+    "synonyms": [],
+    "category": "none",
+    "materials": [
+      "none"
+    ],
+    "colours": [],
+    "visibleText": [],
+    "sizeClass": "hand-held",
+    "condition": "",
+    "setting": "",
+    "containsPerson": false,
+    "isAnimal": false,
+    "unsafe": false,
+    "confidence": 1
+  },
+  "replies": []
+}

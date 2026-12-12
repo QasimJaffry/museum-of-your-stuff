@@ -34,20 +34,140 @@ export const en = {
     curatorsRequest: "The Curator's Request",
   },
 
-  founding: {
-    nameTemplate: (name: string) => `The ${name} Museum of Everyday Objects`,
-    purpose:
-      'A permanent record of the things in your life, catalogued with appropriate seriousness.',
-    steps: [
-      'Photograph something you own.',
-      'The museum cuts it out and hangs it.',
-      'A curator writes its label.',
-    ],
-    sampleDescription: 'A rubber duck, cut out as a sticker',
-    nameLabel: 'The museum is named for',
-    namePlaceholder: 'A surname, a street, a cat',
-    curatorHeading: 'Appoint a curator',
-    open: 'Open the museum',
+  /**
+   * The first day: thirteen rooms from the door to the Main Hall. The testimonials and the price
+   * are PLACEHOLDERS (see DECISIONS.md): replace both before release.
+   */
+  onboarding: {
+    continue: 'Continue',
+    progress: 'Progress',
+    welcome: {
+      headline: 'Your things, finally on display.',
+      body: 'Photograph an object. A curator writes its label. It goes up on your wall.',
+      sampleDescription: 'A rubber duck, cut out as a sticker',
+      cta: 'Open my museum',
+    },
+    goal: {
+      headline: 'What brings you to the museum?',
+      options: {
+        treasures: 'I want to see my belongings as treasures.',
+        funny: 'I want something funny to send friends.',
+        record: 'I want a record of what I own.',
+        goodbye: "I'm clearing out and want to say goodbye properly.",
+        collector: 'I collect things and they need a home.',
+        curious: "I'm just curious what a curator would say.",
+      },
+    },
+    pains: {
+      headline: 'What keeps your things from getting the attention they deserve?',
+      hint: 'Choose as many as apply.',
+      options: {
+        lost: 'Their photos are lost in my camera roll.',
+        unasked: 'Nobody has asked me about them.',
+        forgotten: "I can't remember when I got half of it.",
+        dull: 'Captions I write are dull.',
+        toomuch: 'I own too much to look at it all.',
+        guilt: 'I feel guilty letting things go.',
+      },
+    },
+    proof: {
+      headline: 'Visitors are already hanging their things.',
+      /** PLACEHOLDER testimonials: replace with real reviews before release. */
+      testimonials: [
+        {
+          who: 'M.R.',
+          tag: 'Collector',
+          text: 'The Archaeologist dated my kettle to a period I do not remember. I have not stopped laughing.',
+        },
+        {
+          who: 'T.A.',
+          tag: 'Moving house',
+          text: 'I photographed forty things before the van came. The wall looked better than the flat.',
+        },
+        {
+          who: 'J.O.',
+          tag: 'Gift giver',
+          text: 'I sent my sister the label for her old teapot. She asked for the poster.',
+        },
+      ],
+    },
+    cards: {
+      headline: 'Do you recognise this?',
+      hint: 'Swipe right if you do, left if you do not.',
+      agree: 'That is me',
+      dismiss: 'Not me',
+      statements: [
+        'I have a drawer I am afraid to open.',
+        'Every object here has a story I have never told.',
+        'I keep things for reasons I cannot explain.',
+        'My camera roll is a warehouse, not a gallery.',
+      ],
+    },
+    solution: {
+      headline: 'A smarter way to look at what you own.',
+      /** Each pain is answered by one thing the museum does. */
+      items: {
+        lost: 'Every object gets its own sticker and its own place on the wall.',
+        unasked: 'A curator takes an interest, and writes it down.',
+        forgotten: 'Every object is numbered and dated on the record.',
+        dull: 'Four curators, four voices, one label each.',
+        toomuch: 'Wings and exhibitions sort the collection as it grows.',
+        guilt: 'A label and a poster keep the memory, whatever happens to the object.',
+      },
+    },
+    name: {
+      headline: 'Whose museum is it?',
+      label: 'The museum is named for',
+      placeholder: 'A surname, a street, a cat',
+      template: (name: string) => `The ${name} Museum of Everyday Objects`,
+      /** What a museum is called when the visitor would rather not say. */
+      unnamed: 'The Museum of Everyday Objects',
+      cta: 'Name my museum',
+      skip: 'Leave it unnamed',
+    },
+    curator: {
+      headline: 'Who should write your labels?',
+      cta: 'Appoint my curator',
+    },
+    camera: {
+      headline: 'Show us something you own.',
+      bullets: [
+        'Photograph it or choose from your library.',
+        'It is cut out on your phone.',
+        'Each photograph is sent once to the curator, and never kept there. Photographs of people are declined.',
+      ],
+      allow: 'Allow the camera',
+      later: 'Not now',
+    },
+    processing: 'Preparing your first gallery wall...',
+    demo: {
+      headline: 'Photograph one object.',
+      body: 'Anything. Your keys. A mug. A sock with a past.',
+      cta: 'Take the photograph',
+    },
+    notices: {
+      headline: 'Hear from your museum.',
+      bullets: [
+        'On this day: objects you added a year ago.',
+        'Anniversary notices.',
+        'The Object of the Day.',
+      ],
+      allow: 'Allow notices',
+      later: 'Not now',
+    },
+    paywall: {
+      headline: 'Your museum, with no daily limit.',
+      /** PLACEHOLDER quote: replace with a real review before release. */
+      quote: 'I added forty objects in a week and the wall still looked like a real gallery.',
+      quoteBy: 'T.A., Moving house',
+      // TODO(billing): placeholder terms; connect a subscription provider and show its real price.
+      terms: '7 days free, then $0.00 a year',
+      free: (limit: number) => `Or keep ${limit} labels a day, free.`,
+      start: 'Start my free week',
+      restore: 'Restore purchases',
+      nothingToRestore: 'There are no purchases to restore.',
+      keepFree: 'Keep the free museum',
+    },
   },
 
   /** The museum after hours: the objects are left unattended and have views. */

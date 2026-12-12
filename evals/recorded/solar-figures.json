@@ -1,0 +1,44 @@
+{
+  "observation": {
+    "object": "figurine",
+    "synonyms": [
+      "toy",
+      "statue",
+      "decoration"
+    ],
+    "category": "toy",
+    "materials": [
+      "plastic"
+    ],
+    "colours": [
+      "orange",
+      "brown",
+      "white",
+      "green",
+      "black"
+    ],
+    "visibleText": [],
+    "sizeClass": "tabletop",
+    "condition": "new",
+    "setting": "white surface",
+    "containsPerson": false,
+    "isAnimal": false,
+    "unsafe": false,
+    "confidence": 0.9
+  },
+  "replies": [
+    {
+      "draft": {
+        "maker": "Unknown maker (domestic, early 21st century)",
+        "title": "Figurine",
+        "date": "c. 2020s",
+        "medium": "plastic",
+        "size": "Tabletop",
+        "creditSource": "Gift of the Living Room Shelf",
+        "wallText": "This plastic figurine incorporates a spectrum of orange, brown, white, green, and black. Scholars suggest the arrangement of these hues seeks to challenge the viewer's perception of form and chromatic stability. The work functions as a meditation on stillness within a void. Its presence on a white surface emphasizes the tension between the object and its immediate environment."
+      },
+      "provider": "workers-ai",
+      "model": "@cf/google/gemma-4-26b-a4b-it"
+    }
+  ]
+}

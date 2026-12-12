@@ -1,5 +1,11 @@
 import * as Haptics from 'expo-haptics';
-import { Pressable, StyleSheet, type PressableProps } from 'react-native';
+import {
+  Pressable,
+  StyleSheet,
+  type PressableProps,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 
 import { Text } from './Text';
 import { useTheme } from './theme';
@@ -9,9 +15,18 @@ export interface ButtonProps extends Omit<PressableProps, 'children' | 'style'> 
   label: string;
   /** Filled: the one action a screen is for. Text: a tonal pill on the wall. Paper: the same on a white sheet. */
   kind?: 'filled' | 'text' | 'paper';
+  /** Laid over the button's own style, for a button that sits outside a row of pills. */
+  style?: StyleProp<ViewStyle>;
 }
 
-export function Button({ label, kind = 'filled', disabled, onPressIn, ...rest }: ButtonProps) {
+export function Button({
+  label,
+  kind = 'filled',
+  disabled,
+  onPressIn,
+  style,
+  ...rest
+}: ButtonProps) {
   const { colors } = useTheme();
   const filled = kind === 'filled';
   return (
@@ -36,6 +51,7 @@ export function Button({ label, kind = 'filled', disabled, onPressIn, ...rest }:
         disabled && styles.dimmed,
         // The press answers the finger at once, by squeezing.
         pressed && styles.squeezed,
+        style,
       ]}
     >
       <Text

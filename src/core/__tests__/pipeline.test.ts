@@ -51,6 +51,14 @@ describe('screenObservation', () => {
   });
 });
 
+describe('a declined photo', () => {
+  it('is a refusal, not a malformed reply', () => {
+    const o = parseObservation({ object: 'None', sizeClass: 'none', confidence: 0 });
+    expect(() => screenObservation(o)).toThrow(RefusedError);
+    expect(() => parseObservation({ object: 'mug' })).toThrow(ValidationError);
+  });
+});
+
 describe('writeCheckedLabel', () => {
   it('accepts a good first label', async () => {
     const write: Writer = jest.fn(async () => reply(SAMPLE_DRAFT));

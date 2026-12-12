@@ -47,7 +47,9 @@ export type SettingKey =
   /** Total acquired when the collection was last exported or the reminder dismissed. */
   | 'backup_reminded_at'
   /** '1' when anniversary notices are wanted. */
-  | 'anniversaries';
+  | 'anniversaries'
+  /** JSON: the goal and pain points chosen on the first day. */
+  | 'onboarding_answers';
 
 export async function getSetting(db: SqlDb, key: SettingKey): Promise<string | null> {
   const row = await db.getFirstAsync<{ value: string }>(

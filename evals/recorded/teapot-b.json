@@ -1,0 +1,40 @@
+{
+  "observation": {
+    "object": "teapot",
+    "synonyms": [
+      "tea pot",
+      "teapot",
+      "pitcher"
+    ],
+    "category": "kitchenware",
+    "materials": [
+      "glass"
+    ],
+    "colours": [
+      "blue"
+    ],
+    "visibleText": [],
+    "sizeClass": "tabletop",
+    "condition": "contains many air bubbles within the glass",
+    "setting": "plain surface",
+    "containsPerson": false,
+    "isAnimal": false,
+    "unsafe": false,
+    "confidence": 1
+  },
+  "replies": [
+    {
+      "draft": {
+        "maker": "Unknown maker (domestic, early 21st century)",
+        "title": "Teapot",
+        "date": "c. 2020s",
+        "medium": "glass",
+        "size": "Tabletop",
+        "creditSource": "Gift of the Sideboard",
+        "wallText": "This blue glass teapot presents a study in internal density. The presence of many air bubbles within the medium suggests a tension between transparency and occlusion. Scholars suggest the work explores the containment of void through liquid form. The object occupies the space through a silent, crystalline geometry."
+      },
+      "provider": "workers-ai",
+      "model": "@cf/google/gemma-4-26b-a4b-it"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "observation": {
+    "object": "cactus",
+    "synonyms": [
+      "succulent",
+      "plant"
+    ],
+    "category": "houseplant",
+    "materials": [
+      "organic matter",
+      "clay"
+    ],
+    "colours": [
+      "green",
+      "terracotta",
+      "black"
+    ],
+    "visibleText": [],
+    "sizeClass": "tabletop",
+    "condition": "healthy",
+    "setting": "wooden surface",
+    "containsPerson": false,
+    "isAnimal": false,
+    "unsafe": false,
+    "confidence": 1
+  },
+  "replies": [
+    {
+      "draft": {
+        "maker": "Unknown maker (domestic, early 21st century)",
+        "title": "Cactus",
+        "date": "c. 2020s",
+        "medium": "organic matter, clay",
+        "size": "Tabletop",
+        "creditSource": "Found in the Living Room",
+        "wallText": "This arrangement features green organic matter situated within a terracotta vessel. The presence of black tones suggests a dialogue between the biological and the manufactured. Scholars suggest the work explores the tension between stillness and growth. It exists as a meditation on containment and the persistence of form."
+      },
+      "provider": "workers-ai",
+      "model": "@cf/google/gemma-4-26b-a4b-it"
+    }
+  ]
+}

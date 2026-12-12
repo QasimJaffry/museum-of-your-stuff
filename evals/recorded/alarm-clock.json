@@ -1,0 +1,65 @@
+{
+  "observation": {
+    "object": "alarm clock",
+    "synonyms": [
+      "clock",
+      "timepiece"
+    ],
+    "category": "timepiece",
+    "materials": [
+      "metal"
+    ],
+    "colours": [
+      "silver",
+      "beige"
+    ],
+    "visibleText": [
+      "XI",
+      "XII",
+      "I",
+      "II",
+      "III",
+      "IV",
+      "V",
+      "VI",
+      "VII",
+      "VIII",
+      "IX",
+      "X",
+      "5",
+      "10",
+      "15",
+      "20",
+      "25",
+      "30",
+      "35",
+      "40",
+      "45",
+      "50",
+      "55",
+      "60"
+    ],
+    "sizeClass": "tabletop",
+    "condition": "new",
+    "setting": "newspaper",
+    "containsPerson": false,
+    "isAnimal": false,
+    "unsafe": false,
+    "confidence": 1
+  },
+  "replies": [
+    {
+      "draft": {
+        "maker": "Unknown maker (industrial, late 20th century)",
+        "title": "Alarm Clock",
+        "date": "c. 20th century",
+        "medium": "metal",
+        "size": "Tabletop",
+        "creditSource": "Found in the Nightstand",
+        "wallText": "This metal object utilizes silver and beige tones to establish a visual rhythm. The surface features Roman numerals and numerical increments. Scholars suggest the work functions as a mediator between biological rhythms and external temporal structures. It imposes a rigid framework upon the fluidity of existence."
+      },
+      "provider": "workers-ai",
+      "model": "@cf/google/gemma-4-26b-a4b-it"
+    }
+  ]
+}

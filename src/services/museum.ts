@@ -72,7 +72,7 @@ export async function getMuseum({ db, config }: MuseumDeps): Promise<MuseumState
   };
 }
 
-/** Founding: a name and a curator. That is the whole onboarding. */
+/** Founding: a name and a curator, chosen on the way through the first day. */
 export async function foundMuseum(deps: MuseumDeps, name: string, voice: VoiceId): Promise<void> {
   const trimmed = name.trim();
   if (!trimmed) throw new ValidationError('The museum needs a name.');
@@ -83,6 +83,14 @@ export async function foundMuseum(deps: MuseumDeps, name: string, voice: VoiceId
     await repo.setSetting(deps.db, 'install_id', deps.newId());
   }
   deps.changed();
+}
+
+/** What the visitor said they came for, kept on the phone. Nothing reads it yet but the visitor's own record. */
+export async function recordOnboarding(
+  deps: MuseumDeps,
+  answers: { goal: string | null; pains: readonly string[]; recognised: readonly string[] },
+): Promise<void> {
+  await repo.setSetting(deps.db, 'onboarding_answers', JSON.stringify(answers));
 }
 
 export async function updateOffice(

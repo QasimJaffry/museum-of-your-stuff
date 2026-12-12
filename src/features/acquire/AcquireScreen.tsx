@@ -36,7 +36,11 @@ function CornerMarks() {
 
 export function AcquireScreen() {
   const deps = useDeps();
-  const params = useLocalSearchParams<{ forRequest?: string; wingId?: string }>();
+  const params = useLocalSearchParams<{
+    forRequest?: string;
+    wingId?: string;
+    onboarding?: string;
+  }>();
   const [permission, requestPermission] = useCameraPermissions();
   const camera = useRef<CameraView>(null);
   const [flash, setFlash] = useState<FlashMode>('off');
@@ -72,7 +76,10 @@ export function AcquireScreen() {
         note,
       });
       void processQueue(deps);
-      router.replace({ pathname: '/cataloguing/[id]', params: { id: object.id } });
+      router.replace({
+        pathname: '/cataloguing/[id]',
+        params: { id: object.id, ...(params.onboarding === '1' ? { onboarding: '1' } : {}) },
+      });
     } finally {
       setBusy(false);
     }

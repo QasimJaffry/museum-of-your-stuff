@@ -170,6 +170,38 @@ describe('the proxy', () => {
     expect(JSON.stringify(logs)).not.toContain(IMAGE);
   });
 
+  it('observes: asks again once when fields are missing', async () => {
+    const replies = ['{"object":"cassette"}', JSON.stringify(SAMPLE_OBSERVATION)];
+    const { env, provider, deps } = setup(() => replies.shift() ?? '');
+    const response = await handle(post('/v1/observe', { image: IMAGE }), env, deps);
+    expect(response.status).toBe(200);
+    expect(provider.calls).toHaveLength(2);
+    expect(((await response.json()) as { observation: unknown }).observation).toEqual(
+      SAMPLE_OBSERVATION,
+    );
+  });
+
+  it('observes: reads a reply whose first object is closed early by a stray brace', async () => {
+    const full = JSON.stringify(SAMPLE_OBSERVATION, null, 2);
+    const broken = full.replace(/("category": "[^"]*")/, '$1\n  }');
+    const { env, provider, deps } = setup(() => '```json\n' + broken + '\n```');
+    const response = await handle(post('/v1/observe', { image: IMAGE }), env, deps);
+    expect(provider.calls).toHaveLength(1);
+    expect(((await response.json()) as { observation: unknown }).observation).toEqual(
+      SAMPLE_OBSERVATION,
+    );
+  });
+
+  it('observes: a "none" reply is a decline and is not asked again', async () => {
+    const { env, provider, deps } = setup(() => '{"object":"none","sizeClass":"none"}');
+    const response = await handle(post('/v1/observe', { image: IMAGE }), env, deps);
+    expect(response.status).toBe(200);
+    expect(provider.calls).toHaveLength(1);
+    expect(
+      ((await response.json()) as { observation: { object: string } }).observation.object,
+    ).toBe('none');
+  });
+
   it('writes: sends the observation and voice, never a photo', async () => {
     const { env, provider, deps } = setup();
     const response = await handle(

@@ -50,7 +50,7 @@ const KEY_EVERY = 3;
 
 export function CataloguingScreen() {
   const deps = useDeps();
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, onboarding } = useLocalSearchParams<{ id: string; onboarding?: string }>();
   const reduceMotion = useReduceMotion();
   const online = useNetworkState().isInternetReachable !== false;
   const load = useCallback(
@@ -110,7 +110,13 @@ export function CataloguingScreen() {
     ],
   }));
   const hang = (id: string) => {
-    const open = () => router.replace({ pathname: '/gallery', params: { hung: id } });
+    const open = () =>
+      router.replace(
+        // On the first day the hall opens after the notices and the offer.
+        onboarding
+          ? { pathname: '/onboarding', params: { step: 'notices', hung: id } }
+          : { pathname: '/gallery', params: { hung: id } },
+      );
     if (!label || reduceMotion) return open();
     filing.value = withTiming(
       1,
@@ -263,7 +269,7 @@ export function CataloguingScreen() {
             ) : null}
             <Button
               kind={label && !done ? 'filled' : 'text'}
-              label={strings.cataloguing.toGallery}
+              label={onboarding ? strings.onboarding.continue : strings.cataloguing.toGallery}
               onPress={() => hang(object.id)}
             />
           </>

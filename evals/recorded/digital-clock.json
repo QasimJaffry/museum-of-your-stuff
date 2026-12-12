@@ -1,0 +1,43 @@
+{
+  "observation": {
+    "object": "digital clock",
+    "synonyms": [
+      "alarm clock",
+      "digital alarm clock"
+    ],
+    "category": "electronics",
+    "materials": [
+      "plastic"
+    ],
+    "colours": [
+      "blue",
+      "green"
+    ],
+    "visibleText": [
+      "0:04",
+      "ALARM"
+    ],
+    "sizeClass": "tabletop",
+    "condition": "slight surface wear",
+    "setting": "wooden surface",
+    "containsPerson": false,
+    "isAnimal": false,
+    "unsafe": false,
+    "confidence": 1
+  },
+  "replies": [
+    {
+      "draft": {
+        "maker": "Unknown maker (domestic, early 21st century)",
+        "title": "Digital clock",
+        "date": "c. 2020s",
+        "medium": "plastic",
+        "size": "Tabletop",
+        "creditSource": "Gift of the Nightstand",
+        "wallText": "This plastic object presents a composition of blue and green hues. Through the presence of the text ALARM and the sequence 0:04, the work interrogates the tension between presence and absence. Scholars suggest that the slight surface wear signifies an accumulation of temporal weight. The work exists as a meditation on the fragmentation of duration."
+      },
+      "provider": "workers-ai",
+      "model": "@cf/google/gemma-4-26b-a4b-it"
+    }
+  ]
+}
