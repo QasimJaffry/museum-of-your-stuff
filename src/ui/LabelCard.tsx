@@ -1,9 +1,9 @@
 import { Canvas, ColorMatrix, Fill, FractalNoise } from '@shopify/react-native-skia';
-import * as Haptics from 'expo-haptics';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Text as NativeText, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { Easing, Keyframe } from 'react-native-reanimated';
 
+import { feel } from './haptics';
 import { parseAccession } from '@/core/accession';
 import type { Label } from '@/core/label/schema';
 import { strings } from '@/strings';
@@ -91,10 +91,7 @@ export function LabelCard({
   const stampArrives = stampMayArrive && stamp !== undefined;
   useEffect(() => {
     if (!stampArrives || reduceMotion) return;
-    const thud = setTimeout(
-      () => void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy),
-      STAMP_DOWN_MS,
-    );
+    const thud = setTimeout(() => void feel.thud(), STAMP_DOWN_MS);
     return () => clearTimeout(thud);
   }, [stampArrives, reduceMotion]);
 

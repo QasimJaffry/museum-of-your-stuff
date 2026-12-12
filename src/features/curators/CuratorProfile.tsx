@@ -1,8 +1,16 @@
-import * as Haptics from 'expo-haptics';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { Curator } from '@/core/voices';
-import { cardRadius, curatorColor, palettes, pillRadius, spacing, Text, useTheme } from '@/ui';
+import {
+  feel,
+  cardRadius,
+  curatorColor,
+  palettes,
+  pillRadius,
+  spacing,
+  Text,
+  useTheme,
+} from '@/ui';
 
 import { curatorArt } from '../art';
 import { Decor } from '../onboarding/pieces';
@@ -27,7 +35,7 @@ export function CuratorProfile({
   return (
     <Pressable
       onPress={() => {
-        void Haptics.selectionAsync();
+        void feel.tick();
         onPress();
       }}
       accessibilityRole="radio"

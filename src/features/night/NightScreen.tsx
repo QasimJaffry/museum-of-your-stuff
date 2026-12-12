@@ -1,5 +1,4 @@
 import { Canvas, Fill, LinearGradient, Path, vec } from '@shopify/react-native-skia';
-import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useState } from 'react';
@@ -21,7 +20,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import * as repo from '@/services/db/repo';
 import type { MuseumDeps } from '@/services/ports';
 import { strings } from '@/strings';
-import { Button, pillRadius, RoomTheme, spacing, Sticker, Text, useTheme } from '@/ui';
+import { feel, Button, pillRadius, RoomTheme, spacing, Sticker, Text, useTheme } from '@/ui';
 import { useReduceMotion } from '@/ui/useReduceMotion';
 
 import { useDeps, useMuseumData } from '../museum';
@@ -38,7 +37,7 @@ async function load(d: MuseumDeps) {
   return all.filter((o) => o.label).slice(0, MAX_ROAMING);
 }
 
-const liftHaptic = () => void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+const liftHaptic = () => void feel.press();
 
 const rand = (min: number, max: number) => min + Math.random() * (max - min);
 
@@ -349,7 +348,7 @@ function AfterHours() {
           saying={talk?.id === object.id ? talk.text : null}
           reduceMotion={reduceMotion}
           onPoke={(o) => {
-            void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+            void feel.push();
             say(o, strings.night.poked);
           }}
         />

@@ -1,4 +1,3 @@
-import * as Haptics from 'expo-haptics';
 import {
   Pressable,
   StyleSheet,
@@ -7,6 +6,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 
+import { feel } from './haptics';
 import { Text } from './Text';
 import { useTheme } from './theme';
 import { minTouchTarget, pillRadius, spacing } from './tokens';
@@ -35,9 +35,7 @@ export function Button({
       disabled={disabled}
       onPressIn={(event) => {
         // Felt going down, not when the finger lifts.
-        void (filled
-          ? Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
-          : Haptics.selectionAsync());
+        void (filled ? feel.press() : feel.tick());
         onPressIn?.(event);
       }}
       accessibilityRole="button"

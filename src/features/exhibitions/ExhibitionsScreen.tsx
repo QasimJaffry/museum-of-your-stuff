@@ -1,4 +1,3 @@
-import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -6,7 +5,7 @@ import { EXHIBITION_MIN_OBJECTS } from '@/core/limits';
 import * as repo from '@/services/db/repo';
 import type { MuseumDeps } from '@/services/ports';
 import { strings } from '@/strings';
-import { Button, cardRadius, palettes, Screen, spacing, Text, useTheme } from '@/ui';
+import { feel, Button, cardRadius, palettes, Screen, spacing, Text, useTheme } from '@/ui';
 
 import { art } from '../art';
 import { useMuseumData } from '../museum';
@@ -39,7 +38,7 @@ export function ExhibitionsScreen() {
             accessibilityRole="button"
             accessibilityLabel={`${exhibition.title}. ${strings.wings.objects(exhibition.objectIds.length)}`}
             onPress={() => {
-              void Haptics.selectionAsync();
+              void feel.tick();
               router.push({ pathname: '/exhibitions/[id]', params: { id: exhibition.id } });
             }}
             style={({ pressed }) => [

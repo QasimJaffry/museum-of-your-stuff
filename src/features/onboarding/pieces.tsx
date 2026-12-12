@@ -1,9 +1,8 @@
-import * as Haptics from 'expo-haptics';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import type { VoiceId } from '@/core/label/schema';
-import { Sticker, Text, cardRadius, curatorColor, spacing, useTheme } from '@/ui';
+import { feel, Sticker, Text, cardRadius, curatorColor, spacing, useTheme } from '@/ui';
 
 import { curatorArt } from '../art';
 
@@ -81,7 +80,7 @@ export function CuratorCard({
   return (
     <Pressable
       onPress={() => {
-        void Haptics.selectionAsync();
+        void feel.tick();
         onPress();
       }}
       accessibilityRole="radio"

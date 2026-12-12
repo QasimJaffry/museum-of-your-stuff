@@ -9,3 +9,4 @@ export { Field, type FieldProps } from './Field';
 export { Screen } from './Screen';
 export { DialogProvider, noticeOf, useConfirm, type ConfirmOptions } from './Dialog';
 export { Icon, type IconName } from './Icon';
+export { feel } from './haptics';

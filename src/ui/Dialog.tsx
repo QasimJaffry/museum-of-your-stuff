@@ -1,8 +1,8 @@
-import * as Haptics from 'expo-haptics';
 import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from 'react';
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, FadeOut, Keyframe } from 'react-native-reanimated';
 
+import { feel } from './haptics';
 import { strings } from '@/strings';
 
 import { Text } from './Text';
@@ -44,8 +44,7 @@ export function DialogProvider({ children }: { children: ReactNode }) {
   const confirm = useCallback<Confirm>((options) => {
     answer.current(false);
     setOpen(options);
-    if (options.destructive)
-      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+    if (options.destructive) void feel.warn();
     return new Promise((resolve) => {
       answer.current = resolve;
     });

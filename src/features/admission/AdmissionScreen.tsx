@@ -1,5 +1,4 @@
 import { Canvas, Circle, DashPathEffect, Line, vec } from '@shopify/react-native-skia';
-import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -17,7 +16,7 @@ import * as repo from '@/services/db/repo';
 import { getMuseum, todaysRequest } from '@/services/museum';
 import type { MuseumDeps } from '@/services/ports';
 import { strings } from '@/strings';
-import { cardRadius, spacing, Text, useTheme } from '@/ui';
+import { feel, cardRadius, spacing, Text, useTheme } from '@/ui';
 import { useReduceMotion } from '@/ui/useReduceMotion';
 
 import { useMuseumData } from '../museum';
@@ -49,7 +48,7 @@ const load = async (d: MuseumDeps) => {
 };
 
 const enter = () => {
-  void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+  void feel.push();
   router.replace('/gallery');
 };
 

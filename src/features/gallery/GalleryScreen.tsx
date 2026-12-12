@@ -1,11 +1,10 @@
 import { Canvas, LinearGradient, Path, Rect, vec } from '@shopify/react-native-skia';
-import * as Haptics from 'expo-haptics';
 import { useNetworkState } from 'expo-network';
 import { StatusBar } from 'expo-status-bar';
 import { router, useLocalSearchParams, type Href } from 'expo-router';
 import { useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import Animated, { css } from 'react-native-reanimated';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import * as repo from '@/services/db/repo';
@@ -22,6 +21,7 @@ import { processQueue } from '@/services/queue';
 import { makeStickers } from '@/services/stickers';
 import { strings } from '@/strings';
 import {
+  feel,
   Button,
   cardRadius,
   Icon,
@@ -80,17 +80,16 @@ function WallSticker({
   const { colors } = useTheme();
   const { item: object, x, y, size, rotate } = placed;
   const { label } = object;
-  // A new acquisition is slapped onto the wall: big, then pressed flat.
-  const scale = useSharedValue(fresh && !reduceMotion ? 1.5 : 1);
-  useEffect(() => {
-    scale.value = withSpring(1, { damping: 9, stiffness: 140 });
-  }, [scale]);
-  const slap = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
+  const slapping = fresh && !reduceMotion;
 
   const number = label ? label.credit.slice(label.credit.lastIndexOf(', ') + 2) : '';
   const status = statusMessage(object, online);
   return (
-    <Animated.View style={[styles.placed, { left: x, top: y, width: size }, slap]}>
+    <Animated.View
+      style={[styles.placed, { left: x, top: y, width: size }, slapping && motion.slap]}
+      // Felt the moment it meets the wall, not when it starts to fall.
+      onCSSAnimationEnd={feel.thud}
+    >
       <Pressable
         onPress={() => router.push({ pathname: '/object/[id]', params: { id: object.id } })}
         accessibilityRole="button"
@@ -175,7 +174,7 @@ function Door({ icon, label, href }: { icon: IconName; label: string; href: Href
   return (
     <Pressable
       onPress={() => {
-        void Haptics.selectionAsync();
+        void feel.tick();
         router.push(href);
       }}
       accessibilityRole="link"
@@ -218,7 +217,7 @@ function Toolbar({ bottom, onAcquire }: { bottom: number; onAcquire: () => void 
       <Door icon="catalogue" label={nav.catalogue} href="/catalogue" />
       <Door icon="curators" label={nav.curators} href="/curators" />
       <Pressable
-        onPressIn={() => void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)}
+        onPressIn={() => void feel.push()}
         onPress={onAcquire}
         accessibilityRole="button"
         accessibilityLabel={strings.vocabulary.acquire}
@@ -413,7 +412,7 @@ export function GalleryScreen() {
               <Pressable
                 key={room.id ?? 'main-hall'}
                 onPress={() => {
-                  void Haptics.selectionAsync();
+                  void feel.tick();
                   setRoomIndex(i);
                 }}
                 accessibilityRole="tab"
@@ -473,6 +472,28 @@ export function GalleryScreen() {
     </SafeAreaView>
   );
 }
+
+/**
+ * A new acquisition is slapped onto the wall: thrown from above and larger, it accelerates
+ * into place and stops dead. It waits for the walk down the wall to reach it.
+ */
+const SLAP_AFTER_SCROLL = '450ms';
+const slapOnto = css.keyframes({
+  from: { opacity: 0, transform: [{ translateY: -120 }, { scale: 1.8 }, { rotate: '-12deg' }] },
+  '30%': { opacity: 1 },
+  to: { opacity: 1, transform: [{ translateY: 0 }, { scale: 1 }, { rotate: '0deg' }] },
+});
+const motion = css.create({
+  slap: {
+    animationName: slapOnto,
+    animationDuration: '360ms',
+    animationDelay: SLAP_AFTER_SCROLL,
+    // Accelerating to the end: the impact is the last frame.
+    animationTimingFunction: 'ease-in',
+    // Hidden at its starting point during the delay, rather than shown in place and then thrown.
+    animationFillMode: 'backwards',
+  },
+});
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },

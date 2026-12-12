@@ -1,10 +1,10 @@
 import { Canvas, Circle, RadialGradient, vec } from '@shopify/react-native-skia';
-import * as Haptics from 'expo-haptics';
 import { useNetworkState } from 'expo-network';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, {
+  css,
   Easing,
   FadeIn,
   useAnimatedStyle,
@@ -23,6 +23,7 @@ import { processQueue } from '@/services/queue';
 import { makeStickers } from '@/services/stickers';
 import { strings } from '@/strings';
 import {
+  feel,
   Button,
   LabelCard,
   pillRadius,
@@ -93,7 +94,7 @@ export function CataloguingScreen() {
     let tick = 0;
     const timer = setInterval(() => {
       tick += 1;
-      if (tick % KEY_EVERY === 0) void Haptics.selectionAsync();
+      if (tick % KEY_EVERY === 0) void feel.key();
       setTyped((n) => Math.min(total, n + step));
     }, TICK_MS);
     return () => clearInterval(timer);
@@ -167,13 +168,19 @@ export function CataloguingScreen() {
           entering={reduceMotion ? undefined : ZoomIn.duration(500)}
           style={[styles.lifted, done ? null : floating]}
         >
-          <Sticker
+          {/* Once the cut-out is ready it peels off the photograph and lifts free. */}
+          <Animated.View
             key={object.stickerUri ?? 'photo'}
-            sticker={object.stickerUri}
-            source={deps.images.uri(object.imagePath)}
-            description={label?.title ?? strings.label.awaitingCataloguing}
-            style={styles.square}
-          />
+            style={object.stickerUri && !reduceMotion ? motion.peel : undefined}
+            onCSSAnimationStart={feel.press}
+          >
+            <Sticker
+              sticker={object.stickerUri}
+              source={deps.images.uri(object.imagePath)}
+              description={label?.title ?? strings.label.awaitingCataloguing}
+              style={styles.square}
+            />
+          </Animated.View>
         </Animated.View>
       </View>
 
@@ -280,6 +287,19 @@ export function CataloguingScreen() {
 }
 
 const GLOW = 170;
+
+const peelOff = css.keyframes({
+  from: { opacity: 0.3, transform: [{ scale: 0.9 }, { rotate: '-8deg' }] },
+  '55%': { opacity: 1, transform: [{ scale: 1.1 }, { rotate: '4deg' }] },
+  to: { transform: [{ scale: 1 }, { rotate: '0deg' }] },
+});
+const motion = css.create({
+  peel: {
+    animationName: peelOff,
+    animationDuration: '560ms',
+    animationTimingFunction: 'ease-out',
+  },
+});
 
 const styles = StyleSheet.create({
   stage: {

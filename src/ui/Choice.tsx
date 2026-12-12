@@ -1,7 +1,7 @@
-import * as Haptics from 'expo-haptics';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { feel } from './haptics';
 import { Text } from './Text';
 import { useTheme } from './theme';
 import { cardRadius, minTouchTarget, spacing } from './tokens';
@@ -30,7 +30,7 @@ export function Choice({
   return (
     <Pressable
       onPress={() => {
-        void Haptics.selectionAsync();
+        void feel.tick();
         onPress();
       }}
       accessibilityRole={role}
