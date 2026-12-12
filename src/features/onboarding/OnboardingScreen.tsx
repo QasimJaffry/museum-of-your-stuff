@@ -225,7 +225,10 @@ export function OnboardingScreen() {
   };
 
   const allowNotices = async () => {
-    if (await requestAnniversaryPermission()) await updateOffice(deps, { anniversaries: true });
+    // The notices promised on this screen: anniversaries and the evening request.
+    if (await requestAnniversaryPermission()) {
+      await updateOffice(deps, { anniversaries: true, requestNotices: true });
+    }
     next();
   };
 

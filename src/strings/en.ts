@@ -150,7 +150,7 @@ export const en = {
       bullets: [
         'On this day: objects you added a year ago.',
         'Anniversary notices.',
-        'The Object of the Day.',
+        'The Curator’s Request, each evening.',
       ],
       allow: 'Allow notices',
       later: 'Not now',
@@ -510,7 +510,9 @@ export const en = {
     importConfirm: 'Replace the collection',
     imported: (n: number) => `${plural(n, 'object', 'objects')} imported.`,
     importFailed: 'The file is not a collection exported by this museum.',
-    anniversariesHeading: 'Anniversaries',
+    noticesHeading: 'Notices',
+    requestNotices: 'The Curator’s Request',
+    requestNoticesHint: 'The day’s request, at six in the evening, unless it has been answered.',
     anniversaries: 'Anniversary notices',
     anniversariesHint:
       'A short notice on the anniversary of each acquisition, at ten in the morning.',
@@ -524,6 +526,11 @@ export const en = {
     privacyHeading: 'Privacy',
     privacy:
       'Everything in the museum lives on this phone. There is no account. To write a label, a reduced copy of the photograph, without location or other metadata, is sent to the museum’s cataloguing service with the Director’s note, if there is one. Neither is kept there. Photographs that show a person are declined and nothing about the person is stored. Reports include the photograph only when you ask.',
+  },
+
+  requestNotice: {
+    channel: 'The Curator’s Request',
+    title: (museum: string) => museum,
   },
 
   anniversary: {
@@ -570,6 +577,7 @@ export const en = {
   },
 
   cataloguing: {
+    requestFulfilled: 'Request fulfilled',
     stillConsidering: 'The curator is still considering the work.',
     tryAgain: 'Try again',
     inProgress: 'The curator is examining the work.',

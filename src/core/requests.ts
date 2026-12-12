@@ -407,3 +407,32 @@ export function requestDateKey(date: Date): string {
   const day = String(date.getDate()).padStart(2, '0');
   return `${date.getFullYear()}-${month}-${day}`;
 }
+
+/** The hour, local time, at which the day's request arrives: the evening, when people are home with their things. */
+export const REQUEST_NOTICE_HOUR = 18;
+
+export interface RequestNotice {
+  /** YYYY-MM-DD, also the notice's identifier, so a repeat schedule replaces rather than duplicates. */
+  dateKey: string;
+  date: Date;
+  text: string;
+}
+
+/**
+ * The request notices for the coming `days`, at REQUEST_NOTICE_HOUR. Today's is left out once
+ * the hour has passed or today's request has been answered.
+ */
+export function upcomingRequestNotices(
+  now: Date,
+  fulfilledToday: boolean,
+  days = 7,
+): RequestNotice[] {
+  const notices: RequestNotice[] = [];
+  for (let offset = 0; offset < days; offset += 1) {
+    const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset);
+    date.setHours(REQUEST_NOTICE_HOUR, 0, 0, 0);
+    if (offset === 0 && (fulfilledToday || date <= now)) continue;
+    notices.push({ dateKey: requestDateKey(date), date, text: requestForDate(date) });
+  }
+  return notices;
+}

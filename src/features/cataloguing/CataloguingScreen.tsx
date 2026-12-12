@@ -16,6 +16,7 @@ import Animated, {
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { SLOW_CATALOGUING_MS } from '@/core/limits';
+import { requestForDate } from '@/core/requests';
 import * as repo from '@/services/db/repo';
 import { deaccession, tryAgain } from '@/services/museum';
 import type { MuseumDeps } from '@/services/ports';
@@ -27,6 +28,7 @@ import {
   Button,
   LabelCard,
   pillRadius,
+  rooms,
   Screen,
   spacing,
   Sticker,
@@ -211,6 +213,26 @@ export function CataloguingScreen() {
         </View>
       )}
 
+      {/* Answering the day's request earns its own slip, slapped down after the label's stamp. */}
+      {label && done && object.requestDate ? (
+        <Animated.View
+          accessibilityLiveRegion="polite"
+          style={[
+            styles.request,
+            { backgroundColor: rooms.poster.wall },
+            reduceMotion ? null : motion.slip,
+          ]}
+          onCSSAnimationEnd={feel.thud}
+        >
+          <Text variant="maker" style={{ color: rooms.poster.ink }}>
+            {strings.cataloguing.requestFulfilled}
+          </Text>
+          <Text style={{ color: rooms.poster.ink }}>
+            {requestForDate(new Date(object.acquiredAt))}
+          </Text>
+        </Animated.View>
+      ) : null}
+
       {/* Half-typed text is kept from the screen reader, which hears the label once, whole. */}
       <Animated.View
         style={[styles.label, styles.filing, filed]}
@@ -293,7 +315,20 @@ const peelOff = css.keyframes({
   '55%': { opacity: 1, transform: [{ scale: 1.1 }, { rotate: '4deg' }] },
   to: { transform: [{ scale: 1 }, { rotate: '0deg' }] },
 });
+const slapDown = css.keyframes({
+  from: { opacity: 0, transform: [{ translateY: -60 }, { scale: 1.4 }, { rotate: '-14deg' }] },
+  '40%': { opacity: 1 },
+  to: { opacity: 1, transform: [{ translateY: 0 }, { scale: 1 }, { rotate: '-3deg' }] },
+});
 const motion = css.create({
+  slip: {
+    animationName: slapDown,
+    animationDuration: '320ms',
+    // After the label's own stamp has come down.
+    animationDelay: '450ms',
+    animationTimingFunction: 'ease-in',
+    animationFillMode: 'backwards',
+  },
   peel: {
     animationName: peelOff,
     animationDuration: '560ms',
@@ -321,6 +356,13 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
   },
   label: { marginTop: spacing.xl, minHeight: 120 },
+  request: {
+    marginTop: spacing.xl,
+    padding: spacing.lg,
+    borderRadius: 18,
+    gap: spacing.xs,
+    transform: [{ rotate: '-3deg' }],
+  },
   actions: { marginTop: spacing.xl, gap: spacing.sm },
   filing: { transformOrigin: 'bottom' },
 });

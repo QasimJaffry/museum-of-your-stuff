@@ -45,6 +45,8 @@ export interface MuseumState {
   backupDue: boolean;
   /** Anniversary notices are wanted. */
   anniversaries: boolean;
+  /** The day's request is wanted as a notice. */
+  requestNotices: boolean;
 }
 
 export async function getMuseum({ db, config }: MuseumDeps): Promise<MuseumState> {
@@ -69,6 +71,7 @@ export async function getMuseum({ db, config }: MuseumDeps): Promise<MuseumState
     privacyAcknowledged: settings.privacy_acknowledged === '1',
     backupDue: backupDue(total, Number(settings.backup_reminded_at ?? '0') || 0),
     anniversaries: settings.anniversaries === '1',
+    requestNotices: settings.request_notices === '1',
   };
 }
 
@@ -102,6 +105,7 @@ export async function updateOffice(
     speechRate: number;
     speechVoice: string | null;
     anniversaries: boolean;
+    requestNotices: boolean;
   }>,
 ): Promise<void> {
   const { db } = deps;
@@ -116,6 +120,9 @@ export async function updateOffice(
   }
   if (changes.anniversaries !== undefined) {
     await repo.setSetting(db, 'anniversaries', changes.anniversaries ? '1' : '0');
+  }
+  if (changes.requestNotices !== undefined) {
+    await repo.setSetting(db, 'request_notices', changes.requestNotices ? '1' : '0');
   }
   deps.changed();
 }

@@ -22,6 +22,7 @@ import { ReportScreen } from '../object/ReportScreen';
 import { NightScreen } from '../night/NightScreen';
 import { OfficeScreen } from '../office/OfficeScreen';
 import { PosterScreen } from '../poster/PosterScreen';
+import { requestForDate } from '@/core/requests';
 import { CataloguingScreen } from '../cataloguing/CataloguingScreen';
 
 let mockParams: Record<string, string> = {};
@@ -299,6 +300,22 @@ describe('the sticker museum', () => {
     expect(await screen.findByRole('header', { name: strings.night.title })).toBeTruthy();
     expect(screen.getByText(strings.night.toGallery)).toBeTruthy();
   });
+
+  test('answering the day’s request earns its own slip once the label is typed', async () => {
+    const { deps, show } = await museum();
+    const object = await act(async () => {
+      const o = await acquire(deps, 'file:///photo.jpg', { forRequest: true });
+      await processQueue(deps);
+      return o;
+    });
+    mockParams = { id: object.id };
+    await show(<CataloguingScreen />);
+    // The registrar types for about three seconds before the slip comes down.
+    expect(
+      await screen.findByText(strings.cataloguing.requestFulfilled, undefined, { timeout: 6000 }),
+    ).toBeTruthy();
+    expect(screen.getByText(requestForDate(new Date(object.acquiredAt)))).toBeTruthy();
+  }, 10_000);
 
   test('cataloguing shows each step as it is done', async () => {
     const { deps, show } = await museum();

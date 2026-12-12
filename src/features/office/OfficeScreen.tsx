@@ -104,13 +104,14 @@ export function OfficeScreen() {
     setNotice(strings.dev.done(count));
   };
 
-  const toggleAnniversaries = async () => {
-    if (museum.anniversaries) {
-      await updateOffice(deps, { anniversaries: false });
+  /** Turning a notice on asks for permission first; turning it off never does. */
+  const toggleNotice = async (kind: 'anniversaries' | 'requestNotices') => {
+    if (museum[kind]) {
+      await updateOffice(deps, { [kind]: false });
       return;
     }
     if (await requestAnniversaryPermission()) {
-      await updateOffice(deps, { anniversaries: true });
+      await updateOffice(deps, { [kind]: true });
     } else {
       setNotice(s.anniversariesDenied);
     }
@@ -150,13 +151,20 @@ export function OfficeScreen() {
         <Button kind="paper" label={s.change} onPress={() => router.push('/curators')} />
       </Section>
 
-      <Section title={s.anniversariesHeading}>
+      <Section title={s.noticesHeading}>
+        <Choice
+          role="checkbox"
+          title={s.requestNotices}
+          detail={s.requestNoticesHint}
+          selected={museum.requestNotices}
+          onPress={() => void toggleNotice('requestNotices')}
+        />
         <Choice
           role="checkbox"
           title={s.anniversaries}
           detail={s.anniversariesHint}
           selected={museum.anniversaries}
-          onPress={() => void toggleAnniversaries()}
+          onPress={() => void toggleNotice('anniversaries')}
         />
       </Section>
 
