@@ -5,7 +5,7 @@ import type { ReactElement } from 'react';
 import { SAMPLE_OBSERVATION } from '@/core/label';
 import { NetworkError } from '@/core/errors';
 import * as repo from '@/services/db/repo';
-import { acquire, foundMuseum, setNote } from '@/services/museum';
+import { acquire, foundMuseum, relabel, setNote } from '@/services/museum';
 import { processQueue } from '@/services/queue';
 import { harness } from '@/services/testing/harness';
 import { strings } from '@/strings';
@@ -118,6 +118,30 @@ describe('the first day', () => {
     await show(<ExhibitionsScreen />);
     expect(await screen.findByText(strings.exhibitions.toGo(2))).toBeTruthy();
     expect(screen.queryByText(strings.exhibitions.new)).toBeNull();
+  });
+
+  test('two curators’ labels sit side by side, and either can be hung', async () => {
+    const { deps, show, acquireOne } = await museum();
+    await acquireOne();
+    const [object] = await repo.listObjects(deps.db);
+    const id = object?.id ?? '';
+    await act(async () => {
+      await relabel(deps, id, 'naturalist');
+      await processQueue(deps);
+    });
+    mockParams = { id };
+    await show(
+      <GestureHandlerRootView>
+        <ObjectScreen />
+      </GestureHandlerRootView>,
+    );
+    await screen.findByText(strings.object.otherLabels);
+    const displayedBefore = (await repo.getHungObject(deps.db, id))?.displayedLabelId;
+    expect(screen.getAllByText(strings.object.onDisplay)).toHaveLength(1);
+    await fireEvent.press(screen.getByText(strings.object.hangThis));
+    await waitFor(async () =>
+      expect((await repo.getHungObject(deps.db, id))?.displayedLabelId).not.toBe(displayedBefore),
+    );
   });
 
   test('the object page leads with sharing', async () => {

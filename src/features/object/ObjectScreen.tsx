@@ -33,6 +33,7 @@ import {
   useTheme,
 } from '@/ui';
 
+import { LabelRivals } from './LabelRivals';
 import { useDeps, useMuseumData } from '../museum';
 import { loadObjectViews, statusMessage } from '../objectStatus';
 
@@ -322,18 +323,14 @@ export function ObjectScreen() {
 
       {labels.length > 1 ? (
         <View style={[styles.section, { borderTopColor: colors.hairline }]}>
-          <Text variant="maker" accessibilityRole="header">
+          <Text variant="maker" accessibilityRole="header" style={styles.rivalsHeading}>
             {s.otherLabels}
           </Text>
-          {labels.map((other) => (
-            <Choice
-              key={other.id}
-              title={CURATORS[other.voice].name}
-              detail={other.title}
-              selected={other.id === object.displayedLabelId}
-              onPress={() => void displayLabel(deps, object.id, other.id)}
-            />
-          ))}
+          <LabelRivals
+            labels={labels}
+            displayedId={object.displayedLabelId}
+            onDisplay={(labelId) => void displayLabel(deps, object.id, labelId)}
+          />
         </View>
       ) : null}
 
@@ -356,6 +353,7 @@ export function ObjectScreen() {
 
 const styles = StyleSheet.create({
   zoom: { zIndex: 1 },
+  rivalsHeading: { marginBottom: spacing.md },
   sticker: { alignSelf: 'center', width: '88%', maxWidth: 440, aspectRatio: 1 },
   hint: { textAlign: 'center', marginTop: spacing.sm },
   label: { marginTop: spacing.lg },
