@@ -119,3 +119,47 @@ Each entry is a choice and its reason. Newest last.
 89. **The Gallery walks to the object that was just hung by its id**, passed from Cataloguing's "Hang it in the Gallery", not by "acquired in the last 20 seconds". With the live label service a label took 16 to 50 seconds, so by the time the Director pressed the button nothing counted as new and the wall opened at the first stop with no swing. Replaces the timing in 80.
 90. **The launcher label is "Your Museum"; the brand and store title keep "Museum of Your Stuff".** Android cuts launcher labels after about 12 characters, so "The Museum of Your Stuff" showed as "The Museu…" under the icon. The Play title is "Museum of Your Stuff: Labels": the title carries the most search weight, and "labels" names what sets the app apart from home-inventory apps. Names, positioning and pre-launch checks are in `docs/store/google-play-listing.md`.
 91. **Expo raised to 58.1.0 with its matching module patches** (`npx expo install --fix`), which also added the `expo-image` and `expo-sharing` config plugins to `app.json`. The first CI run on GitHub failed `expo install --check` because the patches had been published since the last pin; this is the drift check in 51 doing its job. Checked with `expo-doctor`, the full test suite and a release build.
+
+## The registrar's card
+
+92. **Paper is the registrar's index card; the wall stays the salon wall.** Chosen from four directions explored on a design canvas (salon hang, collections database, card catalogue, exhibition poster). The rule is one line in `Text`: any text in a paper colour (`paperInk`, `paperInkSoft`, `stamp`) is set in Courier Prime, typed by the registrar; text on the wall is lettered, with room names in Bodoni Moda italic and the rest in Jost. So labels, catalogue cards, the ticket, the Annual Report and form fields change together, and no screen chooses a face itself. Paper turned manila (`#EBDDB6`). Replaces the Jost-only rule of 42 for paper and for display type.
+93. **The label card carries its accession number at the head, over a red rule, and a punched hole at the foot.** The number left the end of the credit line, where it was a repeat; the header is hidden from the screen reader, which still hears the full credit line. Nothing has a fixed height, so the hole is sized by aspect ratio.
+94. **A red "Accessioned" stamp, with the date of acquisition, comes down on the label** when Cataloguing finishes typing it, and stays on the Object screen. `stamp` red is for paper only: on the oxblood wall it fails contrast, so filled buttons on the wall stay brass. Stamped with a spring, or simply present with reduced motion.
+95. **Cataloguing types the label character by character, in about three seconds whatever its length**, with a key felt every third tick. The whole label is laid out from the first keystroke, untyped characters transparent, so lines never reflow and the buttons below never move. Half-typed text is hidden from the screen reader, which hears the finished label once. Replaces the six-step field reveal.
+96. **The stamp drops from above and lands with a heavy haptic, only when it arrives on a card already on screen.** Opening an object that was stamped long ago shows the stamp at rest; the thud belongs to the moment of accession.
+97. **Label cards have the tooth of card stock**: Skia fractal noise, grey, at 7% multiply. Only on the label card, not on every catalogue card, so a long drawer does not mount a canvas per row.
+98. **Catalogue cards tip back on their foot as they leave the top of the screen**, like index cards bowing as you thumb a drawer, and a pressed card is drawn up out of it. `Screen` takes an optional Reanimated scroll handler for this. Still with reduced motion.
+99. **"Hang it in the Gallery" files the card first**: it tips back on its foot and drops out of sight in 420 ms, then the Gallery opens on the new object. With reduced motion, or with no label yet, the Gallery opens at once.
+100.  **A brass plate is a key.** Pressed, it drops 2 dp, its shadow closes up and the bevel turns over (light edge at the foot), with a light haptic on press-in rather than release. No longer dimmed when pressed; text links still are.
+101.  **A wall label hangs from a brass pin and turns a little against its frame's swing** (0.35 of the angle, the other way), driven by the same spring, so it settles when the frame does. An object hung long ago does not swing, so neither does its label.
+102.  **Every room but the Gallery has a way back at the top**: a brass chevron and "Back", 48 dp tall, under the picture rail. It goes back in the stack, or to the Gallery when the room was opened directly (a notification, the widget). Android's back gesture still works; the control is for people who do not know it, and for the eye. `Screen` draws it, so every room has it; `noBack` hides it.
+103.  **The system alert is replaced by an index card dealt onto the dimmed room** (`useConfirm`, `src/ui/Dialog.tsx`). The answer is stamped: a ruled box, red when it destroys something (deaccession, removing a wing or exhibition, replacing the collection on import), with a warning haptic as the card lands. Tapping outside or pressing back declines. One provider in the root layout; callers await a boolean.
+104.  **The Gallery's row of text links is replaced by a floor directory**: an ebony plinth along the foot of the wall with a gilt moulding, four doors (Catalogue, Exhibitions, Wings, Office), each with a sign drawn for this building in brass line (a card drawer, an easel, a floor plan, a key), and the Acquire plate standing on the plinth's edge. Requests moved to the Office's collection section; today's request is still pinned to the wall. The header is now the room's name alone, so the rail's minimum height fell from 176 to 120 and the floor rose from 112 to 140: frames are taller at default text size. At very large text sizes "Exhibitions" breaks inside the word on a quarter of the screen; Android breaks it rather than clipping it.
+
+## Audit, 5 December 2026
+
+105. **A wall label's quoted closing line stops at four lines, and the label line sits 198 dp above the floor (was 168).** Checked on a phone: a long closing line under a narrow frame (the teapot, eight lines) ran under the Acquire plate. The wall label is a taste; the whole wall text is one tap away on the Object screen.
+106. **Object titles inside a sentence are quoted** ("The year opened with “Rubber duck”."), in the Annual Report and the anniversary notice. A title is a name, not a noun phrase, so it reads wrong bare. The untitled fallback stays unquoted.
+107. **The exhibition writer's title is tidied to museum title case**: joining words (of, and, the…) go lower case unless they open or close it. The writer is asked for title case and capitalises every word. `tidyTitle` in `src/core/exhibition.ts`, applied by the draft schema.
+
+## White walls instead of oxblood (December 2026)
+
+The oxblood wall, brass buttons and a Bodoni italic room title read as the dark-luxury
+version of the template every AI-made app now ships. Museums built in the last fifty years
+use white walls and plain signage, and that is the look the labels are imitating anyway.
+
+- Walls are white by day and charcoal at night.
+- Gilt stays on the frames only, where it says which curator wrote the label.
+- Jost carries everything. Rooms get a big number, as on gallery walls.
+- Labels follow museum convention: maker in bold, title in italic, then date, medium and
+  credit. Courier Prime is kept for accession numbers.
+- The one colour is the red dot, and it marks a new acquisition.
+
+## Klein blue (December 2026, later the same day)
+
+White walls fixed the luxury template but left the app plain. The palette now comes from the
+thing the app imitates: International Klein Blue, the colour most tied to modern art museums,
+with signal orange for the primary action and the red dot kept for new acquisitions. Room names
+use Big Shoulders Display, drawn from Chicago's civic signage; reading text is Hanken Grotesk.
+The orange is a fill only: it clears 3:1 against the blue as a control, but not 4.5:1 as text,
+so text on the wall stays bone white. Both rules are tested.

@@ -22,8 +22,38 @@ export const exhibitionItemsSchema = z
   .min(EXHIBITION_MIN_OBJECTS)
   .max(EXHIBITION_MAX_OBJECTS);
 
+const MINOR_WORDS = new Set([
+  'a',
+  'an',
+  'and',
+  'as',
+  'at',
+  'but',
+  'by',
+  'for',
+  'in',
+  'nor',
+  'of',
+  'on',
+  'or',
+  'the',
+  'to',
+  'with',
+]);
+
+/** Title case as a museum prints it: short joining words stay lower case unless they open or close the title. */
+export const tidyTitle = (title: string): string =>
+  title
+    .split(' ')
+    .map((word, i, all) =>
+      i > 0 && i < all.length - 1 && MINOR_WORDS.has(word.toLowerCase())
+        ? word.toLowerCase()
+        : word,
+    )
+    .join(' ');
+
 export const exhibitionDraftSchema = z.object({
-  title: z.string().trim().min(1).max(80),
+  title: z.string().trim().min(1).max(80).transform(tidyTitle),
   intro: z.string().trim().min(1).max(1400),
 });
 export type ExhibitionDraft = z.infer<typeof exhibitionDraftSchema>;

@@ -46,10 +46,12 @@ export function wallMetrics(
   insetBottom: number,
   headerHeight = 0,
 ): WallMetrics {
-  const railY = insetTop + Math.max(176, headerHeight + 16);
-  const floorY = height - insetBottom - 112;
-  // Room for the label and its quoted closing line.
-  const labelY = floorY - 168;
+  // The header is the room's name only (the rooms' doors are on the floor), so the rail can sit high.
+  const railY = insetTop + Math.max(120, headerHeight + 16);
+  // The floor directory stands on the floor below this line.
+  const floorY = height - insetBottom - 140;
+  // Room for the label and a quoted closing line of up to six lines, so a long one ends above the floor directory.
+  const labelY = floorY - 198;
   const top = railY + 34;
   const bottom = labelY - 22;
   return {

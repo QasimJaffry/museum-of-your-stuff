@@ -6,9 +6,9 @@ import { strings } from '@/strings';
 
 import { Button } from '../Button';
 import { Frame } from '../Frame';
-import { LabelCard } from '../LabelCard';
+import { LabelCard, typedLength } from '../LabelCard';
 import { ThemeProvider } from '../theme';
-import { palettes, type WallName } from '../tokens';
+import { fontFamily, palettes, type WallName } from '../tokens';
 
 interface Node {
   type: string;
@@ -74,11 +74,13 @@ describe.each(cases)('$wall gallery at font scale $scale', ({ wall, scale }) => 
     const root = tree();
     const text = textOf(root);
     const order = [
+      // The accession number heads the index card.
+      '2026.14',
       'Unknown maker (domestic, early 21st century)',
       'Air Fryer, c. 2020s',
       'Moulded plastic, steel, non-stick coating',
       'Tabletop',
-      'Gift of the Kitchen Counter, 2026.14',
+      'Gift of the Kitchen Counter',
       'A squat black vessel',
       'for an entire evening.',
     ].map((part) => text.indexOf(part));
@@ -86,6 +88,39 @@ describe.each(cases)('$wall gallery at font scale $scale', ({ wall, scale }) => 
     expect([...order].sort((a, b) => a - b)).toEqual(order);
     expect(text).not.toContain(strings.label.revised);
     expectNothingCanClip(root);
+  });
+
+  it('LabelCard lays out untyped text, invisible, so the card keeps its shape', async () => {
+    await render(
+      <ThemeProvider wall={wall}>
+        <LabelCard label={SAMPLE_LABEL} typed={7} />
+      </ThemeProvider>,
+    );
+    const root = tree();
+    // Every word is laid out from the first keystroke.
+    expect(textOf(root)).toContain('for an entire evening.');
+    const unwritten: string[] = [];
+    const visit = (node: Node | string | null) => {
+      if (!isNode(node)) return;
+      const style = StyleSheet.flatten(node.props.style as never) as
+        Record<string, unknown> | undefined;
+      if (style?.color === 'transparent') unwritten.push(textOf(node));
+      (node.children ?? []).forEach(visit);
+    };
+    visit(root);
+    // Seven characters of the maker are typed; the rest of it, and every later field, wait.
+    expect(unwritten[0]).toBe(SAMPLE_LABEL.maker.slice(7));
+    expect(unwritten.join('')).toContain('for an entire evening.');
+    expect(typedLength(SAMPLE_LABEL)).toBeGreaterThan(SAMPLE_LABEL.wallText.length);
+  });
+
+  it('LabelCard stamps the label only when given a date', async () => {
+    await render(
+      <ThemeProvider wall={wall}>
+        <LabelCard label={SAMPLE_LABEL} stamp="12/01/2026" />
+      </ThemeProvider>,
+    );
+    expect(textOf(tree())).toContain(`${strings.label.stamp}12/01/2026`);
   });
 
   it('LabelCard uses the palette for this wall', async () => {
@@ -101,8 +136,9 @@ describe.each(cases)('$wall gallery at font scale $scale', ({ wall, scale }) => 
     });
     expect(StyleSheet.flatten(screen.getByText(SAMPLE_LABEL.wallText).props.style)).toMatchObject({
       color: palettes[wall].paperInk,
-      fontSize: 16,
-      lineHeight: 24,
+      fontFamily: fontFamily.sans,
+      fontSize: 17,
+      lineHeight: 26,
     });
   });
 

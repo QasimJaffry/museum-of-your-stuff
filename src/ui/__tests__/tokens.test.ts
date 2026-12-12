@@ -1,5 +1,5 @@
 import { contrastRatio } from '../contrast';
-import { palettes, spacing, textPairs, typography, type WallName } from '../tokens';
+import { palettes, spacing, textPairs, typography, uiPairs, type WallName } from '../tokens';
 
 describe('design tokens', () => {
   it('computes known contrast ratios', () => {
@@ -15,6 +15,14 @@ describe('design tokens', () => {
         expect(ratio).toBeGreaterThanOrEqual(4.5);
       },
     );
+    it.each(uiPairs.map(([fill, background]) => ({ fill, background })))(
+      '$fill on $background meets 3:1 for controls',
+      ({ fill, background }) => {
+        expect(
+          contrastRatio(palettes[wall][fill], palettes[wall][background]),
+        ).toBeGreaterThanOrEqual(3);
+      },
+    );
   });
 
   it('uses the spacing scale 4, 8, 12, 16, 24, 32, 48', () => {
@@ -22,6 +30,6 @@ describe('design tokens', () => {
   });
 
   it('sets wall text at 16 on a 24 line', () => {
-    expect(typography.wallText).toMatchObject({ fontSize: 16, lineHeight: 24 });
+    expect(typography.wallText).toMatchObject({ fontSize: 17, lineHeight: 26 });
   });
 });

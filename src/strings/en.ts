@@ -11,6 +11,16 @@ export const en = {
     name: 'The Museum of Your Stuff',
   },
 
+  /** The way back out of a room, at the top of every room but the Gallery. */
+  nav: {
+    back: 'Back',
+  },
+
+  dialog: {
+    /** The one answer to a notice. */
+    understood: 'Understood',
+  },
+
   vocabulary: {
     gallery: 'The Gallery',
     acquire: 'Acquire',
@@ -42,6 +52,8 @@ export const en = {
     requestDismiss: 'Not today',
     expanded: 'The museum has expanded. A second wing is open.',
     /** Read for a wall label: its stop number, title and date, medium and number. */
+    /** The gallery red dot, said before the label when an object was just acquired. */
+    newAcquisition: 'New acquisition.',
     wallLabel: (stop: number, title: string, date: string, medium: string, number: string) =>
       `Stop ${stop}. ${title}, ${date}. ${medium}. ${number}`,
     doorway: (room: string) => `Doorway to ${room}`,
@@ -152,6 +164,7 @@ export const en = {
     latest: (title: string) => `Its most recent acquisition is ${title}.`,
     closing: 'The museum thanks its Director for another year of service.',
     untitled: 'an object awaiting cataloguing',
+    titled: (title: string) => `“${title}”`,
     share: 'Share the report',
   },
 
@@ -222,7 +235,8 @@ export const en = {
 
   exhibitions: {
     heading: 'Exhibitions',
-    empty: 'No exhibitions have been mounted.',
+    empty:
+      'No exhibitions have been mounted. An exhibition hangs three to eight objects together under one title, with an introduction panel written by a curator.',
     new: 'Mount an exhibition',
     tooFew: 'An exhibition needs three labelled objects.',
     step: (n: number) => `Step ${n} of 3`,
@@ -274,6 +288,26 @@ export const en = {
     audio: 'Audio guide',
     voiceDefault: 'The phone’s voice',
     voiceOthers: 'Other voices',
+    /** The engine names voices by code ("en-au-x-aua-network"); the Director sees the accent and a number. */
+    voiceName: (language: string, n: number) => {
+      const region = language.split(/[-_]/)[1]?.toUpperCase() ?? '';
+      const accents: Record<string, string> = {
+        US: 'American',
+        GB: 'British',
+        AU: 'Australian',
+        IN: 'Indian',
+        CA: 'Canadian',
+        IE: 'Irish',
+        NZ: 'New Zealand',
+        ZA: 'South African',
+        NG: 'Nigerian',
+        SG: 'Singaporean',
+        PH: 'Philippine',
+      };
+      return `${accents[region] ?? language} English, voice ${n}`;
+    },
+    voiceNeedsConnection: 'Needs a connection',
+    voiceOffline: 'Works without a connection',
     speed: 'Speed',
     speeds: { slow: 'Slower', normal: 'Normal', fast: 'Faster' },
     sample: 'Welcome to the museum. Please do not touch the objects.',
@@ -339,6 +373,8 @@ export const en = {
     /** Between title and date, and between credit source and accession number. */
     separator: ', ',
     revised: 'Revised by the Director',
+    /** The registrar's rubber stamp on a catalogued label, over the date of acquisition. */
+    stamp: 'Accessioned',
     acquiredByRequest: 'Acquired by request',
     awaitingCataloguing: 'Awaiting cataloguing',
   },

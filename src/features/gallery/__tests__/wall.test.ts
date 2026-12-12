@@ -8,7 +8,8 @@ const metrics = wallMetrics(844, 40, 24);
 
 describe('wallMetrics header', () => {
   it('keeps the rail where it was at normal text size and lowers it for a taller header', () => {
-    expect(wallMetrics(844, 40, 24, 150).railY).toBe(metrics.railY);
+    // The room name and museum name at normal text size: about 90 tall, under the minimum.
+    expect(wallMetrics(844, 40, 24, 90).railY).toBe(metrics.railY);
     expect(wallMetrics(844, 40, 24, 300).railY).toBe(40 + 316);
   });
 });

@@ -3,39 +3,37 @@ import { useNetworkState } from 'expo-network';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated';
+import Animated, {
+  Easing,
+  FadeIn,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+  ZoomIn,
+} from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
 
-import type { Label } from '@/core/label/schema';
 import { SLOW_CATALOGUING_MS } from '@/core/limits';
 import * as repo from '@/services/db/repo';
 import { deaccession, tryAgain } from '@/services/museum';
 import type { MuseumDeps } from '@/services/ports';
 import { processQueue } from '@/services/queue';
 import { strings } from '@/strings';
-import { Button, Frame, LabelCard, Screen, spacing, Text } from '@/ui';
+import { Button, Frame, LabelCard, Screen, spacing, Text, typedLength } from '@/ui';
 import { useReduceMotion } from '@/ui/useReduceMotion';
 
 import { useDeps, useMuseumData } from '../museum';
 import { loadObjectViews, statusMessage } from '../objectStatus';
 
-/** Fields revealed one at a time, in reading order. Size is a fixed term and shows with the medium. */
-const FIELD_COUNT = 6;
-const FIELD_STEP_MS = 280;
+/** The registrar types the label in about three seconds, however long it is. */
+const TICK_MS = 30;
+const TYPING_TICKS = 110;
+/** The finished card is filed: it drops back into the drawer before the Gallery opens. */
+const FILE_MS = 420;
+const FILE_DROP = 260;
 
-/** A label with only its first `shown` fields filled in. */
-function partial(label: Label, shown: number): Label {
-  // A non-breaking space keeps each line's height while it waits to be typed.
-  const field = (index: number, value: string) => (index < shown ? value : ' ');
-  return {
-    ...label,
-    maker: field(0, label.maker),
-    title: field(1, label.title),
-    dateText: field(2, label.dateText),
-    medium: field(3, label.medium),
-    credit: field(4, label.credit),
-    wallText: field(5, label.wallText),
-  };
-}
+/** A key is felt every few ticks, not every one: a constant buzz would blur them together. */
+const KEY_EVERY = 3;
 
 export function CataloguingScreen() {
   const deps = useDeps();
@@ -51,7 +49,7 @@ export function CataloguingScreen() {
   );
   const object = useMuseumData(load);
   const [slow, setSlow] = useState(false);
-  const [shown, setShown] = useState(0);
+  const [typed, setTyped] = useState(0);
   const label = object?.label ?? null;
 
   useEffect(() => {
@@ -59,17 +57,42 @@ export function CataloguingScreen() {
     return () => clearTimeout(timer);
   }, []);
 
-  useEffect(() => {
-    if (!label || reduceMotion) return;
-    const timer = setInterval(() => setShown((n) => (n >= FIELD_COUNT ? n : n + 1)), FIELD_STEP_MS);
-    return () => clearInterval(timer);
-  }, [label, reduceMotion]);
-  const complete = label !== null && shown >= FIELD_COUNT && !reduceMotion;
-  useEffect(() => {
-    if (complete) void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-  }, [complete]);
+  const total = label ? typedLength(label) : 0;
   // With reduced motion the label appears whole.
-  const revealed = reduceMotion ? FIELD_COUNT : shown;
+  const done = label !== null && (reduceMotion || typed >= total);
+  useEffect(() => {
+    if (!label || done) return;
+    const step = Math.max(1, Math.ceil(total / TYPING_TICKS));
+    let tick = 0;
+    const timer = setInterval(() => {
+      tick += 1;
+      if (tick % KEY_EVERY === 0) void Haptics.selectionAsync();
+      setTyped((n) => Math.min(total, n + step));
+    }, TICK_MS);
+    return () => clearInterval(timer);
+  }, [label, total, done]);
+
+  const filing = useSharedValue(0);
+  const filed = useAnimatedStyle(() => ({
+    opacity: 1 - filing.value,
+    transform: [
+      { perspective: 700 },
+      { translateY: filing.value * FILE_DROP },
+      { rotateX: `${filing.value * 55}deg` },
+      { scale: 1 - filing.value * 0.08 },
+    ],
+  }));
+  const hang = (id: string) => {
+    const open = () => router.replace({ pathname: '/gallery', params: { hung: id } });
+    if (!label || reduceMotion) return open();
+    filing.value = withTiming(
+      1,
+      { duration: FILE_MS, easing: Easing.in(Easing.cubic) },
+      (finished) => {
+        if (finished) scheduleOnRN(open);
+      },
+    );
+  };
 
   if (object === undefined) return null;
   if (object === null) {
@@ -98,9 +121,27 @@ export function CataloguingScreen() {
         />
       </Animated.View>
 
-      <View style={styles.label} accessibilityLiveRegion="polite">
+      {/* Half-typed text is kept from the screen reader, which hears the label once, whole. */}
+      <Animated.View
+        style={[styles.label, styles.filing, filed]}
+        accessibilityLiveRegion={label && !done ? 'none' : 'polite'}
+        importantForAccessibility={label && !done ? 'no-hide-descendants' : 'auto'}
+      >
         {label ? (
-          <LabelCard label={partial(label, revealed)} />
+          <LabelCard
+            label={label}
+            typed={done ? undefined : typed}
+            // The stamp comes down once the last character is typed.
+            stamp={
+              done
+                ? new Date(object.acquiredAt).toLocaleDateString(undefined, {
+                    day: 'numeric',
+                    month: 'short',
+                    year: 'numeric',
+                  })
+                : undefined
+            }
+          />
         ) : (
           <Animated.View entering={reduceMotion ? undefined : FadeIn}>
             <Text color="inkSoft">
@@ -112,7 +153,7 @@ export function CataloguingScreen() {
             </Text>
           </Animated.View>
         )}
-      </View>
+      </Animated.View>
 
       <View style={styles.actions}>
         {object.status === 'failed' ? (
@@ -130,7 +171,7 @@ export function CataloguingScreen() {
           <Button
             kind={label ? 'filled' : 'text'}
             label={strings.cataloguing.toGallery}
-            onPress={() => router.replace({ pathname: '/gallery', params: { hung: object.id } })}
+            onPress={() => hang(object.id)}
           />
         )}
       </View>
@@ -142,4 +183,5 @@ const styles = StyleSheet.create({
   frame: { alignSelf: 'center', width: '84%', maxWidth: 420 },
   label: { marginTop: spacing.xl, marginRight: spacing.xxl, minHeight: 120 },
   actions: { marginTop: spacing.xl, gap: spacing.sm },
+  filing: { transformOrigin: 'bottom' },
 });

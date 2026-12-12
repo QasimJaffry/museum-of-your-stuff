@@ -18,9 +18,9 @@ import {
   Button,
   cardRadius,
   finishForVoice,
-  fontFamily,
   Frame,
   gilt,
+  paperItalic,
   spacing,
   Text,
   useTheme,
@@ -106,7 +106,15 @@ function Hanging({
 }
 
 /** The paper label under a frame: stop, title and date, medium, number. Or why there is no label yet. */
-function WallLabel({ object, online }: { object: ObjectView; online: boolean }) {
+function WallLabel({
+  object,
+  online,
+  fresh,
+}: {
+  object: ObjectView;
+  online: boolean;
+  fresh: boolean;
+}) {
   const deps = useDeps();
   const { colors } = useTheme();
   const paper = [styles.paper, { backgroundColor: colors.card }];
@@ -143,18 +151,15 @@ function WallLabel({ object, online }: { object: ObjectView; online: boolean }) 
     <Pressable
       onPress={open}
       accessibilityRole="button"
-      accessibilityLabel={strings.gallery.wallLabel(
-        object.stopNo,
-        label.title,
-        label.dateText,
-        label.medium,
-        number,
-      )}
+      accessibilityLabel={
+        (fresh ? `${strings.gallery.newAcquisition} ` : '') +
+        strings.gallery.wallLabel(object.stopNo, label.title, label.dateText, label.medium, number)
+      }
       style={paper}
     >
       <View style={styles.titleRow}>
-        <View style={[styles.stop, { backgroundColor: colors.wall }]}>
-          <Text variant="caption" color="ink" style={styles.stopText}>
+        <View style={[styles.stop, { backgroundColor: colors.rope }]}>
+          <Text variant="caption" color="onRope" style={styles.stopText}>
             {object.stopNo}
           </Text>
         </View>
@@ -165,6 +170,8 @@ function WallLabel({ object, online }: { object: ObjectView; online: boolean }) 
           {strings.label.separator}
           {label.dateText}
         </Text>
+        {/* The gallery red dot: this one was just acquired. */}
+        {fresh ? <View style={[styles.dot, { backgroundColor: colors.stamp }]} /> : null}
       </View>
       <Text variant="caption" color="paperInk">
         {label.medium}
@@ -172,7 +179,13 @@ function WallLabel({ object, online }: { object: ObjectView; online: boolean }) 
       <Text variant="caption" color="paperInkSoft">
         {number}
       </Text>
-      <Text variant="caption" color="paperInk" style={[styles.italic, styles.quote]}>
+      {/* Four lines at most: a long closing line ran onto the floor directory. The whole text is one tap away. */}
+      <Text
+        variant="caption"
+        color="paperInk"
+        style={[styles.italic, styles.quote]}
+        numberOfLines={4}
+      >
         {closingLine(label.wallText)}
       </Text>
       {object.requestDate ? (
@@ -209,6 +222,10 @@ export function WallSlot({
     angle.value = withSpring(0, { damping: 3, stiffness: 40 });
   }, [angle]);
   const swing = useAnimatedStyle(() => ({ transform: [{ rotate: `${angle.value}deg` }] }));
+  // The air the frame pushes stirs the label pinned below it: a little, and against the swing.
+  const flutter = useAnimatedStyle(() => ({
+    transform: [{ rotate: `${angle.value * LABEL_FLUTTER}deg` }],
+  }));
 
   if (slot.kind === 'doorway') {
     const doorTop = metrics.railY + (metrics.floorY - metrics.railY) * 0.22;
@@ -267,9 +284,15 @@ export function WallSlot({
         )}
       </Animated.View>
 
-      <View style={{ position: 'absolute', left: 0, right: 0, top: metrics.labelY }}>
+      <Animated.View
+        style={[
+          { position: 'absolute', left: 0, right: 0, top: metrics.labelY },
+          styles.pinned,
+          flutter,
+        ]}
+      >
         {slot.kind === 'object' ? (
-          <WallLabel object={slot.object} online={online} />
+          <WallLabel object={slot.object} online={online} fresh={fresh} />
         ) : (
           <View style={[styles.paper, { backgroundColor: colors.card }]}>
             <Text variant="caption" color="paperInk">
@@ -277,13 +300,30 @@ export function WallSlot({
             </Text>
           </View>
         )}
-      </View>
+        {/* The brass pin the label hangs from. */}
+        <View style={[styles.pin, { backgroundColor: gilt[0], borderColor: gilt[3] }]} />
+      </Animated.View>
     </View>
   );
 }
 
+/** How far a label turns for each degree its frame swings, the other way. */
+const LABEL_FLUTTER = -0.35;
+
 const styles = StyleSheet.create({
   slot: { position: 'absolute', top: 0 },
+  pinned: { transformOrigin: 'top' },
+  pin: {
+    position: 'absolute',
+    top: -3,
+    left: '50%',
+    marginLeft: -4,
+    width: 8,
+    aspectRatio: 1,
+    borderRadius: 4,
+    borderWidth: 1,
+    boxShadow: '0px 1px 1px rgba(0, 0, 0, 0.5)',
+  },
   paper: {
     padding: spacing.sm,
     gap: 2,
@@ -291,6 +331,7 @@ const styles = StyleSheet.create({
     boxShadow: '0px 2px 4px rgba(0, 0, 0, 0.3)',
   },
   titleRow: { flexDirection: 'row', gap: 6, alignItems: 'center' },
+  dot: { width: 10, height: 10, borderRadius: 5 },
   stop: {
     minWidth: 20,
     minHeight: 20,
@@ -301,7 +342,7 @@ const styles = StyleSheet.create({
   },
   stopText: { lineHeight: 16, fontSize: 11 },
   flex: { flex: 1 },
-  italic: { fontFamily: fontFamily.sansItalic },
+  italic: { fontFamily: paperItalic },
   quote: { marginTop: spacing.xs },
   lintel: { position: 'absolute', left: 0, right: 0, textAlign: 'center' },
   door: {

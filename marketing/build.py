@@ -13,13 +13,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 RAW, BUILD = ROOT / 'raw', ROOT / 'build'
 CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
-FONTS = ROOT.parent / 'node_modules/@expo-google-fonts/jost'
+FONTS = ROOT.parent / 'node_modules/@expo-google-fonts/hanken-grotesk'
 
 # The phone's status bar ends at y 80 and its navigation bar starts at y 2270.
 CROP_TOP, CROP_BOTTOM = 80, 2270
 
+# The app's day palette (src/ui/tokens.ts). BRASS is the one accent: the red dot.
 WALL, INK, INK_SOFT, PAPER, PAPER_INK, PAPER_SOFT, BRASS = (
-    '#5C2320', '#F4EBDD', '#E3CDB8', '#EFE6D2', '#2A1513', '#6B4A44', '#E2C27F')
+    '#1F3BD1', '#F4F1EA', '#CDD3F7', '#F4F1EA', '#121212', '#4A4740', '#FF9A3D')
 FINISH = {
     'gilt': 'linear-gradient(135deg,#E2C47E 0%,#A47A33 42%,#D9B66E 68%,#8A6327 100%)',
     'ebony': 'linear-gradient(135deg,#4A403B 0%,#151110 42%,#3A322E 68%,#0E0B0A 100%)',
@@ -61,18 +62,19 @@ def run(*args: str) -> None:
 
 
 def font_css() -> str:
-    faces = [('400', 'normal', '400Regular/Jost_400Regular.ttf'), ('500', 'normal', '500Medium/Jost_500Medium.ttf'),
-             ('400', 'italic', '400Regular_Italic/Jost_400Regular_Italic.ttf'),
-             ('600', 'normal', '600SemiBold/Jost_600SemiBold.ttf')]
+    faces = [('400', 'normal', '400Regular/HankenGrotesk_400Regular.ttf'),
+             ('500', 'normal', '500Medium/HankenGrotesk_500Medium.ttf'),
+             ('400', 'italic', '400Regular_Italic/HankenGrotesk_400Regular_Italic.ttf'),
+             ('600', 'normal', '600SemiBold/HankenGrotesk_600SemiBold.ttf')]
     return ''.join(
-        f"@font-face{{font-family:Jost;font-weight:{w};font-style:{s};src:url('file://{FONTS / p}')}}"
+        f"@font-face{{font-family:Hanken;font-weight:{w};font-style:{s};src:url('file://{FONTS / p}')}}"
         for w, s, p in faces)
 
 
 BASE_CSS = font_css() + f"""
 *{{box-sizing:border-box;margin:0;padding:0}}
 html,body{{width:100%;height:100%;overflow:hidden}}
-body{{font-family:Jost;color:{INK};-webkit-font-smoothing:antialiased}}
+body{{font-family:Hanken;color:{INK};-webkit-font-smoothing:antialiased}}
 .wall{{position:absolute;inset:0;background:
   radial-gradient(ellipse 70% 45% at 50% 42%,rgba(255,214,160,.16),transparent 70%),
   repeating-linear-gradient(90deg,rgba(0,0,0,.07) 0 2px,transparent 2px 9px),{WALL}}}

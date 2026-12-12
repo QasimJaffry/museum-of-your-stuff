@@ -38,11 +38,11 @@ marketing/      store, video and portfolio assets, and the script that builds th
 ```
 
 - **App:** Expo SDK 58, React Native 0.88, TypeScript strict, Expo Router, Reanimated 4, Gesture Handler.
-- **Drawing:** React Native Skia draws the gilt mouldings, the picture rail, cords and hooks, the ticket's perforation, and the pools of light that follow the scroll.
+- **Drawing:** React Native Skia draws the gilt mouldings, cords and hooks, the ticket's perforation, and the pools of light that follow the scroll.
 - **Storage:** expo-sqlite with migrations. Labels wait in a queue with exponential backoff and are catalogued when the app is in the foreground and online.
 - **Labels:** a Cloudflare Worker calls Gemma 4 on Workers AI in two steps: look at the photograph and report only what is visible, then write the label. The Worker keeps per-install and global daily limits and stores nothing about the photograph.
 - **Checks:** every label is checked before it is shown: length, invented numbers and brands, banned stock phrases, exclamation marks, the object named, size, date and credit form. A label that fails is written again, and if it fails twice the curator's built-in template is used.
-- **Quality:** 259 tests, ESLint, Prettier and a typecheck in CI; every text and background colour pair is tested against WCAG AA; `src/core` is kept free of React and Expo by a lint rule and a test.
+- **Quality:** 272 tests, ESLint, Prettier and a typecheck in CI; every text and background colour pair is tested against WCAG AA; `src/core` is kept free of React and Expo by a lint rule and a test.
 
 The reasons behind each choice are in [DECISIONS.md](DECISIONS.md).
 
