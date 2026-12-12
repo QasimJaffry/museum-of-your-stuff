@@ -18,8 +18,9 @@ FONTS = ROOT.parent / 'node_modules/@expo-google-fonts/jost'
 # The phone's status bar ends at y 80 and its navigation bar starts at y 2270.
 CROP_TOP, CROP_BOTTOM = 80, 2270
 
+# The app's day palette (src/ui/tokens.ts). BRASS is the one accent: the red dot.
 WALL, INK, INK_SOFT, PAPER, PAPER_INK, PAPER_SOFT, BRASS = (
-    '#5C2320', '#F4EBDD', '#E3CDB8', '#EFE6D2', '#2A1513', '#6B4A44', '#E2C27F')
+    '#F3F3F0', '#161616', '#555552', '#FFFFFF', '#161616', '#555552', '#C42118')
 FINISH = {
     'gilt': 'linear-gradient(135deg,#E2C47E 0%,#A47A33 42%,#D9B66E 68%,#8A6327 100%)',
     'ebony': 'linear-gradient(135deg,#4A403B 0%,#151110 42%,#3A322E 68%,#0E0B0A 100%)',
