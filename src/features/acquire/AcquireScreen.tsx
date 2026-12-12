@@ -1,7 +1,6 @@
 import { CameraView, useCameraPermissions, type FlashMode } from 'expo-camera';
 import { Image } from 'expo-image';
 import { launchImageLibraryAsync } from 'expo-image-picker';
-import * as Haptics from 'expo-haptics';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useRef, useState } from 'react';
 import { KeyboardAvoidingView, Linking, Pressable, StyleSheet, View } from 'react-native';
@@ -11,7 +10,7 @@ import { NOTE_MAX } from '@/core/record';
 import { acquire } from '@/services/museum';
 import { processQueue } from '@/services/queue';
 import { strings } from '@/strings';
-import { Button, Field, palettes, Screen, spacing, Text, ThemeProvider } from '@/ui';
+import { feel, Button, Field, palettes, Screen, spacing, Text, ThemeProvider } from '@/ui';
 
 import { useDeps } from '../museum';
 
@@ -36,7 +35,11 @@ function CornerMarks() {
 
 export function AcquireScreen() {
   const deps = useDeps();
-  const params = useLocalSearchParams<{ forRequest?: string; wingId?: string }>();
+  const params = useLocalSearchParams<{
+    forRequest?: string;
+    wingId?: string;
+    onboarding?: string;
+  }>();
   const [permission, requestPermission] = useCameraPermissions();
   const camera = useRef<CameraView>(null);
   const [flash, setFlash] = useState<FlashMode>('off');
@@ -46,7 +49,7 @@ export function AcquireScreen() {
   const { acquire: s } = strings;
 
   const shoot = async () => {
-    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    void feel.press();
     setBusy(true);
     try {
       const picture = await camera.current?.takePictureAsync({ quality: 1 });
@@ -72,7 +75,10 @@ export function AcquireScreen() {
         note,
       });
       void processQueue(deps);
-      router.replace({ pathname: '/cataloguing/[id]', params: { id: object.id } });
+      router.replace({
+        pathname: '/cataloguing/[id]',
+        params: { id: object.id, ...(params.onboarding === '1' ? { onboarding: '1' } : {}) },
+      });
     } finally {
       setBusy(false);
     }
@@ -213,7 +219,7 @@ const styles = StyleSheet.create({
   },
   finder: { flex: 1, margin: spacing.xxl },
   marks: { ...StyleSheet.absoluteFill },
-  mark: { position: 'absolute', width: MARK, height: MARK, borderColor: '#FFFFFF' },
+  mark: { position: 'absolute', width: MARK, height: MARK, borderColor: palettes.night.ink },
   bottomRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -225,8 +231,8 @@ const styles = StyleSheet.create({
     height: 72,
     borderRadius: 36,
     borderWidth: 4,
-    borderColor: '#FFFFFF',
-    backgroundColor: 'rgba(255, 255, 255, 0.25)',
+    borderColor: palettes.night.ink,
+    backgroundColor: palettes.night.mat,
   },
   dimmed: { opacity: 0.6 },
   // Equal sides keep the shutter centred whatever the library label's width.

@@ -1,0 +1,43 @@
+{
+  "observation": {
+    "object": "sneakers",
+    "synonyms": [
+      "shoes",
+      "trainers",
+      "canvas shoes"
+    ],
+    "category": "footwear",
+    "materials": [
+      "canvas",
+      "rubber",
+      "cotton"
+    ],
+    "colours": [
+      "brown",
+      "white"
+    ],
+    "visibleText": [],
+    "sizeClass": "furniture-scale",
+    "condition": "worn, frayed edges",
+    "setting": "floor",
+    "containsPerson": false,
+    "isAnimal": false,
+    "unsafe": false,
+    "confidence": 1
+  },
+  "replies": [
+    {
+      "draft": {
+        "maker": "Unknown maker (domestic, early 21st century)",
+        "title": "Sneakers",
+        "date": "c. 2020s",
+        "medium": "canvas, rubber, cotton",
+        "size": "Furniture-scale",
+        "creditSource": "Found in the Hallway",
+        "wallText": "This work features brown and white tones with frayed edges. The presence of worn surfaces suggests a preoccupation with the erosion of form through repetitive motion. Scholars suggest that the materiality of the canvas and rubber mediates a tension between structure and decay. The placement upon the floor emphasizes a grounding in the physical environment."
+      },
+      "provider": "workers-ai",
+      "model": "@cf/google/gemma-4-26b-a4b-it"
+    }
+  ]
+}

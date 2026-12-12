@@ -28,6 +28,11 @@ const subscribe = (listener: () => void) => {
   return () => void listeners.delete(listener);
 };
 
+/** Changes whenever the museum does. */
+export function useMuseumVersion(): number {
+  return useSyncExternalStore(subscribe, () => version);
+}
+
 const DepsContext = createContext<MuseumDeps | null>(null);
 
 export function MuseumProvider({ deps, children }: { deps: MuseumDeps; children: ReactNode }) {
@@ -43,7 +48,7 @@ export function useDeps(): MuseumDeps {
 /** Loads data and reloads it after every change. `load` must be stable (module level or memoised). */
 export function useMuseumData<T>(load: (deps: MuseumDeps) => Promise<T>): T | undefined {
   const deps = useDeps();
-  const current = useSyncExternalStore(subscribe, () => version);
+  const current = useMuseumVersion();
   const [data, setData] = useState<T>();
   const [, setError] = useState();
 

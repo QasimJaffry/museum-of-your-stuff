@@ -28,15 +28,16 @@ export interface ObjectOfTheDayProps {
  */
 function ObjectOfTheDay(props: ObjectOfTheDayProps) {
   'widget';
-  const wall = '#5C2320';
-  const paper = '#EFE6D2';
-  const ink = '#2A1513';
-  const inkSoft = '#6B4A3E';
-  const gilt = '#A47A33';
+  // The Main Hall's colours, copied from src/ui/tokens.ts: the widget cannot import them.
+  const wall = '#2450F0';
+  const paper = '#FFFFFF';
+  const ink = '#14163A';
+  const inkSoft = '#4B4F72';
+  const edge = '#FFFFFF';
   return (
     <Row verticalAlignment="center" modifiers={[fillMaxSize(), background(wall), paddingAll(10)]}>
       {props.image ? (
-        <Column modifiers={[background(gilt), paddingAll(4)]}>
+        <Column modifiers={[background(edge), cornerRadius(14), paddingAll(4)]}>
           <Image
             source={{ uri: props.image }}
             contentScale="crop"
@@ -46,7 +47,7 @@ function ObjectOfTheDay(props: ObjectOfTheDayProps) {
         </Column>
       ) : null}
       {props.image ? <Spacer modifiers={[size(10, 1)]} /> : null}
-      <Column modifiers={[fillMaxWidth(), background(paper), cornerRadius(2), paddingAll(10)]}>
+      <Column modifiers={[fillMaxWidth(), background(paper), cornerRadius(18), paddingAll(10)]}>
         <Text
           color={ink}
           maxLines={2}

@@ -22,8 +22,38 @@ export const exhibitionItemsSchema = z
   .min(EXHIBITION_MIN_OBJECTS)
   .max(EXHIBITION_MAX_OBJECTS);
 
+const MINOR_WORDS = new Set([
+  'a',
+  'an',
+  'and',
+  'as',
+  'at',
+  'but',
+  'by',
+  'for',
+  'in',
+  'nor',
+  'of',
+  'on',
+  'or',
+  'the',
+  'to',
+  'with',
+]);
+
+/** Title case as a museum prints it: short joining words stay lower case unless they open or close the title. */
+export const tidyTitle = (title: string): string =>
+  title
+    .split(' ')
+    .map((word, i, all) =>
+      i > 0 && i < all.length - 1 && MINOR_WORDS.has(word.toLowerCase())
+        ? word.toLowerCase()
+        : word,
+    )
+    .join(' ');
+
 export const exhibitionDraftSchema = z.object({
-  title: z.string().trim().min(1).max(80),
+  title: z.string().trim().min(1).max(80).transform(tidyTitle),
   intro: z.string().trim().min(1).max(1400),
 });
 export type ExhibitionDraft = z.infer<typeof exhibitionDraftSchema>;
@@ -121,4 +151,27 @@ export function templateExhibition(items: readonly ExhibitionItem[]): Exhibition
       'The museum offers no further argument. ' +
       'Visitors are invited to move slowly, to read each label in turn, and to draw the conclusions that the objects themselves have so far declined to state.',
   };
+}
+
+const WEEK_MS = 7 * 86_400_000;
+
+/**
+ * The week's labelled acquisitions, newest first, as a ready-made exhibition: at least
+ * EXHIBITION_MIN_OBJECTS of them, at most EXHIBITION_MAX_OBJECTS. Null when there are too few,
+ * or when every one already hangs together in an exhibition the Director has mounted.
+ */
+export function weeklyShow(
+  objects: readonly { id: string; acquiredAt: number; labelled: boolean }[],
+  exhibitions: readonly { objectIds: readonly string[] }[],
+  now: Date,
+): string[] | null {
+  const since = now.getTime() - WEEK_MS;
+  const ids = objects
+    .filter((o) => o.labelled && o.acquiredAt > since)
+    .sort((a, b) => b.acquiredAt - a.acquiredAt)
+    .slice(0, EXHIBITION_MAX_OBJECTS)
+    .map((o) => o.id);
+  if (ids.length < EXHIBITION_MIN_OBJECTS) return null;
+  const mounted = exhibitions.some((e) => ids.every((id) => e.objectIds.includes(id)));
+  return mounted ? null : ids;
 }

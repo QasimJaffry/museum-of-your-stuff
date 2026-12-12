@@ -170,6 +170,41 @@ describe('the proxy', () => {
     expect(JSON.stringify(logs)).not.toContain(IMAGE);
   });
 
+  it('observes: asks again once when fields are missing', async () => {
+    const replies = ['{"object":"cassette"}', JSON.stringify(SAMPLE_OBSERVATION)];
+    const { env, provider, deps, kv } = setup(() => replies.shift() ?? '');
+    const response = await handle(post('/v1/observe', { image: IMAGE }), env, deps);
+    expect(response.status).toBe(200);
+    expect(provider.calls).toHaveLength(2);
+    // Both model calls count against the shared ceiling; the visitor is charged once.
+    expect(kv.data.get('count:all:2026-11-17')).toBe('2');
+    expect(kv.data.get(`count:observe:2026-11-17:${INSTALL}`)).toBe('1');
+    expect(((await response.json()) as { observation: unknown }).observation).toEqual(
+      SAMPLE_OBSERVATION,
+    );
+  });
+
+  it('observes: reads a reply whose first object is closed early by a stray brace', async () => {
+    const full = JSON.stringify(SAMPLE_OBSERVATION, null, 2);
+    const broken = full.replace(/("category": "[^"]*")/, '$1\n  }');
+    const { env, provider, deps } = setup(() => '```json\n' + broken + '\n```');
+    const response = await handle(post('/v1/observe', { image: IMAGE }), env, deps);
+    expect(provider.calls).toHaveLength(1);
+    expect(((await response.json()) as { observation: unknown }).observation).toEqual(
+      SAMPLE_OBSERVATION,
+    );
+  });
+
+  it('observes: a "none" reply is a decline and is not asked again', async () => {
+    const { env, provider, deps } = setup(() => '{"object":"none","sizeClass":"none"}');
+    const response = await handle(post('/v1/observe', { image: IMAGE }), env, deps);
+    expect(response.status).toBe(200);
+    expect(provider.calls).toHaveLength(1);
+    expect(
+      ((await response.json()) as { observation: { object: string } }).observation.object,
+    ).toBe('none');
+  });
+
   it('writes: sends the observation and voice, never a photo', async () => {
     const { env, provider, deps } = setup();
     const response = await handle(
@@ -269,6 +304,54 @@ describe('the proxy', () => {
     expect((await as('install-cccccccccccccccc')).status).toBe(429);
   });
 
+  it('stops one address at its own daily allowance, whatever install ids it invents', async () => {
+    const { env, deps } = setup(() => JSON.stringify(SAMPLE_OBSERVATION));
+    env.DAILY_LIMIT = '1000';
+    const from = (i: number, ip: string) =>
+      handle(
+        post(
+          '/v1/observe',
+          { image: IMAGE },
+          { 'x-install-id': `install-${String(i).padStart(16, '0')}`, 'cf-connecting-ip': ip },
+        ),
+        env,
+        deps,
+      );
+    for (let i = 0; i < 30; i += 1) expect((await from(i, '203.0.113.7')).status).toBe(200);
+    expect((await from(30, '203.0.113.7')).status).toBe(429);
+    expect((await from(31, '198.51.100.9')).status).toBe(200);
+  });
+
+  it('lets an install RevenueCat says is paying past the free allowance, and no other', async () => {
+    const { env, deps } = setup(() => JSON.stringify(SAMPLE_OBSERVATION));
+    env.DAILY_LIMIT = '1';
+    env.REVENUECAT_SECRET_KEY = 'sk_test';
+    const paying = 'install-paying0000000000';
+    const asked: string[] = [];
+    const fetcher = (async (url: string, init?: RequestInit) => {
+      asked.push(`${url} ${new Headers(init?.headers).get('authorization')}`);
+      const active = url.endsWith(paying);
+      return new Response(
+        JSON.stringify({
+          subscriber: {
+            entitlements: active ? { patron: { expires_date: '2027-01-01T00:00:00Z' } } : {},
+          },
+        }),
+      );
+    }) as unknown as typeof fetch;
+    const as = (install: string) =>
+      handle(post('/v1/observe', { image: IMAGE }, { 'x-install-id': install }), env, {
+        ...deps,
+        fetcher,
+      });
+    expect((await as(paying)).status).toBe(200);
+    expect((await as(paying)).status).toBe(200);
+    expect(asked).toEqual([`https://api.revenuecat.com/v1/subscribers/${paying} Bearer sk_test`]);
+    const free = 'install-free00000000000';
+    expect((await as(free)).status).toBe(200);
+    expect((await as(free)).status).toBe(429);
+  });
+
   it('limits how many reports one install may store in a day', async () => {
     const { env, deps } = setup();
     const report = () =>
@@ -360,12 +443,12 @@ describe('the proxy', () => {
     const get = () => handle(new Request('https://proxy.test/v1/config'), env, deps);
     expect(await (await get()).json()).toEqual({
       flags: { onDevice: false, widget: false, patron: false },
-      dailyLimit: 10,
+      dailyLimit: 3,
     });
     env.CONFIG_JSON = '{"flags":{"patron":true},"dailyLimit":25}';
     expect(await (await get()).json()).toMatchObject({ flags: { patron: true }, dailyLimit: 25 });
     env.CONFIG_JSON = 'not json';
-    expect((await (await get()).json()) as object).toMatchObject({ dailyLimit: 10 });
+    expect((await (await get()).json()) as object).toMatchObject({ dailyLimit: 3 });
   });
 
   it('turns away unverified installs when integrity is required', async () => {

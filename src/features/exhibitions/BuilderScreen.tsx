@@ -1,6 +1,6 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { templateExhibition } from '@/core/exhibition';
 import { wordCount } from '@/core/label/checks';
@@ -11,7 +11,21 @@ import * as repo from '@/services/db/repo';
 import { getMuseum, proposeExhibition, saveExhibition } from '@/services/museum';
 import type { MuseumDeps } from '@/services/ports';
 import { strings } from '@/strings';
-import { Button, Choice, Field, Screen, spacing, Text } from '@/ui';
+import {
+  Button,
+  cardRadius,
+  feel,
+  Field,
+  palettes,
+  Screen,
+  screenMargin,
+  spacing,
+  Sticker,
+  Text,
+  useTheme,
+} from '@/ui';
+
+import { CuratorProfile } from '../curators/CuratorProfile';
 
 import { useDeps, useMuseumData } from '../museum';
 
@@ -23,9 +37,17 @@ const load = async (d: MuseumDeps) => ({
 /** Three steps: choose the objects, choose the curator, then review the panel. */
 export function BuilderScreen() {
   const deps = useDeps();
+  const { colors } = useTheme();
+  const { width } = useWindowDimensions();
+  // Three stickers to a row: the collection is chosen by sight, not by title.
+  const tile = Math.floor((width - screenMargin * 2 - GRID_GAP * 2) / 3);
   const data = useMuseumData(load);
+  // The week's show arrives with its objects already chosen; they can still be changed.
+  const { ids } = useLocalSearchParams<{ ids?: string }>();
   const [step, setStep] = useState<1 | 2 | 3>(1);
-  const [chosen, setChosen] = useState<string[]>([]);
+  const [chosen, setChosen] = useState<string[]>(() =>
+    (ids ?? '').split(',').filter(Boolean).slice(0, EXHIBITION_MAX_OBJECTS),
+  );
   const [voice, setVoice] = useState<VoiceId | null>(null);
   const [panel, setPanel] = useState<{ title: string; intro: string } | null>(null);
   const s = strings.exhibitions;
@@ -69,7 +91,7 @@ export function BuilderScreen() {
   };
 
   return (
-    <Screen title={s.new}>
+    <Screen room="catalogue" title={s.new}>
       <Text variant="caption" color="inkSoft" style={styles.step}>
         {s.step(step)}
       </Text>
@@ -87,21 +109,50 @@ export function BuilderScreen() {
           >
             {s.chosen(chosen.length)}
           </Text>
-          {data.objects.map((object) => (
-            <Choice
-              key={object.id}
-              role="checkbox"
-              title={object.label?.title ?? object.accessionNo}
-              detail={object.accessionNo}
-              selected={chosen.includes(object.id)}
-              onPress={() => toggle(object.id)}
+          {/* Above the grid, so a large collection does not push it out of reach. */}
+          <View style={styles.next}>
+            <Button
+              label={s.next}
+              disabled={chosen.length < EXHIBITION_MIN_OBJECTS}
+              onPress={() => setStep(2)}
             />
-          ))}
-          <Button
-            label={s.next}
-            disabled={chosen.length < EXHIBITION_MIN_OBJECTS}
-            onPress={() => setStep(2)}
-          />
+          </View>
+          <View style={styles.grid}>
+            {data.objects.map((object) => {
+              const picked = chosen.includes(object.id);
+              return (
+                <Pressable
+                  key={object.id}
+                  accessibilityRole="checkbox"
+                  accessibilityState={{ checked: picked }}
+                  accessibilityLabel={object.label?.title ?? object.accessionNo}
+                  onPress={() => {
+                    feel.tick();
+                    toggle(object.id);
+                  }}
+                  style={[
+                    styles.tile,
+                    { width: tile, backgroundColor: picked ? palettes.day.rope : colors.mat },
+                  ]}
+                >
+                  <Sticker
+                    sticker={deps.images.sticker(object.id)}
+                    source={deps.images.uri(object.thumbPath)}
+                    description={object.label?.title}
+                    style={styles.thumb}
+                  />
+                  {/* Chosen is a filled tile and a numbered badge, never colour alone. */}
+                  {picked ? (
+                    <View style={[styles.badge, { backgroundColor: colors.paperInk }]}>
+                      <Text variant="caption" style={{ color: palettes.day.rope }}>
+                        {chosen.indexOf(object.id) + 1}
+                      </Text>
+                    </View>
+                  ) : null}
+                </Pressable>
+              );
+            })}
+          </View>
         </>
       ) : null}
 
@@ -110,20 +161,20 @@ export function BuilderScreen() {
           <Text variant="maker" accessibilityRole="header" style={styles.step}>
             {s.chooseCurator}
           </Text>
-          <View accessibilityRole="radiogroup">
+          <View style={[styles.actions, styles.next]}>
+            <Button label={s.next} onPress={() => void propose()} />
+            <Button kind="text" label={s.back} onPress={() => setStep(1)} />
+          </View>
+          <View accessibilityRole="radiogroup" style={styles.curators}>
             {CURATOR_ORDER.map((id) => (
-              <Choice
+              <CuratorProfile
                 key={id}
-                title={CURATORS[id].name}
-                detail={CURATORS[id].samples[0]}
+                curator={CURATORS[id]}
                 selected={curator === id}
+                action={curator === id ? strings.curators.current : strings.curators.appoint}
                 onPress={() => setVoice(id)}
               />
             ))}
-          </View>
-          <View style={styles.actions}>
-            <Button label={s.next} onPress={() => void propose()} />
-            <Button kind="text" label={s.back} onPress={() => setStep(1)} />
           </View>
         </>
       ) : null}
@@ -167,7 +218,24 @@ export function BuilderScreen() {
   );
 }
 
+const GRID_GAP = spacing.sm;
+
 const styles = StyleSheet.create({
   step: { marginBottom: spacing.md },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: GRID_GAP, marginBottom: spacing.lg },
+  tile: { borderRadius: cardRadius, padding: spacing.sm },
+  thumb: { width: '100%' },
+  badge: {
+    position: 'absolute',
+    top: spacing.xs,
+    right: spacing.xs,
+    minWidth: 26,
+    height: 26,
+    borderRadius: 13,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  curators: { gap: spacing.lg },
+  next: { marginBottom: spacing.lg },
   actions: { marginTop: spacing.md, gap: spacing.sm },
 });

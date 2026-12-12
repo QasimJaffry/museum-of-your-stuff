@@ -66,13 +66,16 @@ async function reschedule(
   objects: readonly HungObject[],
   now: Date,
 ): Promise<void> {
-  await Notifications.cancelAllScheduledNotificationsAsync();
+  await cancelScheduled('anniversary-');
   if (!enabled || !(await Notifications.getPermissionsAsync()).granted) return;
   await ensureChannel();
   // Only objects that hang with a label are remembered; a declined photograph is not.
   const catalogued = objects.filter((o) => o.status === 'catalogued' && o.label);
   const titles = new Map(
-    catalogued.map((o) => [o.id, o.label?.title ?? strings.anniversary.untitled]),
+    catalogued.map((o) => [
+      o.id,
+      o.label ? strings.annualReport.titled(o.label.title) : strings.anniversary.untitled,
+    ]),
   );
   for (const anniversary of upcomingAnniversaries(catalogued, now)) {
     const [first, ...others] = anniversary.ids;
@@ -97,6 +100,16 @@ async function reschedule(
       },
     });
   }
+}
+
+/** Cancels this kind of notice only: anniversaries and requests are scheduled apart. */
+export async function cancelScheduled(prefix: string): Promise<void> {
+  const scheduled = await Notifications.getAllScheduledNotificationsAsync();
+  await Promise.all(
+    scheduled
+      .filter((n) => n.identifier.startsWith(prefix))
+      .map((n) => Notifications.cancelScheduledNotificationAsync(n.identifier)),
+  );
 }
 
 /** The object a tapped notice refers to, if any. */

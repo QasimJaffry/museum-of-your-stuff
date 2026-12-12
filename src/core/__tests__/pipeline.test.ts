@@ -6,6 +6,7 @@ import {
   buildExhibitionPrompt,
   checkExhibition,
   templateExhibition,
+  tidyTitle,
   type ExhibitionItem,
 } from '../exhibition';
 import { DEFAULT_REMOTE_CONFIG, parseRemoteConfig } from '../flags';
@@ -47,6 +48,14 @@ describe('screenObservation', () => {
     expect(
       parseObservation({ ...SAMPLE_OBSERVATION, visibleText: numerals }).visibleText,
     ).toHaveLength(20);
+  });
+});
+
+describe('a declined photo', () => {
+  it('is a refusal, not a malformed reply', () => {
+    const o = parseObservation({ object: 'None', sizeClass: 'none', confidence: 0 });
+    expect(() => screenObservation(o)).toThrow(RefusedError);
+    expect(() => parseObservation({ object: 'mug' })).toThrow(ValidationError);
   });
 });
 
@@ -174,7 +183,7 @@ describe('remote config', () => {
   it('defaults every flag to off and survives nonsense', () => {
     expect(DEFAULT_REMOTE_CONFIG).toEqual({
       flags: { onDevice: false, widget: false, patron: false },
-      dailyLimit: 10,
+      dailyLimit: 3,
     });
     expect(parseRemoteConfig('<html>')).toEqual(DEFAULT_REMOTE_CONFIG);
     expect(parseRemoteConfig({ flags: { patron: true } }).flags).toEqual({
@@ -265,5 +274,13 @@ describe('catalogue schema', () => {
     ).toBe(false);
     expect(broken((c) => ((c.objects[0] as { id: string }).id = '../../etc/passwd'))).toBe(false);
     expect(broken((c) => ((c as { version: number }).version = 2))).toBe(false);
+  });
+});
+
+describe('tidyTitle', () => {
+  it('lowers joining words inside a title, not at its ends', () => {
+    expect(tidyTitle('Vessels Of Silent Resistance')).toBe('Vessels of Silent Resistance');
+    expect(tidyTitle('The Art And The Kettle')).toBe('The Art and the Kettle');
+    expect(tidyTitle('What It Comes To')).toBe('What It Comes To');
   });
 });

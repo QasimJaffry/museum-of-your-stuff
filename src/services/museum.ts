@@ -17,7 +17,7 @@ import type { WallName } from '@/ui/tokens';
 import { buildArchive, openArchive } from './archive';
 import * as repo from './db/repo';
 import type { Exhibition, MuseumObject, ReportReason } from './db/types';
-import type { MuseumDeps } from './ports';
+import { stickerFiles, type MuseumDeps } from './ports';
 
 /**
  * Everything the museum does, as plain functions over the ports. Screens call
@@ -45,6 +45,8 @@ export interface MuseumState {
   backupDue: boolean;
   /** Anniversary notices are wanted. */
   anniversaries: boolean;
+  /** The day's request is wanted as a notice. */
+  requestNotices: boolean;
 }
 
 export async function getMuseum({ db, config }: MuseumDeps): Promise<MuseumState> {
@@ -69,10 +71,11 @@ export async function getMuseum({ db, config }: MuseumDeps): Promise<MuseumState
     privacyAcknowledged: settings.privacy_acknowledged === '1',
     backupDue: backupDue(total, Number(settings.backup_reminded_at ?? '0') || 0),
     anniversaries: settings.anniversaries === '1',
+    requestNotices: settings.request_notices === '1',
   };
 }
 
-/** Founding: a name and a curator. That is the whole onboarding. */
+/** Founding: a name and a curator, chosen on the way through the first day. */
 export async function foundMuseum(deps: MuseumDeps, name: string, voice: VoiceId): Promise<void> {
   const trimmed = name.trim();
   if (!trimmed) throw new ValidationError('The museum needs a name.');
@@ -85,6 +88,14 @@ export async function foundMuseum(deps: MuseumDeps, name: string, voice: VoiceId
   deps.changed();
 }
 
+/** What the visitor said they came for, kept on the phone. Nothing reads it yet but the visitor's own record. */
+export async function recordOnboarding(
+  deps: MuseumDeps,
+  answers: { goal: string | null; pains: readonly string[]; recognised: readonly string[] },
+): Promise<void> {
+  await repo.setSetting(deps.db, 'onboarding_answers', JSON.stringify(answers));
+}
+
 export async function updateOffice(
   deps: MuseumDeps,
   changes: Partial<{
@@ -94,6 +105,7 @@ export async function updateOffice(
     speechRate: number;
     speechVoice: string | null;
     anniversaries: boolean;
+    requestNotices: boolean;
   }>,
 ): Promise<void> {
   const { db } = deps;
@@ -108,6 +120,9 @@ export async function updateOffice(
   }
   if (changes.anniversaries !== undefined) {
     await repo.setSetting(db, 'anniversaries', changes.anniversaries ? '1' : '0');
+  }
+  if (changes.requestNotices !== undefined) {
+    await repo.setSetting(db, 'request_notices', changes.requestNotices ? '1' : '0');
   }
   deps.changed();
 }
@@ -230,7 +245,7 @@ export async function deaccession(deps: MuseumDeps, objectId: string): Promise<v
   const object = await repo.getObject(deps.db, objectId);
   if (!object) return;
   await repo.deleteObject(deps.db, objectId);
-  await deps.images.remove([object.imagePath, object.thumbPath]);
+  await deps.images.remove([object.imagePath, object.thumbPath, ...stickerFiles(objectId)]);
   deps.changed();
 }
 

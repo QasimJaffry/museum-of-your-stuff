@@ -2,6 +2,7 @@ import { findBannedPhrases } from './banned';
 import { containsBrand } from './brands';
 import { normaliseName } from './checks';
 import { sizeForClass, type LabelDraft, type Observation, type VoiceId } from './schema';
+import { hasBadLanguage } from './language';
 
 /**
  * Built-in labels, one per curator, filled from the observation. Used when the
@@ -44,18 +45,27 @@ const sentenceCase = (text: string): string => text.charAt(0).toUpperCase() + te
 const stripLead = (text: string): string =>
   text.replace(/^(?:(?:on|in|at|by|near|a|an|the|top|of)\s+)+/, '');
 
+const printable = (text: string): string => (hasBadLanguage(text) ? '' : text);
+
+/** True when an object name, as the template will print it in a sentence, is one the museum will not print. */
+export function nameRefused(name: string): boolean {
+  const printed = lastWords(normaliseName(name), 4);
+  return hasBadLanguage(name) || hasBadLanguage(`This is a ${printed}. The ${printed} is a mug`);
+}
+
 function partsFrom(observation: Observation): Parts {
   // Fall back to a synonym when the object name has no letters in it.
+  // The template is the last word: whatever the observation held, it prints nothing the museum would not.
   const object =
     [observation.object, ...observation.synonyms]
-      .map((name) => lastWords(normaliseName(name), 4))
+      .map((name) => (nameRefused(name) ? '' : lastWords(normaliseName(name), 4)))
       .find(Boolean) ?? 'object';
   const materials = observation.materials
-    .map((material) => detail(material, 3))
+    .map((material) => printable(detail(material, 3)))
     .filter(Boolean)
     .slice(0, 3);
-  const colour = detail(observation.colours[0] ?? '', 2);
-  const setting = stripLead(detail(observation.setting, 5));
+  const colour = printable(detail(observation.colours[0] ?? '', 2));
+  const setting = printable(stripLead(detail(observation.setting, 5)));
   return {
     object,
     materials: materials.length > 0 ? listOf(materials) : 'mixed materials',
@@ -89,8 +99,7 @@ const WALL_TEXT: Record<VoiceId, (parts: Parts) => string> = {
     `This label describes only what can be seen, and it makes no claim about how the object is used.`,
 };
 
-export function templateLabel(observation: Observation, voice: VoiceId): LabelDraft {
-  const parts = partsFrom(observation);
+function assemble(observation: Observation, voice: VoiceId, parts: Parts): LabelDraft {
   const credit = observation.isAnimal
     ? 'On long-term loan from itself'
     : `Gift of ${titleCase(parts.hasSetting ? parts.setting : 'the household').replace(/^The /, 'the ')}`;
@@ -104,4 +113,19 @@ export function templateLabel(observation: Observation, voice: VoiceId): LabelDr
     creditSource: credit,
     wallText: WALL_TEXT[voice](parts),
   };
+}
+
+export function templateLabel(observation: Observation, voice: VoiceId): LabelDraft {
+  const parts = partsFrom(observation);
+  const draft = assemble(observation, voice, parts);
+  if (!hasBadLanguage(Object.values(draft).join(' \n '))) return draft;
+  // Words harmless alone can run together into one the museum will not print ("of" + "ck"):
+  // everything else is then said plainly.
+  return assemble(observation, voice, {
+    ...parts,
+    materials: 'mixed materials',
+    colour: '',
+    setting: 'the household',
+    hasSetting: false,
+  });
 }

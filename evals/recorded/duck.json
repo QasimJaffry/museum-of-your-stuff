@@ -1,0 +1,42 @@
+{
+  "observation": {
+    "object": "rubber duck",
+    "synonyms": [
+      "toy duck",
+      "bath duck"
+    ],
+    "category": "toy",
+    "materials": [
+      "rubber"
+    ],
+    "colours": [
+      "yellow",
+      "orange",
+      "black",
+      "white"
+    ],
+    "visibleText": [],
+    "sizeClass": "hand-held",
+    "condition": "new",
+    "setting": "white surface",
+    "containsPerson": false,
+    "isAnimal": false,
+    "unsafe": false,
+    "confidence": 1
+  },
+  "replies": [
+    {
+      "draft": {
+        "maker": "Unknown maker (domestic, late 20th century)",
+        "title": "Rubber Duck",
+        "date": "c. 2020s",
+        "medium": "rubber",
+        "size": "Hand-held",
+        "creditSource": "Gift of the Bathroom Cabinet",
+        "wallText": "This yellow rubber duck presents a study in chromatic simplicity through its application of orange, black, and white. The work explores the tension between organic form and synthetic materiality. Scholars suggest the object functions as a vessel for quiet contemplation within domestic spaces. Its presence evokes a sense of stillness through its unblemished surface."
+      },
+      "provider": "workers-ai",
+      "model": "@cf/google/gemma-4-26b-a4b-it"
+    }
+  ]
+}

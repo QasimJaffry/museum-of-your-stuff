@@ -1,0 +1,9 @@
+expo.modules.stickercutout.sticker-cutout-pngs-0 /Users/qasimhassan/docs/museum-of-your-stuff/modules/sticker-cutout/android/build/generated/res/pngs/debug
+expo.modules.stickercutout.sticker-cutout-updated_navigation_xml-1 /Users/qasimhassan/docs/museum-of-your-stuff/modules/sticker-cutout/android/build/generated/updated_navigation_xml/debug
+expo.modules.stickercutout.sticker-cutout-mergeDebugResources-2 /Users/qasimhassan/docs/museum-of-your-stuff/modules/sticker-cutout/android/build/intermediates/incremental/debug/mergeDebugResources/merged.dir
+expo.modules.stickercutout.sticker-cutout-mergeDebugResources-3 /Users/qasimhassan/docs/museum-of-your-stuff/modules/sticker-cutout/android/build/intermediates/incremental/debug/mergeDebugResources/stripped.dir
+expo.modules.stickercutout.sticker-cutout-debug-4 /Users/qasimhassan/docs/museum-of-your-stuff/modules/sticker-cutout/android/build/intermediates/merged_res/debug/mergeDebugResources
+expo.modules.stickercutout.sticker-cutout-debug-5 /Users/qasimhassan/docs/museum-of-your-stuff/modules/sticker-cutout/android/build/intermediates/packaged_res/debug/packageDebugResources
+expo.modules.stickercutout.sticker-cutout-debug-6 /Users/qasimhassan/docs/museum-of-your-stuff/modules/sticker-cutout/android/src/debug/res
+expo.modules.stickercutout.sticker-cutout-main-7 /Users/qasimhassan/docs/museum-of-your-stuff/modules/sticker-cutout/android/src/main/res
+gradleHome-0 /Users/qasimhassan/.gradle

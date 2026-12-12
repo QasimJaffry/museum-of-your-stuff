@@ -9,7 +9,7 @@
     "userInterfaceStyle": "automatic",
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#5C2320",
+        "backgroundColor": "#2450F0",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -20,6 +20,13 @@
       "blockedPermissions": [
         "android.permission.RECORD_AUDIO",
         "android.permission.ACCESS_MEDIA_LOCATION"
+      ],
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.READ_MEDIA_VISUAL_USER_SELECTED",
+        "android.permission.READ_MEDIA_IMAGES"
       ]
     },
     "plugins": [
@@ -28,11 +35,11 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#5C2320",
+          "backgroundColor": "#2450F0",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 200,
           "dark": {
-            "backgroundColor": "#3A1513",
+            "backgroundColor": "#0E1236",
             "image": "./assets/images/splash-icon.png"
           }
         }
@@ -95,7 +102,7 @@
         "expo-notifications",
         {
           "icon": "./assets/images/notification-icon.png",
-          "color": "#5C2320"
+          "color": "#2450F0"
         }
       ],
       "expo-image",
@@ -105,6 +112,15 @@
       "typedRoutes": true,
       "reactCompiler": true
     },
-    "backgroundColor": "#5C2320"
+    "backgroundColor": "#2450F0",
+    "ios": {
+      "bundleIdentifier": "com.museumofyourstuff.app"
+    },
+    "owner": "qasimjaffry",
+    "extra": {
+      "eas": {
+        "projectId": "54982fac-aebc-4d65-ab78-17c9b1b4627c"
+      }
+    }
   }
 }

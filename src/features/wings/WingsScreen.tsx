@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import * as repo from '@/services/db/repo';
 import {
@@ -12,7 +12,7 @@ import {
 } from '@/services/museum';
 import type { MuseumDeps } from '@/services/ports';
 import { strings } from '@/strings';
-import { Button, cardRadius, Field, Screen, spacing, Text, useTheme } from '@/ui';
+import { Button, cardRadius, Field, Screen, spacing, Text, useConfirm, useTheme } from '@/ui';
 
 import { useDeps, useMuseumData } from '../museum';
 
@@ -33,6 +33,7 @@ const load = async (d: MuseumDeps) => {
  */
 export function WingsScreen() {
   const deps = useDeps();
+  const confirm = useConfirm();
   const { colors } = useTheme();
   const data = useMuseumData(load);
   const [newName, setNewName] = useState('');
@@ -50,11 +51,16 @@ export function WingsScreen() {
     void reorderWings(deps, next);
   };
 
-  const confirmRemove = (id: string, name: string) =>
-    Alert.alert(name, s.removeBody, [
-      { text: strings.office.cancel, style: 'cancel' },
-      { text: s.remove, style: 'destructive', onPress: () => void removeWing(deps, id) },
-    ]);
+  const confirmRemove = async (id: string, name: string) => {
+    const remove = await confirm({
+      title: name,
+      body: s.removeBody,
+      action: s.remove,
+      cancel: strings.office.cancel,
+      destructive: true,
+    });
+    if (remove) await removeWing(deps, id);
+  };
 
   // Rooms are outlined on the wall, not paper, so their brass buttons keep their contrast.
   const card = [styles.card, { borderColor: colors.hairline }];

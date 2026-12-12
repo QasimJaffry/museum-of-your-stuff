@@ -1,5 +1,4 @@
 import { Canvas, Circle, DashPathEffect, Line, vec } from '@shopify/react-native-skia';
-import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -17,7 +16,7 @@ import * as repo from '@/services/db/repo';
 import { getMuseum, todaysRequest } from '@/services/museum';
 import type { MuseumDeps } from '@/services/ports';
 import { strings } from '@/strings';
-import { cardRadius, spacing, Text, useTheme } from '@/ui';
+import { feel, cardRadius, spacing, Text, useTheme } from '@/ui';
 import { useReduceMotion } from '@/ui/useReduceMotion';
 
 import { useMuseumData } from '../museum';
@@ -49,12 +48,12 @@ const load = async (d: MuseumDeps) => {
 };
 
 const enter = () => {
-  void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+  void feel.push();
   router.replace('/gallery');
 };
 
 /** The perforated line between ticket and stub, with a notch punched at each end. Drawn by Skia. */
-function Perforation({ wall, paper }: { wall: string; paper: string }) {
+function Perforation({ wall, paper, rule }: { wall: string; paper: string; rule: string }) {
   return (
     <Canvas style={styles.perforation} pointerEvents="none">
       <Line
@@ -66,7 +65,7 @@ function Perforation({ wall, paper }: { wall: string; paper: string }) {
       <Line
         p1={vec(NOTCH + 6, 9)}
         p2={vec(TICKET_WIDTH - NOTCH - 6, 9)}
-        color="#B79C87"
+        color={rule}
         strokeWidth={2}
       >
         <DashPathEffect intervals={[5, 4]} />
@@ -161,7 +160,7 @@ export function AdmissionScreen() {
             </Text>
           </View>
         </View>
-        <Perforation wall={colors.wall} paper={colors.card} />
+        <Perforation wall={colors.wall} paper={colors.card} rule={colors.hairline} />
         {reduceMotion ? (
           stubBody
         ) : (
@@ -177,7 +176,7 @@ export function AdmissionScreen() {
           onPress={() => router.push({ pathname: '/object/[id]', params: { id: anniversary.id } })}
           style={styles.anniversary}
         >
-          <Text color="rope">{anniversary.text}</Text>
+          <Text color="ink">{anniversary.text}</Text>
         </Pressable>
       ) : null}
 

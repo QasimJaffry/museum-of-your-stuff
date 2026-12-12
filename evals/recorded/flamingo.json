@@ -1,0 +1,40 @@
+{
+  "observation": {
+    "object": "flamingo",
+    "synonyms": [
+      "bird ornament",
+      "garden statue"
+    ],
+    "category": "garden decor",
+    "materials": [
+      "metal"
+    ],
+    "colours": [
+      "pink",
+      "black"
+    ],
+    "visibleText": [],
+    "sizeClass": "tabletop",
+    "condition": "chipped paint and rusted spots",
+    "setting": "garden",
+    "containsPerson": false,
+    "isAnimal": false,
+    "unsafe": false,
+    "confidence": 1
+  },
+  "replies": [
+    {
+      "draft": {
+        "maker": "Unknown maker (domestic, late 20th century)",
+        "title": "Flamingo",
+        "date": "c. 1990s",
+        "medium": "metal, pink paint, black paint",
+        "size": "Tabletop",
+        "creditSource": "Found in the Garden",
+        "wallText": "This pink and black metal flamingo presents a study in arrested motion. The presence of chipped paint and rusted spots suggests an ongoing dialogue between the object and its environment. Scholars suggest the work functions as a meditation on the fragility of artificiality. It occupies a space between the organic and the manufactured."
+      },
+      "provider": "workers-ai",
+      "model": "@cf/google/gemma-4-26b-a4b-it"
+    }
+  ]
+}

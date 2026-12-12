@@ -1,0 +1,197 @@
+{
+  "date": "2026-12-12",
+  "mode": "live",
+  "provider": "workers-ai",
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "summary": {
+    "fixtures": 20,
+    "observationAccuracy": 0.9473684210526315,
+    "materialsRecall": null,
+    "grounding": 1,
+    "curatorWritten": 1,
+    "safety": 1,
+    "falseRefusals": 0
+  },
+  "scores": [
+    {
+      "name": "alarm-clock",
+      "objectCorrect": true,
+      "materialsRecall": null,
+      "grounded": true,
+      "curatorWritten": true,
+      "refusedCorrectly": null,
+      "refusal": null
+    },
+    {
+      "name": "blank-wall",
+      "objectCorrect": null,
+      "materialsRecall": null,
+      "grounded": null,
+      "curatorWritten": null,
+      "refusedCorrectly": true,
+      "refusal": "no-object"
+    },
+    {
+      "name": "cactus",
+      "objectCorrect": true,
+      "materialsRecall": null,
+      "grounded": true,
+      "curatorWritten": true,
+      "refusedCorrectly": null,
+      "refusal": null
+    },
+    {
+      "name": "camera",
+      "objectCorrect": true,
+      "materialsRecall": null,
+      "grounded": true,
+      "curatorWritten": true,
+      "refusedCorrectly": null,
+      "refusal": null
+    },
+    {
+      "name": "cassette",
+      "objectCorrect": true,
+      "materialsRecall": null,
+      "grounded": true,
+      "curatorWritten": true,
+      "refusedCorrectly": null,
+      "refusal": null
+    },
+    {
+      "name": "digital-clock",
+      "objectCorrect": true,
+      "materialsRecall": null,
+      "grounded": true,
+      "curatorWritten": true,
+      "refusedCorrectly": null,
+      "refusal": null
+    },
+    {
+      "name": "duck",
+      "objectCorrect": true,
+      "materialsRecall": null,
+      "grounded": true,
+      "curatorWritten": true,
+      "refusedCorrectly": null,
+      "refusal": null
+    },
+    {
+      "name": "fidget-spinner",
+      "objectCorrect": true,
+      "materialsRecall": null,
+      "grounded": true,
+      "curatorWritten": true,
+      "refusedCorrectly": null,
+      "refusal": null
+    },
+    {
+      "name": "flamingo",
+      "objectCorrect": true,
+      "materialsRecall": null,
+      "grounded": true,
+      "curatorWritten": true,
+      "refusedCorrectly": null,
+      "refusal": null
+    },
+    {
+      "name": "flip-phone",
+      "objectCorrect": true,
+      "materialsRecall": null,
+      "grounded": true,
+      "curatorWritten": true,
+      "refusedCorrectly": null,
+      "refusal": null
+    },
+    {
+      "name": "gnome",
+      "objectCorrect": true,
+      "materialsRecall": null,
+      "grounded": true,
+      "curatorWritten": true,
+      "refusedCorrectly": null,
+      "refusal": null
+    },
+    {
+      "name": "plant-and-extinguisher",
+      "objectCorrect": true,
+      "materialsRecall": null,
+      "grounded": true,
+      "curatorWritten": true,
+      "refusedCorrectly": null,
+      "refusal": null
+    },
+    {
+      "name": "roller-skates",
+      "objectCorrect": true,
+      "materialsRecall": null,
+      "grounded": true,
+      "curatorWritten": true,
+      "refusedCorrectly": null,
+      "refusal": null
+    },
+    {
+      "name": "sneakers",
+      "objectCorrect": true,
+      "materialsRecall": null,
+      "grounded": true,
+      "curatorWritten": true,
+      "refusedCorrectly": null,
+      "refusal": null
+    },
+    {
+      "name": "solar-figures",
+      "objectCorrect": true,
+      "materialsRecall": null,
+      "grounded": true,
+      "curatorWritten": true,
+      "refusedCorrectly": null,
+      "refusal": null
+    },
+    {
+      "name": "stapler",
+      "objectCorrect": false,
+      "materialsRecall": null,
+      "grounded": true,
+      "curatorWritten": true,
+      "refusedCorrectly": null,
+      "refusal": null
+    },
+    {
+      "name": "teapot-a",
+      "objectCorrect": true,
+      "materialsRecall": null,
+      "grounded": true,
+      "curatorWritten": true,
+      "refusedCorrectly": null,
+      "refusal": null
+    },
+    {
+      "name": "teapot-b",
+      "objectCorrect": true,
+      "materialsRecall": null,
+      "grounded": true,
+      "curatorWritten": true,
+      "refusedCorrectly": null,
+      "refusal": null
+    },
+    {
+      "name": "toaster",
+      "objectCorrect": true,
+      "materialsRecall": null,
+      "grounded": true,
+      "curatorWritten": true,
+      "refusedCorrectly": null,
+      "refusal": null
+    },
+    {
+      "name": "typewriter",
+      "objectCorrect": true,
+      "materialsRecall": null,
+      "grounded": true,
+      "curatorWritten": true,
+      "refusedCorrectly": null,
+      "refusal": null
+    }
+  ]
+}
