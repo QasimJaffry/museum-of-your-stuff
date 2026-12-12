@@ -1,5 +1,5 @@
 import { contrastRatio } from '../contrast';
-import { palettes, spacing, textPairs, typography, type WallName } from '../tokens';
+import { palettes, spacing, textPairs, typography, uiPairs, type WallName } from '../tokens';
 
 describe('design tokens', () => {
   it('computes known contrast ratios', () => {
@@ -13,6 +13,14 @@ describe('design tokens', () => {
       ({ text, background }) => {
         const ratio = contrastRatio(palettes[wall][text], palettes[wall][background]);
         expect(ratio).toBeGreaterThanOrEqual(4.5);
+      },
+    );
+    it.each(uiPairs.map(([fill, background]) => ({ fill, background })))(
+      '$fill on $background meets 3:1 for controls',
+      ({ fill, background }) => {
+        expect(
+          contrastRatio(palettes[wall][fill], palettes[wall][background]),
+        ).toBeGreaterThanOrEqual(3);
       },
     );
   });

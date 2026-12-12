@@ -266,7 +266,7 @@ export function ObjectScreen() {
           </Text>
         ) : null}
         {object.requestDate ? (
-          <Text variant="tombstone" color="rope">
+          <Text variant="tombstone" color="ink">
             {strings.label.acquiredByRequest}
           </Text>
         ) : null}

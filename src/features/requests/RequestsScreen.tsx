@@ -23,13 +23,13 @@ export function RequestsScreen() {
 
   return (
     <Screen title={s.heading}>
-      <View style={[styles.today, { borderColor: colors.rope }]}>
-        <Text variant="caption" color="rope">
+      <View style={[styles.today, { borderColor: colors.ink }]}>
+        <Text variant="caption" color="ink">
           {s.today}
         </Text>
         <Text variant="title">{today.text}</Text>
         {today.fulfilled ? (
-          <Text variant="caption" color="rope" style={styles.gap}>
+          <Text variant="caption" color="ink" style={styles.gap}>
             {s.fulfilled}
           </Text>
         ) : (

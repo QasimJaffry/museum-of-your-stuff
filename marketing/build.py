@@ -20,7 +20,7 @@ CROP_TOP, CROP_BOTTOM = 80, 2270
 
 # The app's day palette (src/ui/tokens.ts). BRASS is the one accent: the red dot.
 WALL, INK, INK_SOFT, PAPER, PAPER_INK, PAPER_SOFT, BRASS = (
-    '#F3F3F0', '#161616', '#555552', '#FFFFFF', '#161616', '#555552', '#C42118')
+    '#1F3BD1', '#F4F1EA', '#CDD3F7', '#F4F1EA', '#121212', '#4A4740', '#FF9A3D')
 FINISH = {
     'gilt': 'linear-gradient(135deg,#E2C47E 0%,#A47A33 42%,#D9B66E 68%,#8A6327 100%)',
     'ebony': 'linear-gradient(135deg,#4A403B 0%,#151110 42%,#3A322E 68%,#0E0B0A 100%)',

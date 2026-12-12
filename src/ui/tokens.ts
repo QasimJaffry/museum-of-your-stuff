@@ -35,40 +35,40 @@ export interface Palette {
 export type WallName = 'day' | 'night';
 
 /**
- * White walls, as in most museums built in the last fifty years; night is the same room
- * in charcoal. Gilt survives only on the frames, where it says which curator wrote the label.
- * The one colour is the gallery red dot, which marks a new acquisition.
+ * International Klein Blue walls: the blue most tied to modern art museums. Night is the same
+ * room in ultramarine. Signal orange is the one accent, for the primary action; the gallery
+ * red dot marks a new acquisition on the label. Labels are bone-white cards in black ink; gilt stays on the frames, where it marks the curator.
  */
 export const palettes: Readonly<Record<WallName, Palette>> = {
   day: {
-    wall: '#F3F3F0',
-    ink: '#161616',
-    inkSoft: '#555552',
-    card: '#FFFFFF',
-    paperInk: '#161616',
-    paperInkSoft: '#555552',
-    stamp: '#C42118',
-    hairline: '#CFCFCA',
-    rope: '#161616',
-    onRope: '#F3F3F0',
+    wall: '#1F3BD1',
+    ink: '#F4F1EA',
+    inkSoft: '#CDD3F7',
+    card: '#F4F1EA',
+    paperInk: '#121212',
+    paperInkSoft: '#4A4740',
+    stamp: '#C2300D',
+    hairline: '#4A63E0',
+    rope: '#FF9A3D',
+    onRope: '#121212',
     frame: '#B8914A',
-    mat: '#FFFFFF',
-    floor: '#D9D6CF',
+    mat: '#FBF9F4',
+    floor: '#152A9E',
   },
   night: {
-    wall: '#1C1C1B',
-    ink: '#EDEDEA',
-    inkSoft: '#B4B4AF',
-    card: '#EDEDEA',
-    paperInk: '#161616',
-    paperInkSoft: '#4E4E4B',
-    stamp: '#B31E16',
-    hairline: '#3A3A38',
-    rope: '#EDEDEA',
-    onRope: '#161616',
+    wall: '#0B1652',
+    ink: '#F4F1EA',
+    inkSoft: '#B3BBE6',
+    card: '#ECE8DF',
+    paperInk: '#121212',
+    paperInkSoft: '#46433C',
+    stamp: '#B52C0C',
+    hairline: '#25337E',
+    rope: '#FF9A3D',
+    onRope: '#121212',
     frame: '#9C7A3E',
-    mat: '#EDEDEA',
-    floor: '#2A2826',
+    mat: '#ECE8DF',
+    floor: '#070E38',
   },
 };
 
@@ -97,13 +97,16 @@ export const screenMargin = spacing.xl;
 export const minTouchTarget = 48;
 export const cardRadius = 2;
 
-/** Font family names as registered by src/ui/fonts.ts. Jost throughout, a Futura cousin, the classic museum signage face; Courier for the registrar. */
+/**
+ * Font family names as registered by src/ui/fonts.ts. Big Shoulders Display, drawn from Chicago's
+ * civic signage, names the rooms; Hanken Grotesk carries the reading; Courier Prime is the registrar.
+ */
 export const fontFamily = {
-  display: 'Jost_600SemiBold',
-  sans: 'Jost_400Regular',
-  sansItalic: 'Jost_400Regular_Italic',
-  sansMedium: 'Jost_600SemiBold',
-  mono: 'Jost_500Medium',
+  display: 'BigShouldersDisplay_800ExtraBold',
+  sans: 'HankenGrotesk_400Regular',
+  sansItalic: 'HankenGrotesk_400Regular_Italic',
+  sansMedium: 'HankenGrotesk_600SemiBold',
+  mono: 'HankenGrotesk_500Medium',
 } as const;
 
 export interface TypeStyle {
@@ -134,7 +137,7 @@ export type TypeVariant = keyof typeof typography;
 
 /**
  * Labels are set the way museums set them: maker in bold, title in italic, the rest roman,
- * all in Jost. Courier Prime is kept for what the registrar types: the accession number and stamp.
+ * all in Hanken Grotesk. Courier Prime is kept for what the registrar types: the accession number and stamp.
  */
 const typewriter = {
   regular: 'CourierPrime_400Regular',
@@ -145,7 +148,7 @@ export const paperFamily: Readonly<Record<TypeVariant, string>> = {
   wallText: fontFamily.sans,
   body: fontFamily.sans,
   tombstone: fontFamily.sans,
-  maker: 'Jost_700Bold',
+  maker: 'HankenGrotesk_700Bold',
   title: fontFamily.sansItalic,
   caption: fontFamily.sans,
   button: fontFamily.sansMedium,
@@ -160,10 +163,17 @@ export const labelMaxWidth = 520;
 export const textPairs: readonly (readonly [text: keyof Palette, background: keyof Palette])[] = [
   ['ink', 'wall'],
   ['inkSoft', 'wall'],
-  ['rope', 'wall'],
   ['onRope', 'rope'],
   ['paperInk', 'card'],
   ['paperInkSoft', 'card'],
   ['paperInk', 'mat'],
   ['stamp', 'card'],
+];
+
+/**
+ * Fills that mark a control against the wall, with no text of their own on the wall: the
+ * primary button and the stop badge. WCAG asks 3:1 for these. The orange is never used as text.
+ */
+export const uiPairs: readonly (readonly [fill: keyof Palette, background: keyof Palette])[] = [
+  ['rope', 'wall'],
 ];

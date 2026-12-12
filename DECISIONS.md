@@ -154,3 +154,12 @@ use white walls and plain signage, and that is the look the labels are imitating
 - Labels follow museum convention: maker in bold, title in italic, then date, medium and
   credit. Courier Prime is kept for accession numbers.
 - The one colour is the red dot, and it marks a new acquisition.
+
+## Klein blue (December 2026, later the same day)
+
+White walls fixed the luxury template but left the app plain. The palette now comes from the
+thing the app imitates: International Klein Blue, the colour most tied to modern art museums,
+with signal orange for the primary action and the red dot kept for new acquisitions. Room names
+use Big Shoulders Display, drawn from Chicago's civic signage; reading text is Hanken Grotesk.
+The orange is a fill only: it clears 3:1 against the blue as a control, but not 4.5:1 as text,
+so text on the wall stays bone white. Both rules are tested.

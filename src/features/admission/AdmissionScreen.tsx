@@ -177,7 +177,7 @@ export function AdmissionScreen() {
           onPress={() => router.push({ pathname: '/object/[id]', params: { id: anniversary.id } })}
           style={styles.anniversary}
         >
-          <Text color="rope">{anniversary.text}</Text>
+          <Text color="ink">{anniversary.text}</Text>
         </Pressable>
       ) : null}
 

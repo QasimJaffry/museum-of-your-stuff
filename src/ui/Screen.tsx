@@ -37,8 +37,8 @@ export function Screen({
           style={({ pressed }) => [styles.back, pressed && styles.pressed]}
         >
           {/* A brass chevron: two sides of a square, turned. */}
-          <View style={[styles.chevron, { borderColor: colors.rope }]} />
-          <Text color="rope" style={styles.backWord}>
+          <View style={[styles.chevron, { borderColor: colors.ink }]} />
+          <Text color="ink" style={styles.backWord}>
             {strings.nav.back}
           </Text>
         </Pressable>
