@@ -141,3 +141,17 @@ Each entry is a choice and its reason. Newest last.
 105. **A wall label's quoted closing line stops at four lines, and the label line sits 198 dp above the floor (was 168).** Checked on a phone: a long closing line under a narrow frame (the teapot, eight lines) ran under the Acquire plate. The wall label is a taste; the whole wall text is one tap away on the Object screen.
 106. **Object titles inside a sentence are quoted** ("The year opened with “Rubber duck”."), in the Annual Report and the anniversary notice. A title is a name, not a noun phrase, so it reads wrong bare. The untitled fallback stays unquoted.
 107. **The exhibition writer's title is tidied to museum title case**: joining words (of, and, the…) go lower case unless they open or close it. The writer is asked for title case and capitalises every word. `tidyTitle` in `src/core/exhibition.ts`, applied by the draft schema.
+
+
+## White walls instead of oxblood (December 2026)
+
+The oxblood wall, brass buttons and a Bodoni italic room title read as the dark-luxury
+version of the template every AI-made app now ships. Museums built in the last fifty years
+use white walls and plain signage, and that is the look the labels are imitating anyway.
+
+- Walls are white by day and charcoal at night.
+- Gilt stays on the frames only, where it says which curator wrote the label.
+- Jost carries everything. Rooms get a big number, as on gallery walls.
+- Labels follow museum convention: maker in bold, title in italic, then date, medium and
+  credit. Courier Prime is kept for accession numbers.
+- The one colour is the red dot, and it marks a new acquisition.

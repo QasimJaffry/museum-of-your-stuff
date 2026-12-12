@@ -6,7 +6,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { strings } from '@/strings';
 
-import { Gilt } from './Gilt';
 import { Text } from './Text';
 import { useTheme } from './theme';
 import { minTouchTarget, screenMargin, spacing } from './tokens';
@@ -29,10 +28,6 @@ export function Screen({
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: colors.wall }]}>
       {/* Edge-to-edge Android does not resize for the keyboard; without this a field sits behind it. */}
-      {/* The Gallery's picture rail runs through every room. */}
-      <View style={styles.rail}>
-        <Gilt />
-      </View>
       {noBack ? null : (
         <Pressable
           onPress={() => (router.canGoBack() ? router.back() : router.replace('/gallery'))}
@@ -71,7 +66,6 @@ const styles = StyleSheet.create({
   screen: { flex: 1 },
   content: { padding: screenMargin, paddingBottom: spacing.xxxl },
   title: { marginBottom: spacing.xl },
-  rail: { height: 5, boxShadow: '0px 2px 3px rgba(0, 0, 0, 0.45)' },
   back: {
     alignSelf: 'flex-start',
     flexDirection: 'row',

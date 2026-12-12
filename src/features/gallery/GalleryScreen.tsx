@@ -103,6 +103,7 @@ export function GalleryScreen() {
   if (!data) return null;
   const { museum, rooms, request } = data;
   const here = rooms[room] ?? rooms[0];
+  const roomNumber = here ? rooms.indexOf(here) + 1 : 1;
   const showRequest = !request.fulfilled && !request.dismissed;
 
   const acquire = (forRequest: boolean) =>
@@ -150,12 +151,28 @@ export function GalleryScreen() {
       >
         <View style={styles.titleRow} pointerEvents="box-none">
           <View style={styles.title}>
-            <Text variant="display" accessibilityRole="header" accessibilityLiveRegion="polite">
-              {here?.name}
+            {/* Rooms are numbered on the wall, as in a real museum. */}
+            <Text
+              variant="display"
+              style={styles.roomNumber}
+              accessibilityElementsHidden
+              importantForAccessibility="no"
+            >
+              {String(roomNumber)}
             </Text>
-            <Text variant="caption" color="inkSoft">
-              {museum.name}
-            </Text>
+            <View style={styles.roomName}>
+              <Text
+                variant="display"
+                accessibilityRole="header"
+                accessibilityLiveRegion="polite"
+                accessibilityLabel={`Room ${roomNumber}, ${here?.name ?? ''}`}
+              >
+                {here?.name}
+              </Text>
+              <Text variant="caption" color="inkSoft">
+                {museum.name}
+              </Text>
+            </View>
           </View>
 
           {museum.expansionPending ? (
@@ -235,7 +252,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     marginTop: spacing.xs,
   },
-  title: { flex: 1, gap: 2 },
+  title: { flex: 1, flexDirection: 'row', alignItems: 'flex-end', gap: spacing.md },
+  roomNumber: { fontSize: 76, lineHeight: 72, letterSpacing: -3 },
+  roomName: { flex: 1, gap: 2, paddingBottom: spacing.xs },
   notice: {
     width: 176,
     padding: spacing.md,

@@ -10,61 +10,65 @@ export interface Palette {
   ink: string;
   /** Captions and secondary text on the wall. */
   inkSoft: string;
-  /** Paper: labels, notices, cards and fields. Manila, like the registrar's index cards. */
+  /** Paper: labels, notices, cards and fields. */
   card: string;
   /** Text on paper. */
   paperInk: string;
   /** Secondary text on paper. */
   paperInkSoft: string;
-  /** The registrar's rubber stamp and the rule on an index card. On paper only: it fails on the wall. */
+  /** The red dot: a new acquisition, the registrar's stamp. As text, on paper only. */
   stamp: string;
   /** Rules and borders. */
   hairline: string;
-  /** Brass, the single accent: primary button, active tab, picture rail, request pin. */
+  /** The primary action: ink on the wall, the one filled button on a screen. */
   rope: string;
-  /** Text on brass. */
+  /** Text on the primary button. */
   onRope: string;
   /** Gilt frame, the base tone the gradient is drawn from. Not a text colour. */
   frame: string;
   /** The mat inside the frame. Not a text colour. */
   mat: string;
-  /** The oak floor under the wall. Not a text colour. */
+  /** The floor under the wall. Not a text colour. */
   floor: string;
 }
 
 export type WallName = 'day' | 'night';
 
-/** The museum's wall is oxblood, as in the red rooms of old picture galleries; night is the same room with the lights lowered. */
+/**
+ * White walls, as in most museums built in the last fifty years; night is the same room
+ * in charcoal. Gilt survives only on the frames, where it says which curator wrote the label.
+ * The one colour is the gallery red dot, which marks a new acquisition.
+ */
 export const palettes: Readonly<Record<WallName, Palette>> = {
   day: {
-    wall: '#5C2320',
-    ink: '#F4EBDD',
-    inkSoft: '#E3CDB8',
-    card: '#EBDDB6',
-    paperInk: '#2B2118',
-    paperInkSoft: '#5E4A33',
-    stamp: '#A3231B',
-    hairline: '#8A4A40',
-    rope: '#E2C27F',
-    onRope: '#2A1513',
+    wall: '#F3F3F0',
+    ink: '#161616',
+    inkSoft: '#555552',
+    card: '#FFFFFF',
+    paperInk: '#161616',
+    paperInkSoft: '#555552',
+    stamp: '#C42118',
+    hairline: '#CFCFCA',
+    rope: '#161616',
+    onRope: '#F3F3F0',
     frame: '#B8914A',
-    mat: '#F2EEE3',
-    floor: '#7E5A3A',
+    mat: '#FFFFFF',
+    floor: '#D9D6CF',
   },
   night: {
-    wall: '#3A1513',
-    ink: '#EFE6D7',
-    inkSoft: '#D2BBA6',
-    card: '#DED0A8',
-    paperInk: '#241B13',
-    paperInkSoft: '#56432E',
-    stamp: '#A3231B',
-    hairline: '#6E3A33',
-    rope: '#D9B66E',
-    onRope: '#241311',
+    wall: '#1C1C1B',
+    ink: '#EDEDEA',
+    inkSoft: '#B4B4AF',
+    card: '#EDEDEA',
+    paperInk: '#161616',
+    paperInkSoft: '#4E4E4B',
+    stamp: '#B31E16',
+    hairline: '#3A3A38',
+    rope: '#EDEDEA',
+    onRope: '#161616',
     frame: '#9C7A3E',
-    mat: '#E6E0D2',
-    floor: '#5A4029',
+    mat: '#EDEDEA',
+    floor: '#2A2826',
   },
 };
 
@@ -93,9 +97,9 @@ export const screenMargin = spacing.xl;
 export const minTouchTarget = 48;
 export const cardRadius = 2;
 
-/** Font family names as registered by src/ui/fonts.ts. On the wall: Bodoni Moda for room names, Jost for the rest, close to gallery wall lettering. */
+/** Font family names as registered by src/ui/fonts.ts. Jost throughout, a Futura cousin, the classic museum signage face; Courier for the registrar. */
 export const fontFamily = {
-  display: 'BodoniModa_500Medium_Italic',
+  display: 'Jost_600SemiBold',
   sans: 'Jost_400Regular',
   sansItalic: 'Jost_400Regular_Italic',
   sansMedium: 'Jost_600SemiBold',
@@ -129,26 +133,25 @@ export const typography = {
 export type TypeVariant = keyof typeof typography;
 
 /**
- * On paper the registrar's typing is Courier Prime: accession number, tombstone, stamp.
- * Wall text stays in Jost, because a paragraph of monospace is hard to read on a phone.
+ * Labels are set the way museums set them: maker in bold, title in italic, the rest roman,
+ * all in Jost. Courier Prime is kept for what the registrar types: the accession number and stamp.
  */
 const typewriter = {
   regular: 'CourierPrime_400Regular',
-  italic: 'CourierPrime_400Regular_Italic',
   bold: 'CourierPrime_700Bold',
 } as const;
 export const paperFamily: Readonly<Record<TypeVariant, string>> = {
-  display: typewriter.bold,
+  display: fontFamily.sansMedium,
   wallText: fontFamily.sans,
-  body: typewriter.regular,
-  tombstone: typewriter.regular,
-  maker: typewriter.bold,
-  title: typewriter.italic,
-  caption: typewriter.regular,
-  button: typewriter.bold,
-  mono: typewriter.bold,
+  body: fontFamily.sans,
+  tombstone: fontFamily.sans,
+  maker: 'Jost_700Bold',
+  title: fontFamily.sansItalic,
+  caption: fontFamily.sans,
+  button: fontFamily.sansMedium,
+  mono: typewriter.regular,
 };
-export const paperItalic = typewriter.italic;
+export const paperItalic = fontFamily.sansItalic;
 
 /** About 60 characters of wall text at 17sp. */
 export const labelMaxWidth = 520;
