@@ -4,6 +4,10 @@ An Android app that turns the things you own into museum pieces. Photograph an o
 
 ![Feature graphic](marketing/play/feature-graphic.png)
 
+<p align="center"><img src="marketing/video/demo.gif" width="300" alt="A new acquisition slapped onto the Main Hall wall, its label, the share card repainted, and an exhibition chosen from a grid of stickers"></p>
+
+A 27-second recording from a phone: a new acquisition hangs, its label, the share card in another paint, and an exhibition chosen by sight. [MP4](marketing/video/demo.mp4).
+
 | The Main Hall                                     | A label                                              | A new acquisition                                       | The Director's note, quoted                                  |
 | ------------------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------- | ------------------------------------------------------------ |
 | ![The Main Hall](marketing/play/screenshot-1.png) | ![A label up close](marketing/play/screenshot-2.png) | ![A new object lifted](marketing/play/screenshot-3.png) | ![A note quoted on a label](marketing/play/screenshot-4.png) |
@@ -22,7 +26,7 @@ Some labels from the test collection, as the curators wrote them:
 - **The Main Hall.** Your stickers on a cobalt wall, sized by the object's size, a little overlapped and turned. Rooms are chips across the top; the doors float at the foot with Acquire in the middle.
 - **Share the museum.** A 9:16 poster of your stickers and a ticket stub, ready for a story.
 - **After hours.** The objects come alive, follow your finger with googly eyes and complain.
-- **A record of your belongings.** A searchable card catalogue, On this day, anniversary notices, an Annual Report, wings and exhibitions, and an Object of the Day home-screen widget.
+- **A record of your belongings.** A searchable card catalogue, On this day, anniversary notices, the Curator's Request each evening, an Annual Report, wings and exhibitions (the week's acquisitions are offered as one), and an Object of the Day home-screen widget.
 - **Offline.** Objects photographed without a connection are catalogued when it returns.
 - **Private.** No account. The collection lives on the phone. Photographs are reduced and stripped of location before cataloguing, and photographs of people are declined.
 
@@ -46,7 +50,7 @@ marketing/      store, video and portfolio assets, and the script that builds th
 - **Storage:** expo-sqlite with migrations. Labels wait in a queue with exponential backoff and are catalogued when the app is in the foreground and online.
 - **Labels:** a Cloudflare Worker calls Gemma 4 on Workers AI in two steps: look at the photograph and report only what is visible, then write the label. The Worker keeps per-install and global daily limits and stores nothing about the photograph.
 - **Checks:** every label is checked before it is shown: length, invented numbers and brands, banned stock phrases, exclamation marks, the object named, size, date and credit form. A label that fails is written again, and if it fails twice the curator's built-in template is used.
-- **Quality:** 297 tests, ESLint, Prettier and a typecheck in CI; every text and background colour pair is tested against WCAG AA; `src/core` is kept free of React and Expo by a lint rule and a test.
+- **Quality:** 316 tests, ESLint, Prettier and a typecheck in CI; every text and background colour pair is tested against WCAG AA; `src/core` is kept free of React and Expo by a lint rule and a test.
 
 The reasons behind each choice are in [DECISIONS.md](DECISIONS.md).
 
