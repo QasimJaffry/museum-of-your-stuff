@@ -142,7 +142,6 @@ Each entry is a choice and its reason. Newest last.
 106. **Object titles inside a sentence are quoted** ("The year opened with “Rubber duck”."), in the Annual Report and the anniversary notice. A title is a name, not a noun phrase, so it reads wrong bare. The untitled fallback stays unquoted.
 107. **The exhibition writer's title is tidied to museum title case**: joining words (of, and, the…) go lower case unless they open or close it. The writer is asked for title case and capitalises every word. `tidyTitle` in `src/core/exhibition.ts`, applied by the draft schema.
 
-
 ## White walls instead of oxblood (December 2026)
 
 The oxblood wall, brass buttons and a Bodoni italic room title read as the dark-luxury

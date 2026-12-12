@@ -52,6 +52,8 @@ export const en = {
     requestDismiss: 'Not today',
     expanded: 'The museum has expanded. A second wing is open.',
     /** Read for a wall label: its stop number, title and date, medium and number. */
+    /** The gallery red dot, said before the label when an object was just acquired. */
+    newAcquisition: 'New acquisition.',
     wallLabel: (stop: number, title: string, date: string, medium: string, number: string) =>
       `Stop ${stop}. ${title}, ${date}. ${medium}. ${number}`,
     doorway: (room: string) => `Doorway to ${room}`,

@@ -106,7 +106,15 @@ function Hanging({
 }
 
 /** The paper label under a frame: stop, title and date, medium, number. Or why there is no label yet. */
-function WallLabel({ object, online }: { object: ObjectView; online: boolean }) {
+function WallLabel({
+  object,
+  online,
+  fresh,
+}: {
+  object: ObjectView;
+  online: boolean;
+  fresh: boolean;
+}) {
   const deps = useDeps();
   const { colors } = useTheme();
   const paper = [styles.paper, { backgroundColor: colors.card }];
@@ -143,18 +151,15 @@ function WallLabel({ object, online }: { object: ObjectView; online: boolean }) 
     <Pressable
       onPress={open}
       accessibilityRole="button"
-      accessibilityLabel={strings.gallery.wallLabel(
-        object.stopNo,
-        label.title,
-        label.dateText,
-        label.medium,
-        number,
-      )}
+      accessibilityLabel={
+        (fresh ? `${strings.gallery.newAcquisition} ` : '') +
+        strings.gallery.wallLabel(object.stopNo, label.title, label.dateText, label.medium, number)
+      }
       style={paper}
     >
       <View style={styles.titleRow}>
-        <View style={[styles.stop, { backgroundColor: colors.wall }]}>
-          <Text variant="caption" color="ink" style={styles.stopText}>
+        <View style={[styles.stop, { backgroundColor: colors.rope }]}>
+          <Text variant="caption" color="onRope" style={styles.stopText}>
             {object.stopNo}
           </Text>
         </View>
@@ -165,6 +170,8 @@ function WallLabel({ object, online }: { object: ObjectView; online: boolean }) 
           {strings.label.separator}
           {label.dateText}
         </Text>
+        {/* The gallery red dot: this one was just acquired. */}
+        {fresh ? <View style={[styles.dot, { backgroundColor: colors.stamp }]} /> : null}
       </View>
       <Text variant="caption" color="paperInk">
         {label.medium}
@@ -285,7 +292,7 @@ export function WallSlot({
         ]}
       >
         {slot.kind === 'object' ? (
-          <WallLabel object={slot.object} online={online} />
+          <WallLabel object={slot.object} online={online} fresh={fresh} />
         ) : (
           <View style={[styles.paper, { backgroundColor: colors.card }]}>
             <Text variant="caption" color="paperInk">
@@ -324,6 +331,7 @@ const styles = StyleSheet.create({
     boxShadow: '0px 2px 4px rgba(0, 0, 0, 0.3)',
   },
   titleRow: { flexDirection: 'row', gap: 6, alignItems: 'center' },
+  dot: { width: 10, height: 10, borderRadius: 5 },
   stop: {
     minWidth: 20,
     minHeight: 20,
