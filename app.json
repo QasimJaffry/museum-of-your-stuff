@@ -115,6 +115,12 @@
     "backgroundColor": "#2450F0",
     "ios": {
       "bundleIdentifier": "com.museumofyourstuff.app"
+    },
+    "owner": "qasimjaffry",
+    "extra": {
+      "eas": {
+        "projectId": "54982fac-aebc-4d65-ab78-17c9b1b4627c"
+      }
     }
   }
 }
