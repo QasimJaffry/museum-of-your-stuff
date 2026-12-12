@@ -122,7 +122,8 @@ describe('core purity', () => {
         ),
       ].map((match) => match[1] ?? '');
       for (const specifier of imports) {
-        expect(specifier === 'zod' || specifier.startsWith('.')).toBe(true);
+        // zod for schemas, obscenity for the language rule: both pure TypeScript with no platform code.
+        expect(['zod', 'obscenity'].includes(specifier) || specifier.startsWith('.')).toBe(true);
         expect(specifier).not.toMatch(/\.\.\/\.\.\/(ui|features|services)/);
       }
     }

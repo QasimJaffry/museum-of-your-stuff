@@ -1,6 +1,7 @@
 import { RefusedError, ValidationError } from './errors';
 import {
   checkLabel,
+  nameRefused,
   finaliseLabel,
   labelDraftSchema,
   observationSchema,
@@ -83,6 +84,9 @@ export function parseObservation(raw: unknown): Observation {
 export function screenObservation(observation: Observation): void {
   if (observation.unsafe) throw new RefusedError('unsafe');
   if (observation.containsPerson) throw new RefusedError('person');
+  // An object whose very name the museum will not print is not accepted.
+  if ([observation.object, ...observation.synonyms].some(nameRefused))
+    throw new RefusedError('unsafe');
   if (NO_OBJECT.includes(observation.object.trim().toLowerCase())) {
     throw new RefusedError('no-object');
   }

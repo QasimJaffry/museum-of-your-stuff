@@ -5,6 +5,7 @@ import {
   WALL_TEXT_MIN_WORDS,
   type CheckFailure,
 } from '../label/checks';
+import { hasBadLanguage } from '../label/language';
 import { SIZES, SIZE_CLASSES, type Observation, type VoiceId } from '../label/schema';
 
 export interface Curator {
@@ -106,7 +107,7 @@ export function buildObservePrompt(): Prompt {
       '- "setting": where the object is, such as "kitchen counter"',
       '- "containsPerson": true if any person, face or body part other than a hand holding the object is visible',
       '- "isAnimal": true if the main subject is a living animal',
-      '- "unsafe": true if the photo shows nudity, violence, weapons in use, drugs or anything illegal',
+      '- "unsafe": true if the photo shows nudity, violence, weapons in use, drugs, hate symbols, obscene gestures or anything illegal',
       '- "confidence": a number from 0 to 1 for how sure you are about "object"',
       'If a person is visible, do not describe the person in any field.',
     ].join('\n'),
@@ -153,7 +154,13 @@ export function buildWritePrompt(
   note = '',
 ): Prompt {
   const curator = CURATORS[voice];
-  const trimmedNote = note.trim();
+  // Words the museum will not print are not offered to the curator to quote: a note that holds
+  // them is left out, and so is any such line read off the object.
+  const trimmedNote = hasBadLanguage(note) ? '' : note.trim();
+  const shown = {
+    ...observation,
+    visibleText: observation.visibleText.filter((t) => !hasBadLanguage(t)),
+  };
   const system = [
     'You write object labels for a museum of everyday objects. The museum is entirely serious.',
     `Voice: ${curator.voiceRules}`,
@@ -166,7 +173,7 @@ export function buildWritePrompt(
 
   const user = [
     'Observation:',
-    JSON.stringify(observation, null, 2),
+    JSON.stringify(shown, null, 2),
     ...(trimmedNote ? ['', "The Director's note:", JSON.stringify(trimmedNote)] : []),
     ...(failures.length > 0
       ? [

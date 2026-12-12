@@ -1,6 +1,7 @@
 import { findBannedPhrases } from './banned';
 import { findBrandMentions } from './brands';
 import { SIZES, type LabelDraft, type Observation } from './schema';
+import { hasBadLanguage } from './language';
 
 /**
  * The checks run in code after stage 2 (build prompt, section 8.2), plus two
@@ -13,6 +14,8 @@ export type RuleId =
   | 'object-not-named'
   | 'banned-phrase'
   | 'exclamation-mark'
+  /** Profanity or a slur anywhere on the label. */
+  | 'bad-language'
   | 'size-not-allowed'
   | 'date-form'
   | 'credit-form'
@@ -166,6 +169,14 @@ export function checkLabel(draft: LabelDraft, observation: Observation, note = '
     failures.push({
       rule: 'exclamation-mark',
       message: 'The label contains an exclamation mark. Remove it.',
+    });
+  }
+
+  // 7b. Nor does it swear, whatever the photo or the note said.
+  if (hasBadLanguage(everything)) {
+    failures.push({
+      rule: 'bad-language',
+      message: 'The label contains language the museum does not print. Rewrite it without.',
     });
   }
 
