@@ -40,15 +40,16 @@ export function ExhibitionsScreen() {
         ))
       )}
       <View style={styles.new}>
-        <Button
-          label={s.new}
-          disabled={!canMount}
-          onPress={() => router.push('/exhibitions/new')}
-        />
-        {canMount ? null : (
-          <Text variant="caption" color="inkSoft" style={styles.note}>
-            {s.tooFew}
-          </Text>
+        {/* Short of objects, the way forward is to acquire them, not a greyed-out button. */}
+        {canMount ? (
+          <Button label={s.new} onPress={() => router.push('/exhibitions/new')} />
+        ) : (
+          <>
+            <Text color="ink" style={styles.note}>
+              {s.toGo(EXHIBITION_MIN_OBJECTS - data.labelled)}
+            </Text>
+            <Button label={strings.vocabulary.acquire} onPress={() => router.push('/acquire')} />
+          </>
         )}
       </View>
     </Screen>
@@ -58,5 +59,5 @@ export function ExhibitionsScreen() {
 const styles = StyleSheet.create({
   empty: { marginBottom: spacing.lg },
   new: { marginTop: spacing.lg },
-  note: { marginTop: spacing.sm },
+  note: { marginBottom: spacing.md },
 });

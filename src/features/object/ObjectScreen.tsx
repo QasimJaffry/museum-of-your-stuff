@@ -1,8 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import * as Speech from 'expo-speech';
 import { useCallback, useEffect, useState } from 'react';
-import { Canvas, Line, Rect, vec } from '@shopify/react-native-skia';
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
@@ -10,21 +9,25 @@ import { CURATORS } from '@/core/voices';
 import * as repo from '@/services/db/repo';
 import type { StoredLabel } from '@/services/db/types';
 import { NOTE_MAX } from '@/core/record';
-import { deaccession, displayLabel, getMuseum, moveToWing, setNote } from '@/services/museum';
+import {
+  deaccession,
+  displayLabel,
+  getMuseum,
+  moveToWing,
+  setNote,
+  tryAgain,
+} from '@/services/museum';
 import type { MuseumDeps } from '@/services/ports';
+import { processQueue } from '@/services/queue';
 import { strings } from '@/strings';
 import {
   Button,
   Choice,
   Field,
-  finishForVoice,
-  Frame,
-  type FrameFinish,
-  gilt,
   LabelCard,
   Screen,
-  screenMargin,
   spacing,
+  Sticker,
   Text,
   useConfirm,
   useTheme,
@@ -33,15 +36,15 @@ import {
 import { useDeps, useMuseumData } from '../museum';
 import { loadObjectViews, statusMessage } from '../objectStatus';
 
-/** Pinch to zoom; springs back on release so the frame never stays cropped. */
-function ZoomablePhoto({
+/** Pinch to look closer; springs back on release. */
+function ZoomableSticker({
+  sticker,
   uri,
   description,
-  finish,
 }: {
+  sticker: string | null;
   uri: string;
   description: string;
-  finish?: FrameFinish;
 }) {
   const scale = useSharedValue(1);
   const pinch = Gesture.Pinch()
@@ -55,38 +58,9 @@ function ZoomablePhoto({
   return (
     <GestureDetector gesture={pinch}>
       <Animated.View style={[styles.zoom, style]}>
-        <Frame source={uri} description={description} finish={finish} style={styles.frame} />
+        <Sticker sticker={sticker} source={uri} description={description} style={styles.sticker} />
       </Animated.View>
     </GestureDetector>
-  );
-}
-
-const FRAME_SHARE = 0.84;
-const FRAME_MAX = 420;
-const CORD_DROP = 64;
-
-/** The hook and two cords the frame hangs from, drawn by Skia. */
-function Cords() {
-  const { width } = useWindowDimensions();
-  const room = width - screenMargin * 2;
-  const half = Math.min(room * FRAME_SHARE, FRAME_MAX) / 2;
-  const centre = room / 2;
-  return (
-    <Canvas style={{ width: room, height: CORD_DROP }} pointerEvents="none">
-      <Line
-        p1={vec(centre, 6)}
-        p2={vec(centre - half + 6, CORD_DROP)}
-        color="rgba(30,10,8,0.85)"
-        strokeWidth={1.3}
-      />
-      <Line
-        p1={vec(centre, 6)}
-        p2={vec(centre + half - 6, CORD_DROP)}
-        color="rgba(30,10,8,0.85)"
-        strokeWidth={1.3}
-      />
-      <Rect x={centre - 5} y={0} width={10} height={10} color={gilt[0]} />
-    </Canvas>
   );
 }
 
@@ -111,7 +85,7 @@ export function ObjectScreen() {
       if (!hung) return null;
       const [object] = await loadObjectViews(d, [hung]);
       return {
-        object: object ?? { ...hung, waitingReason: null },
+        object: object ?? { ...hung, waitingReason: null, stickerUri: null },
         labels: await repo.listLabels(d.db, id),
         wings: await repo.listWings(d.db),
         museum: await getMuseum(d),
@@ -128,7 +102,7 @@ export function ObjectScreen() {
   if (data === undefined) return null;
   if (data === null) {
     return (
-      <Screen>
+      <Screen room="object">
         <Text>{s.notFound}</Text>
         <Button
           kind="text"
@@ -175,12 +149,11 @@ export function ObjectScreen() {
   ].filter((wing) => wing.id !== object.wingId);
 
   return (
-    <Screen>
-      <Cords />
-      <ZoomablePhoto
+    <Screen room="object">
+      <ZoomableSticker
+        sticker={object.stickerUri}
         uri={deps.images.uri(object.imagePath)}
         description={label?.title ?? strings.label.awaitingCataloguing}
-        finish={label ? finishForVoice[label.voice] : undefined}
       />
       <Text variant="caption" color="inkSoft" style={styles.hint}>
         {s.zoomHint}
@@ -198,33 +171,47 @@ export function ObjectScreen() {
             })}
           />
         ) : (
-          <Text color="inkSoft">{statusMessage(object, true)}</Text>
+          <>
+            <Text color="inkSoft">{statusMessage(object, true)}</Text>
+            <View style={styles.actions}>
+              {object.status === 'failed' ? (
+                <Button
+                  label={strings.cataloguing.tryAgain}
+                  onPress={() => void tryAgain(deps, object.id).then(() => processQueue(deps))}
+                />
+              ) : null}
+            </View>
+          </>
         )}
       </View>
 
       {label ? (
-        <View style={styles.actions}>
-          <Button
-            kind="text"
-            label={`${speaking ? s.stopListening : s.listen} · ${s.stop(object.stopNo)}`}
-            onPress={listen}
-          />
-          <Button
-            kind="text"
-            label={s.edit}
-            onPress={() => router.push({ pathname: '/object/[id]/edit', params: { id } })}
-          />
-          <Button
-            kind="text"
-            label={s.relabel}
-            onPress={() => router.push({ pathname: '/curators', params: { objectId: id } })}
-          />
-          <Button
-            kind="text"
-            label={s.loanOut}
-            onPress={() => router.push({ pathname: '/object/[id]/loan', params: { id } })}
-          />
-        </View>
+        <>
+          {/* Sharing is what most visitors come to the object for, so it leads. */}
+          <View style={styles.primary}>
+            <Button
+              label={s.loanOut}
+              onPress={() => router.push({ pathname: '/object/[id]/loan', params: { id } })}
+            />
+          </View>
+          <View style={styles.actions}>
+            <Button
+              kind="text"
+              label={`${speaking ? s.stopListening : s.listen}, ${s.stop(object.stopNo)}`}
+              onPress={listen}
+            />
+            <Button
+              kind="text"
+              label={s.relabel}
+              onPress={() => router.push({ pathname: '/curators', params: { objectId: id } })}
+            />
+            <Button
+              kind="text"
+              label={s.edit}
+              onPress={() => router.push({ pathname: '/object/[id]/edit', params: { id } })}
+            />
+          </View>
+        </>
       ) : null}
       <View style={styles.actions}>
         {wings.length > 0 ? (
@@ -350,27 +337,36 @@ export function ObjectScreen() {
         </View>
       ) : null}
 
-      {label ? (
-        <Button
-          kind="text"
-          label={s.report}
-          onPress={() =>
-            router.push({ pathname: '/object/[id]/report', params: { id, labelId: label.id } })
-          }
-        />
-      ) : null}
-      {/* Last, and apart from the everyday actions: it cannot be undone. */}
-      <Button kind="text" label={s.deaccession} onPress={confirmDeaccession} />
+      {/* Last, and apart from the everyday actions: deaccession cannot be undone. */}
+      <View style={[styles.actions, styles.section, { borderTopColor: colors.hairline }]}>
+        {label ? (
+          <Button
+            kind="text"
+            label={s.report}
+            onPress={() =>
+              router.push({ pathname: '/object/[id]/report', params: { id, labelId: label.id } })
+            }
+          />
+        ) : null}
+        <Button kind="text" label={s.deaccession} onPress={confirmDeaccession} />
+      </View>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
   zoom: { zIndex: 1 },
-  frame: { alignSelf: 'center', width: `${FRAME_SHARE * 100}%`, maxWidth: FRAME_MAX },
-  hint: { textAlign: 'center', marginTop: spacing.md },
-  label: { marginTop: spacing.xl, marginRight: spacing.xxl },
-  actions: { flexDirection: 'row', flexWrap: 'wrap', marginTop: spacing.md },
+  sticker: { alignSelf: 'center', width: '88%', maxWidth: 440, aspectRatio: 1 },
+  hint: { textAlign: 'center', marginTop: spacing.sm },
+  label: { marginTop: spacing.lg },
+  primary: { marginTop: spacing.lg },
+  actions: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: spacing.sm,
+    marginTop: spacing.md,
+  },
   section: {
     marginTop: spacing.xl,
     paddingTop: spacing.lg,

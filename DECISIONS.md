@@ -142,24 +142,110 @@ Each entry is a choice and its reason. Newest last.
 106. **Object titles inside a sentence are quoted** ("The year opened with “Rubber duck”."), in the Annual Report and the anniversary notice. A title is a name, not a noun phrase, so it reads wrong bare. The untitled fallback stays unquoted.
 107. **The exhibition writer's title is tidied to museum title case**: joining words (of, and, the…) go lower case unless they open or close it. The writer is asked for title case and capitalises every word. `tidyTitle` in `src/core/exhibition.ts`, applied by the draft schema.
 
-## White walls instead of oxblood (December 2026)
+## Restyles tried and dropped (December 2026)
 
-The oxblood wall, brass buttons and a Bodoni italic room title read as the dark-luxury
-version of the template every AI-made app now ships. Museums built in the last fifty years
-use white walls and plain signage, and that is the look the labels are imitating anyway.
+White walls, then Klein blue with signal orange, then a yellow wall with hard black shadows, then
+two prototypes (a back room of photos on a cutting mat, drawn as risograph and as a video game)
+each changed the costume of the same screen. None of them is in the app. The packages they added
+(Big Shoulders Display, Hanken Grotesk, Courier Prime, Press Start 2P, VT323) are removed, and so
+is the `backroom_layout` setting.
 
-- Walls are white by day and charcoal at night.
-- Gilt stays on the frames only, where it says which curator wrote the label.
-- Jost carries everything. Rooms get a big number, as on gallery walls.
-- Labels follow museum convention: maker in bold, title in italic, then date, medium and
-  credit. Courier Prime is kept for accession numbers.
-- The one colour is the red dot, and it marks a new acquisition.
+## The sticker museum (December 2026)
 
-## Klein blue (December 2026, later the same day)
+Research before the redesign: Pinterest's Shuffles spread through its cut-out tool and collages
+shared to TikTok; ZupZup and Stickoi turn photographs of objects into collectible stickers; 2026
+interfaces lean on tactile depth, haptics and Android's Material 3 Expressive shapes; Spotify
+Wrapped puts a share card in every story. The design was drawn on a canvas with the Director's
+own photographs, cut out on a Mac, before any code. This supersedes 39, 40, 41, 43, 83, 85, 92,
+100, 101, 102 and 104 where they speak of frames, gilt, cords, brass, the long sideways wall, the
+floor directory and the typewriter face.
 
-White walls fixed the luxury template but left the app plain. The palette now comes from the
-thing the app imitates: International Klein Blue, the colour most tied to modern art museums,
-with signal orange for the primary action and the red dot kept for new acquisitions. Room names
-use Big Shoulders Display, drawn from Chicago's civic signage; reading text is Hanken Grotesk.
-The orange is a fill only: it clears 3:1 against the blue as a control, but not 4.5:1 as text,
-so text on the wall stays bone white. Both rules are tested.
+108. **Every object is cut out of its photograph and becomes a die-cut sticker.** A local Expo
+     module (`modules/sticker-cutout`, Android only) runs ML Kit subject segmentation on the
+     phone, trims the subject, stamps a white border round it (the subject drawn in white 24
+     times on a ring, then itself on top) and writes `stickers/<id>.png`. The model is fetched
+     by Play services on first use (declaring it for install clashes with the dev launcher's
+     own entry); a cut that fails while it downloads is an error, not "no subject", so it is
+     tried again on the next pass. About 200 KB in the app. Nothing leaves the phone. Chosen over doing the cut in the label proxy, which would
+     send every photograph again, and over Skia, which cannot find the subject.
+109. **A photograph with no clear subject is recorded once, as `stickers/<id>.none`, and keeps
+     showing as a white-edged square sticker.** No database column: the sticker is derived from
+     the photograph, so an import or a lost file is cut again rather than restored. Without the
+     native module (Expo Go, iOS, tests) every object stays a square sticker and nothing is
+     recorded, so a later build cuts them all. `makeStickers` cuts one at a time, newest first,
+     after acquisition and whenever the Main Hall opens; a second call joins the first.
+110. **The home is the Main Hall: stickers on a cobalt wall, scrolled down, not walked along.**
+     Two loose columns, each sticker dropped into the shorter one, sized by the label's Size,
+     overlapped 14% and turned up to 7 degrees, fixed per object by its id
+     (`src/features/gallery/collage.ts`, tested). Rooms are chips across the top; a new
+     acquisition is slapped on with a spring and carries the red dot. The label is read out as
+     the sticker's accessible name, stop number first; the wall carries only the stop number.
+111. **The doors float at the foot in a dark toolbar** (Catalogue, Curators, Shows, Office) with
+     Acquire raised in the middle as a yellow scalloped disc, Android's shape for its most
+     important button. Wings are the room chips and a dashed "New wing" chip. "Shows" stands for
+     Exhibitions only in the toolbar, where four labels must fit at 14sp.
+112. **Rooms have their own paint** (`rooms` in tokens, applied by `RoomTheme` or `Screen room=`):
+     the object is on butter yellow, the catalogue on mint, the poster on tomato, cataloguing and
+     After Hours at night. Each repaints the wall, its ink and the one primary action, and each
+     is tested for contrast. Forms (Office, Wings, Report) stay on the cobalt wall.
+113. **Type is Bricolage Grotesque 800 for names and Instrument Sans for everything else**, on
+     paper as on the wall. Buttons are pills: the primary is filled, the rest are tonal.
+114. **Share the museum is a 9:16 poster** (`/poster`, from the share button on the Main Hall):
+     the museum's name, up to ten stickers (cut-outs first) in the same collage, and a ticket
+     stub with the count, the curator and the viewer's number. Five wall paints. The preview is
+     the view captured with `react-native-view-shot` at 1080 by 1920, as Loan out does.
+115. **After Hours stays, as a room off the Main Hall (the moon), not the home.** The objects
+     there are their stickers, loaded from thumbnails rather than full photographs.
+116. **Cataloguing is the lift**: the object floats in a pool of light while three steps fill in
+     (Lifted, Measuring, Label), then the label is typed as before.
+117. **The widget takes the Main Hall's colours, copied into it**, because the widget runs in its
+     own runtime and cannot import the tokens.
+
+## When cataloguing waits
+
+118. **A job waiting after a failed attempt says so.** "Still considering" was shown for any
+     pending object, even one whose last attempt had failed and was waiting minutes to retry.
+     Now any recorded failure other than the line or the daily limit reads "The curator’s reply
+     was unreadable. The museum will try again shortly." Cataloguing offers "Try again now",
+     which makes the job due at once (`tryAgain`; jobs are unique per object and curator, so no
+     duplicate is queued).
+119. **One app-wide timer wakes the queue when the next job falls due** (`useQueueTriggers`,
+     `nextJobAt`). It is re-armed on every change to the museum, so a retry happens while the
+     Director stays on one screen, not only on returning to the app or regaining the line. It
+     waits at least a second and never longer than `setTimeout` allows.
+120. **The proxy client refuses to start without an http(s) address.** An unset
+     `EXPO_PUBLIC_PROXY_URL` used to send requests to a relative path, which came back as an
+     unreadable reply and was retried for ever. Now the app stops at once with a message naming
+     the variable.
+121. **The app knows the deployed proxy's address itself** (`phone.ts`). The address is not a
+     secret, since it ships in every build, so `.env.local` is only needed to point at a
+     different proxy. The proxy itself stays: it keeps the model key off the phone and counts
+     the daily limit.
+
+## The first day, seen as a new visitor
+
+122. **The shared label is laid out at 440 points wide and scaled to the preview**, so the whole
+     card fits every format; the sticker takes the room the label leaves. It carries the museum's
+     name at the top and "Catalogued at The Museum of Your Stuff" at the foot, and is saved as
+     `museum-label-<number>.png`.
+123. **"Loan out" is now "Share this label"**, and it leads the object page and appears in
+     Cataloguing the moment the stamp lands. Report and Deaccession sit apart at the foot.
+124. **The label card has no punched hole.** Visitors read it as a page indicator.
+125. **A chosen option is filled yellow as well as ruled**, so the choice reads at a glance.
+126. **The empty Main Hall has one way in**: the empty wall carries "Acquire the first object".
+     The Curator's Request waits until the museum has objects and nothing was acquired that day;
+     the share button waits for the first object; "New wing" appears only once wings open.
+127. **Exhibitions short of objects say how many more are needed and offer Acquire**, instead of
+     a greyed-out button.
+128. **The poster gives a small collection bigger stickers** (one column for one object, two for
+     up to four), mentions the Director's notes only when there are some, and reads "Admit
+     visitor No. n".
+129. **Founding shows what the museum makes** (a cut-out duck and three steps) and opens straight
+     into the Main Hall; the ticket is for returning visitors. The duck is a CC0 photograph
+     (`marketing/raw/objects/SOURCES.tsv`), cut out like any other.
+130. **The icon is that duck as a sticker on the cobalt wall**, replacing the gilt frame. The
+     launcher name stays "Your Museum", short enough not to be cut off.
+131. **The camera page says the photograph is sent once to the curator.** It used to say
+     photographs stay on the phone, which was not true of cataloguing.
+132. **The observer is given an example for each size class**, after a laptop came back as
+     furniture. The proxy builds the same prompt, so it takes effect when the worker is redeployed.

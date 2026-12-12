@@ -1,6 +1,7 @@
 """
 Builds every marketing asset from the captures in raw/.
   python3 marketing/build.py            (needs Google Chrome and ffmpeg)
+  python3 marketing/build.py --play     (the Play feature graphic and screenshots only)
 HTML is rendered by headless Chrome; video is cut and composed by ffmpeg.
 Outputs: play/, video/, upwork/, linkedin/. Intermediate files go in build/.
 """
@@ -8,25 +9,22 @@ Outputs: play/, video/, upwork/, linkedin/. Intermediate files go in build/.
 import json
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 RAW, BUILD = ROOT / 'raw', ROOT / 'build'
 CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
-FONTS = ROOT.parent / 'node_modules/@expo-google-fonts/hanken-grotesk'
+FONTS = ROOT.parent / 'node_modules/@expo-google-fonts'
 
 # The phone's status bar ends at y 80 and its navigation bar starts at y 2270.
 CROP_TOP, CROP_BOTTOM = 80, 2270
 
-# The app's day palette (src/ui/tokens.ts). BRASS is the one accent: the red dot.
-WALL, INK, INK_SOFT, PAPER, PAPER_INK, PAPER_SOFT, BRASS = (
-    '#1F3BD1', '#F4F1EA', '#CDD3F7', '#F4F1EA', '#121212', '#4A4740', '#FF9A3D')
-FINISH = {
-    'gilt': 'linear-gradient(135deg,#E2C47E 0%,#A47A33 42%,#D9B66E 68%,#8A6327 100%)',
-    'ebony': 'linear-gradient(135deg,#4A403B 0%,#151110 42%,#3A322E 68%,#0E0B0A 100%)',
-    'walnut': 'linear-gradient(135deg,#A06A40 0%,#5A341C 42%,#8C5A33 68%,#43271A 100%)',
-    'silver': 'linear-gradient(135deg,#F1EFEA 0%,#9E9B95 42%,#DAD7D0 68%,#7F7C77 100%)',
-}
+# The Main Hall's palette (src/ui/tokens.ts). YELLOW is the one action.
+WALL, INK, INK_SOFT, PAPER, PAPER_INK, PAPER_SOFT, YELLOW = (
+    '#2450F0', '#FFFFFF', '#E6ECFF', '#FFFFFF', '#14163A', '#4B4F72', '#FFD84A')
+# Every picture is a white-edged sticker now; the old frame names are kept so callers need not change.
+FINISH = {name: PAPER for name in ('gilt', 'ebony', 'walnut', 'silver')}
 
 # Real labels, as the curators wrote them on the phone.
 OBJECTS = {
@@ -62,26 +60,27 @@ def run(*args: str) -> None:
 
 
 def font_css() -> str:
-    faces = [('400', 'normal', '400Regular/HankenGrotesk_400Regular.ttf'),
-             ('500', 'normal', '500Medium/HankenGrotesk_500Medium.ttf'),
-             ('400', 'italic', '400Regular_Italic/HankenGrotesk_400Regular_Italic.ttf'),
-             ('600', 'normal', '600SemiBold/HankenGrotesk_600SemiBold.ttf')]
+    faces = [('Inst', '400', 'normal', 'instrument-sans/400Regular/InstrumentSans_400Regular.ttf'),
+             ('Inst', '500', 'normal', 'instrument-sans/500Medium/InstrumentSans_500Medium.ttf'),
+             ('Inst', '400', 'italic', 'instrument-sans/400Regular_Italic/InstrumentSans_400Regular_Italic.ttf'),
+             ('Inst', '600', 'normal', 'instrument-sans/600SemiBold/InstrumentSans_600SemiBold.ttf'),
+             ('Brico', '800', 'normal',
+              'bricolage-grotesque/800ExtraBold/BricolageGrotesque_800ExtraBold.ttf')]
     return ''.join(
-        f"@font-face{{font-family:Hanken;font-weight:{w};font-style:{s};src:url('file://{FONTS / p}')}}"
-        for w, s, p in faces)
+        f"@font-face{{font-family:{f};font-weight:{w};font-style:{s};src:url('file://{FONTS / p}')}}"
+        for f, w, s, p in faces)
 
 
 BASE_CSS = font_css() + f"""
 *{{box-sizing:border-box;margin:0;padding:0}}
 html,body{{width:100%;height:100%;overflow:hidden}}
-body{{font-family:Hanken;color:{INK};-webkit-font-smoothing:antialiased}}
-.wall{{position:absolute;inset:0;background:
-  radial-gradient(ellipse 70% 45% at 50% 42%,rgba(255,214,160,.16),transparent 70%),
-  repeating-linear-gradient(90deg,rgba(0,0,0,.07) 0 2px,transparent 2px 9px),{WALL}}}
-.rail{{position:absolute;left:0;right:0;height:10px;background:{FINISH['gilt']};box-shadow:0 4px 6px rgba(0,0,0,.45)}}
-.moulding{{position:absolute;box-shadow:0 26px 34px rgba(0,0,0,.5)}}
-.mat{{position:absolute;background:#F2EEE3}}
-.label{{position:absolute;background:{PAPER};color:{PAPER_INK};box-shadow:0 3px 6px rgba(0,0,0,.35);border-radius:2px}}
+body{{font-family:Inst;color:{INK};-webkit-font-smoothing:antialiased}}
+h1,.display{{font-family:Brico;font-weight:800!important;letter-spacing:-1.5px!important}}
+.wall{{position:absolute;inset:0;background:{WALL}}}
+.rail{{display:none}}
+.moulding{{position:absolute;box-shadow:0 22px 34px rgba(10,16,60,.4)}}
+.sticker{{position:absolute;filter:drop-shadow(0 16px 16px rgba(10,16,60,.4))}}
+.label{{position:absolute;background:{PAPER};color:{PAPER_INK};box-shadow:0 8px 18px rgba(10,16,60,.3);border-radius:16px}}
 .label .t{{font-style:italic}}
 .label .soft{{color:{PAPER_SOFT}}}
 .label .q{{font-style:italic}}
@@ -116,30 +115,24 @@ def crop(name: str) -> Path:
 
 def hung(x: int, y: int, w: int, h: int, finish: str, img: str, moulding: int = 22, mat: int = 0,
          hook_y: int | None = None) -> str:
-    """A framed picture hanging from a hook on two cords. Returns HTML."""
-    cords = ''
-    if hook_y is not None:
-        cx = x + w / 2
-        cords = (f'<svg style="position:absolute;left:0;top:0;overflow:visible" width="1" height="1">'
-                 f'<line x1="{cx}" y1="{hook_y + 8}" x2="{x + 14}" y2="{y + 2}" stroke="rgba(30,10,8,.9)" stroke-width="2.4"/>'
-                 f'<line x1="{cx}" y1="{hook_y + 8}" x2="{x + w - 14}" y2="{y + 2}" stroke="rgba(30,10,8,.9)" stroke-width="2.4"/></svg>'
-                 f'<div style="position:absolute;left:{cx - 9}px;top:{hook_y}px;width:18px;height:16px;'
-                 f'background:{FINISH["gilt"]};border-radius:2px"></div>')
-    inner = w - 2 * moulding
-    return (f'{cords}<div class="moulding" style="left:{x}px;top:{y}px;width:{w}px;height:{h}px;'
-            f'background:{FINISH[finish]};padding:{moulding}px">'
-            f'<div style="width:{inner}px;height:{h - 2 * moulding}px;background:#F2EEE3;padding:{mat}px">'
-            f'<div style="width:100%;height:100%;background:url(\'{img}\') center/cover"></div></div></div>')
+    """A picture stuck to the wall as a white-edged sticker, a little turned. Returns HTML.
+    `finish` and `hook_y` are kept from the framed version so callers need not change."""
+    edge = max(8, moulding // 2)
+    turn = -2 if (x // 10) % 2 else 2
+    return (f'<div class="moulding" style="left:{x}px;top:{y}px;width:{w}px;height:{h}px;'
+            f'background:{FINISH[finish]};padding:{edge}px;border-radius:{edge * 3}px;transform:rotate({turn}deg)">'
+            f'<div style="width:100%;height:100%;border-radius:{edge * 2}px;'
+            f'background:url(\'{img}\') center/cover"></div></div>')
 
 
 # ---------- Google Play ----------
 
 PLAY_SHOTS = [
-    ('wall_0', 'gilt', 'Your things,\nhung like art.'),
+    ('wall_0', 'gilt', 'Everything you own,\ncut out and stuck up.'),
     ('duck_top', 'ebony', 'Every object gets\na museum label.'),
-    ('new_label', 'gilt', 'Photograph it.\nThe curator does the rest.'),
+    ('new_label', 'gilt', 'Photograph it.\nA curator labels it.'),
     ('sneak_mid', 'ebony', 'Your story, in the\ncurator’s words.'),
-    ('curators', 'walnut', 'Four curators.\nFour kinds of frame.'),
+    ('curators', 'walnut', 'Four curators.\nFour ways of seeing it.'),
     ('catalogue', 'silver', 'Find anything\nin the collection.'),
     ('ticket', 'gilt', 'The museum\nremembers.'),
     ('report', 'gilt', 'Your year,\nin acquisitions.'),
@@ -155,32 +148,25 @@ def play_screenshot(raw: str, finish: str, caption: str, out: Path) -> None:
     x, y = (1080 - fw) // 2, 1920 - fh - 70
     text = caption.replace('\n', '<br>')
     body = (f'<div class="wall"></div><div class="rail" style="top:64px"></div>'
-            f'<h1 style="position:absolute;left:84px;right:84px;top:118px;font-weight:500;font-size:74px;'
-            f'line-height:1.08;letter-spacing:-.5px">{text}</h1>'
+            f'<h1 style="position:absolute;left:84px;right:84px;top:118px;font-size:78px;'
+            f'line-height:1.02">{text}</h1>'
             + hung(x, y, fw, fh, finish, shot.as_uri(), moulding=m, hook_y=y - 74))
     render(page(body, 1080, 1920), out, 1080, 1920)
 
 
 def feature_graphic(out: Path) -> None:
-    # Hung on one eye line, labels on one baseline, as in a gallery.
-    eye, label_top = 196, 316
-    picks = [('duck', 560, 150, 186), ('spinner', 744, 122, 152), ('flamingo', 900, 106, 132)]
-    frames = ''
-    for key, x, w, h in picks:
-        y = eye - h // 2
-        o = OBJECTS[key]
-        frames += hung(x, y, w, h, o['finish'], (RAW / 'objects' / f"{o['photo']}.jpg").as_uri(),
-                       moulding=11, mat=8, hook_y=22)
-        frames += (f'<div class="label" style="left:{x - 4}px;top:{label_top}px;width:{w + 8}px;'
-                   f'padding:7px 8px;font-size:10.5px;line-height:1.3">'
-                   f'<div><span class="t">{o["title"]}</span>, {o["date"]}</div>'
-                   f'<div class="q" style="margin-top:4px">{o["line"]}</div></div>')
-    body = (f'<div class="wall"></div><div class="rail" style="top:16px;height:6px"></div>{frames}'
-            f'<div style="position:absolute;left:56px;top:150px;width:440px">'
-            f'<div style="font-size:52px;font-weight:500;line-height:1.02;letter-spacing:-.5px">'
-            f'The Museum<br>of Your Stuff</div>'
-            f'<div style="margin-top:20px;font-size:21px;line-height:1.35;color:{INK_SOFT}">'
-            f'Photograph anything you own.<br>A curator writes its museum label.</div></div>')
+    # The phone's own cut-outs, stuck on the wall at angles, as on the Main Hall.
+    picks = [('duck', 540, 40, 190, -6), ('typewriter', 700, 150, 230, 4), ('spinner', 880, 40, 130, 9),
+             ('flamingo', 560, 250, 170, -3), ('gnome', 850, 250, 140, -5)]
+    stickers = ''.join(
+        f'<img class="sticker" src="{(RAW / "stickers" / f"{key}.png").as_uri()}" '
+        f'style="left:{x}px;top:{y}px;width:{w}px;transform:rotate({r}deg)">'
+        for key, x, y, w, r in picks)
+    body = (f'<div class="wall"></div>{stickers}'
+            f'<div style="position:absolute;left:56px;top:120px;width:460px">'
+            f'<div class="display" style="font-size:60px;line-height:.98">The Museum<br>of Your Stuff</div>'
+            f'<div style="margin-top:22px;font-size:22px;line-height:1.35;color:{INK_SOFT}">'
+            f'Photograph anything you own.<br>It becomes a sticker with a museum label.</div></div>')
     render(page(body, 1024, 500), out, 1024, 500)
 
 
@@ -341,7 +327,7 @@ def upwork(out_dir: Path) -> None:
     cover = ('<div class="wall"></div><div class="rail" style="top:40px"></div>'
              + phone_in_frame('wall_0', 800, 150, 380, 'gilt') + phone_in_frame('new_label', 1205, 250, 330, 'ebony')
              + f'<div style="position:absolute;left:90px;top:380px;width:640px">'
-               f'<div style="font-size:30px;color:{BRASS}">Android app, Expo and React Native</div>'
+               f'<div style="font-size:30px;color:{YELLOW}">Android app, Expo and React Native</div>'
                f'<div style="margin-top:22px;font-size:92px;font-weight:500;line-height:1">The Museum<br>of Your Stuff</div>'
                f'<div style="margin-top:34px;font-size:32px;line-height:1.4;color:{INK_SOFT}">'
                f'Photograph something you own. A curator writes its museum label, gives it an accession number '
@@ -435,6 +421,8 @@ def main() -> None:
     feature_graphic(play / 'feature-graphic.png')
     for i, (raw, finish, caption) in enumerate(PLAY_SHOTS, start=1):
         play_screenshot(raw, finish, caption, play / f'screenshot-{i}.png')
+    if '--play' in sys.argv:
+        return
     upwork(ROOT / 'upwork')
     linkedin(ROOT / 'linkedin')
     video = ROOT / 'video'

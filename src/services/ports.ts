@@ -52,7 +52,17 @@ export interface ImageStore {
   read(path: string): Promise<Uint8Array>;
   write(path: string, bytes: Uint8Array): Promise<void>;
   removeAll(): Promise<void>;
+  /** The object's die-cut sticker, or null while there is none. */
+  sticker(objectId: string): string | null;
+  /** True while the object has neither a sticker nor a record that its photograph has no clear subject. */
+  needsSticker(objectId: string): boolean;
+  /** Lifts the subject out of the photograph. Records a failure so it is not tried again. */
+  makeSticker(objectId: string, imagePath: string): Promise<void>;
 }
+
+/** The files a sticker leaves on disk: the PNG, or the marker that the photograph had no clear subject. */
+export const stickerFiles = (objectId: string) =>
+  [`stickers/${objectId}.png`, `stickers/${objectId}.none`] as const;
 
 export interface Clock {
   now(): Date;

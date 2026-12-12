@@ -1,64 +1,30 @@
-import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { useCallback, useDeferredValue, useState, type ReactNode } from 'react';
+import { useCallback, useDeferredValue, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import Animated, {
-  useAnimatedScrollHandler,
-  useAnimatedStyle,
-  useSharedValue,
-  type SharedValue,
-} from 'react-native-reanimated';
 
 import * as repo from '@/services/db/repo';
 import type { MuseumDeps } from '@/services/ports';
 import { strings } from '@/strings';
-import { cardRadius, Field, Screen, spacing, Text, useTheme } from '@/ui';
-import { useReduceMotion } from '@/ui/useReduceMotion';
+import { cardRadius, Field, Screen, spacing, Sticker, Text, useTheme } from '@/ui';
 
 import { useDeps, useMuseumData } from '../museum';
 
-const THUMB = 64;
-/** How far a card tips back as it leaves the top of the drawer. */
-const TIP_DEGREES = 62;
+const COLUMNS = 3;
 
 /**
- * One card in the drawer. As it passes the top of the screen it tips back on
- * its foot, the way index cards bow when you thumb through a drawer.
+ * The catalogue: every sticker in the collection on a mint wall, three to a row. With
+ * nothing typed it shows the whole collection, newest first; otherwise it searches labels,
+ * notes, materials, wings and numbers.
  */
-function DrawerCard({ scrollY, children }: { scrollY: SharedValue<number>; children: ReactNode }) {
-  const reduceMotion = useReduceMotion();
-  const top = useSharedValue(0);
-  const height = useSharedValue(1);
-  const tip = useAnimatedStyle(() => {
-    if (reduceMotion) return {};
-    const passed = Math.min(1, Math.max(0, (scrollY.value - top.value) / height.value));
-    return {
-      opacity: 1 - passed * 0.7,
-      transform: [
-        { perspective: 700 },
-        { rotateX: `${passed * TIP_DEGREES}deg` },
-        { scale: 1 - passed * 0.06 },
-      ],
-    };
-  });
+export function CatalogueScreen() {
   return (
-    <Animated.View
-      onLayout={(event) => {
-        top.value = event.nativeEvent.layout.y;
-        height.value = Math.max(1, event.nativeEvent.layout.height);
-      }}
-      style={[styles.foot, tip]}
-    >
-      {children}
-    </Animated.View>
+    <Screen room="catalogue" title={strings.catalogue.heading}>
+      <Drawer />
+    </Screen>
   );
 }
 
-/**
- * The card index. With nothing typed it lists the whole collection, newest
- * first; otherwise it searches labels, notes, materials, wings and numbers.
- */
-export function CatalogueScreen() {
+function Drawer() {
   const deps = useDeps();
   const { colors } = useTheme();
   const [query, setQuery] = useState('');
@@ -72,13 +38,9 @@ export function CatalogueScreen() {
   );
   const data = useMuseumData(load);
   const s = strings.catalogue;
-  const scrollY = useSharedValue(0);
-  const onScroll = useAnimatedScrollHandler((event) => {
-    scrollY.value = event.contentOffset.y;
-  });
 
   return (
-    <Screen title={s.heading} onScroll={onScroll}>
+    <>
       <Field
         label={s.field}
         hint={s.hint}
@@ -98,84 +60,61 @@ export function CatalogueScreen() {
           {data.objects.length === 0 ? s.none : s.found(data.objects.length)}
         </Text>
       ) : null}
-      {data?.objects.map((object) => (
-        <DrawerCard key={object.id} scrollY={scrollY}>
-          <Pressable
-            accessibilityRole="link"
-            onPress={() => router.push({ pathname: '/object/[id]', params: { id: object.id } })}
-            style={({ pressed }) => [
-              styles.card,
-              { backgroundColor: colors.card },
-              pressed && styles.pressed,
-            ]}
-          >
-            <Image
-              source={deps.images.uri(object.thumbPath)}
-              style={styles.thumb}
-              contentFit="cover"
-              accessible={false}
-            />
-            <View style={styles.text}>
-              {/* An index card: the heading sits on the red rule. */}
-              <Text
-                variant="title"
-                color="paperInk"
-                numberOfLines={1}
-                style={[styles.heading, { borderBottomColor: colors.stamp }]}
-              >
-                {object.label?.title ?? strings.label.awaitingCataloguing}
+      <View style={styles.grid}>
+        {data?.objects.map((object) => {
+          const title = object.label?.title ?? strings.label.awaitingCataloguing;
+          const wing = object.wingId
+            ? (data.wings.get(object.wingId) ?? strings.gallery.mainHall)
+            : strings.gallery.mainHall;
+          return (
+            <Pressable
+              key={object.id}
+              accessibilityRole="link"
+              accessibilityLabel={`${title}. ${s.entry(object.accessionNo, wing)}`}
+              onPress={() => router.push({ pathname: '/object/[id]', params: { id: object.id } })}
+              style={({ pressed }) => [
+                styles.tile,
+                { backgroundColor: colors.mat },
+                pressed && styles.pressed,
+              ]}
+            >
+              <Sticker
+                sticker={deps.images.sticker(object.id)}
+                source={deps.images.uri(object.thumbPath)}
+                description={title}
+                style={styles.sticker}
+              />
+              <Text variant="caption" numberOfLines={1} style={styles.name}>
+                {title}
               </Text>
-              <Text variant="mono" color="paperInkSoft" numberOfLines={1}>
-                {s.entry(
-                  object.accessionNo,
-                  object.wingId
-                    ? (data.wings.get(object.wingId) ?? strings.gallery.mainHall)
-                    : strings.gallery.mainHall,
-                )}
-              </Text>
-              {object.note ? (
-                <Text variant="caption" color="paperInkSoft" numberOfLines={2}>
+              {/* While searching, the note says why an object answered. */}
+              {deferred && object.note ? (
+                <Text variant="caption" color="inkSoft" numberOfLines={2} style={styles.name}>
                   {object.note}
                 </Text>
               ) : null}
-            </View>
-            <View style={[styles.hole, { backgroundColor: colors.wall }]} />
-          </Pressable>
-        </DrawerCard>
-      ))}
-    </Screen>
+            </Pressable>
+          );
+        })}
+      </View>
+    </>
   );
 }
 
 const styles = StyleSheet.create({
   count: { marginBottom: spacing.md },
-  card: {
-    flexDirection: 'row',
-    gap: spacing.md,
-    padding: spacing.md,
-    paddingBottom: spacing.xl,
-    marginBottom: spacing.md,
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  tile: {
+    // Three to a row, with the two gaps between them taken out.
+    width: `${100 / COLUMNS - 3}%`,
+    flexGrow: 1,
+    maxWidth: `${100 / COLUMNS - 1}%`,
+    padding: spacing.sm,
+    paddingBottom: spacing.xs,
     borderRadius: cardRadius,
-    boxShadow: '0px 2px 4px rgba(0, 0, 0, 0.3)',
+    alignItems: 'center',
   },
-  // A pressed card is drawn up out of the drawer.
-  pressed: { transform: [{ translateY: -4 }], boxShadow: '0px 6px 8px rgba(0, 0, 0, 0.35)' },
-  foot: { transformOrigin: 'bottom' },
-  thumb: { width: THUMB, height: THUMB, borderWidth: 3, borderColor: '#FFFDF6' },
-  heading: {
-    borderBottomWidth: 1.5,
-    paddingBottom: 2,
-    marginBottom: 4,
-  },
-  // The punched hole the drawer rod runs through.
-  hole: {
-    position: 'absolute',
-    bottom: 6,
-    left: '50%',
-    marginLeft: -6,
-    width: 12,
-    height: 12,
-    borderRadius: 6,
-  },
-  text: { flex: 1, gap: 2, justifyContent: 'center' },
+  pressed: { transform: [{ scale: 0.94 }] },
+  sticker: { width: '100%', aspectRatio: 1 },
+  name: { marginTop: spacing.xs, textAlign: 'center' },
 });

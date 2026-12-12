@@ -1,3 +1,4 @@
+import { Canvas, Circle, RadialGradient, vec } from '@shopify/react-native-skia';
 import * as Haptics from 'expo-haptics';
 import { useNetworkState } from 'expo-network';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -8,6 +9,7 @@ import Animated, {
   FadeIn,
   useAnimatedStyle,
   useSharedValue,
+  withRepeat,
   withTiming,
   ZoomIn,
 } from 'react-native-reanimated';
@@ -18,8 +20,19 @@ import * as repo from '@/services/db/repo';
 import { deaccession, tryAgain } from '@/services/museum';
 import type { MuseumDeps } from '@/services/ports';
 import { processQueue } from '@/services/queue';
+import { makeStickers } from '@/services/stickers';
 import { strings } from '@/strings';
-import { Button, Frame, LabelCard, Screen, spacing, Text, typedLength } from '@/ui';
+import {
+  Button,
+  LabelCard,
+  pillRadius,
+  Screen,
+  spacing,
+  Sticker,
+  Text,
+  typedLength,
+  useTheme,
+} from '@/ui';
 import { useReduceMotion } from '@/ui/useReduceMotion';
 
 import { useDeps, useMuseumData } from '../museum';
@@ -48,7 +61,21 @@ export function CataloguingScreen() {
     [id],
   );
   const object = useMuseumData(load);
+  const { colors } = useTheme();
   const [slow, setSlow] = useState(false);
+  // Cut the new photograph out while the curator writes.
+  useEffect(() => void makeStickers(deps), [deps]);
+  // The object floats while the museum decides, and settles once it has.
+  const bob = useSharedValue(0);
+  useEffect(() => {
+    if (reduceMotion) return;
+    bob.value = withRepeat(
+      withTiming(1, { duration: 1400, easing: Easing.inOut(Easing.sin) }),
+      -1,
+      true,
+    );
+  }, [bob, reduceMotion]);
+  const floating = useAnimatedStyle(() => ({ transform: [{ translateY: -10 * bob.value }] }));
   const [typed, setTyped] = useState(0);
   const label = object?.label ?? null;
 
@@ -111,15 +138,65 @@ export function CataloguingScreen() {
   const message = statusMessage(object, online);
   const waiting = object.status === 'pending' && message === strings.label.awaitingCataloguing;
 
+  const steps = [
+    [strings.cataloguing.steps.lifted, object.stickerUri !== null],
+    [strings.cataloguing.steps.measuring, object.observation !== null],
+    [strings.cataloguing.steps.label, label !== null],
+  ] as const;
+
   return (
-    <Screen>
-      <Animated.View entering={reduceMotion ? undefined : ZoomIn.duration(500)}>
-        <Frame
-          source={deps.images.uri(object.imagePath)}
-          description={label?.title ?? strings.label.awaitingCataloguing}
-          style={styles.frame}
-        />
-      </Animated.View>
+    <Screen room="night">
+      <View style={styles.stage}>
+        {/* The light the object is lifted into. */}
+        <Canvas style={StyleSheet.absoluteFill} pointerEvents="none">
+          <Circle cx={GLOW} cy={GLOW} r={GLOW}>
+            <RadialGradient
+              c={vec(GLOW, GLOW)}
+              r={GLOW}
+              colors={['rgba(200,215,255,0.55)', 'rgba(200,215,255,0)']}
+            />
+          </Circle>
+        </Canvas>
+        <Animated.View
+          entering={reduceMotion ? undefined : ZoomIn.duration(500)}
+          style={[styles.lifted, done ? null : floating]}
+        >
+          <Sticker
+            key={object.stickerUri ?? 'photo'}
+            sticker={object.stickerUri}
+            source={deps.images.uri(object.imagePath)}
+            description={label?.title ?? strings.label.awaitingCataloguing}
+            style={styles.square}
+          />
+        </Animated.View>
+      </View>
+
+      {label && done ? null : (
+        <View style={[styles.panel, { backgroundColor: colors.mat }]}>
+          <Text variant="display" style={styles.hold}>
+            {strings.cataloguing.holdStill}
+          </Text>
+          <View style={styles.steps}>
+            {steps.map(([step, finished]) => (
+              <View
+                key={step}
+                accessible
+                accessibilityLabel={finished ? strings.cataloguing.stepDone(step) : step}
+                style={[
+                  styles.step,
+                  finished
+                    ? { backgroundColor: colors.rope, borderColor: colors.rope }
+                    : { borderColor: colors.inkSoft },
+                ]}
+              >
+                <Text variant="caption" color={finished ? 'onRope' : 'ink'}>
+                  {step}
+                </Text>
+              </View>
+            ))}
+          </View>
+        </View>
+      )}
 
       {/* Half-typed text is kept from the screen reader, which hears the label once, whole. */}
       <Animated.View
@@ -156,6 +233,12 @@ export function CataloguingScreen() {
       </Animated.View>
 
       <View style={styles.actions}>
+        {object.status === 'pending' && message === strings.label.retrying ? (
+          <Button
+            label={strings.cataloguing.tryNow}
+            onPress={() => void tryAgain(deps, object.id).then(() => processQueue(deps))}
+          />
+        ) : null}
         {object.status === 'failed' ? (
           <Button
             label={strings.cataloguing.tryAgain}
@@ -168,20 +251,50 @@ export function CataloguingScreen() {
             onPress={() => void deaccession(deps, object.id).then(() => router.replace('/acquire'))}
           />
         ) : (
-          <Button
-            kind={label ? 'filled' : 'text'}
-            label={strings.cataloguing.toGallery}
-            onPress={() => hang(object.id)}
-          />
+          <>
+            {/* The stamp is the moment worth showing someone, so sharing is offered first. */}
+            {label && done ? (
+              <Button
+                label={strings.object.loanOut}
+                onPress={() =>
+                  router.push({ pathname: '/object/[id]/loan', params: { id: object.id } })
+                }
+              />
+            ) : null}
+            <Button
+              kind={label && !done ? 'filled' : 'text'}
+              label={strings.cataloguing.toGallery}
+              onPress={() => hang(object.id)}
+            />
+          </>
         )}
       </View>
     </Screen>
   );
 }
 
+const GLOW = 170;
+
 const styles = StyleSheet.create({
-  frame: { alignSelf: 'center', width: '84%', maxWidth: 420 },
-  label: { marginTop: spacing.xl, marginRight: spacing.xxl, minHeight: 120 },
+  stage: {
+    width: GLOW * 2,
+    height: GLOW * 2,
+    alignSelf: 'center',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  lifted: { width: '78%' },
+  square: { aspectRatio: 1 },
+  panel: { marginTop: spacing.lg, padding: spacing.lg, borderRadius: 24, gap: spacing.md },
+  hold: { fontSize: 26, lineHeight: 30, letterSpacing: -0.5 },
+  steps: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  step: {
+    paddingHorizontal: spacing.md,
+    paddingVertical: 6,
+    borderRadius: pillRadius,
+    borderWidth: 1.5,
+  },
+  label: { marginTop: spacing.xl, minHeight: 120 },
   actions: { marginTop: spacing.xl, gap: spacing.sm },
   filing: { transformOrigin: 'bottom' },
 });

@@ -5,7 +5,7 @@ import { SAMPLE_LABEL } from '@/core/label/sample';
 import { strings } from '@/strings';
 
 import { Button } from '../Button';
-import { Frame } from '../Frame';
+import { Sticker } from '../Sticker';
 import { LabelCard, typedLength } from '../LabelCard';
 import { ThemeProvider } from '../theme';
 import { fontFamily, palettes, type WallName } from '../tokens';
@@ -142,25 +142,33 @@ describe.each(cases)('$wall gallery at font scale $scale', ({ wall, scale }) => 
     });
   });
 
-  it('Frame is described for the screen reader, empty or hung', async () => {
+  it('Sticker is described for the screen reader, empty, photographed or cut out', async () => {
     await render(
       <ThemeProvider wall={wall}>
-        <Frame />
+        <Sticker />
       </ThemeProvider>,
     );
     expect(screen.getByLabelText(strings.frame.emptyDescription)).toBeTruthy();
-    // Gilt is drawn by Skia over the frame tone.
-    expect(StyleSheet.flatten(tree().props.style as never)).toMatchObject({
-      backgroundColor: palettes[wall].frame,
-    });
     expectNothingCanClip(tree());
 
     await screen.rerender(
       <ThemeProvider wall={wall}>
-        <Frame source="file:///objects/1.jpg" description={SAMPLE_LABEL.title} />
+        <Sticker source="file:///objects/1.jpg" description={SAMPLE_LABEL.title} />
       </ThemeProvider>,
     );
     expect(screen.getByLabelText('Air Fryer')).toBeTruthy();
+
+    await screen.rerender(
+      <ThemeProvider wall={wall}>
+        <Sticker
+          sticker="file:///stickers/1.png"
+          source="file:///objects/1.jpg"
+          description={SAMPLE_LABEL.title}
+        />
+      </ThemeProvider>,
+    );
+    // The cut-out replaces the photograph: one image, not two.
+    expect(screen.getAllByLabelText('Air Fryer')).toHaveLength(1);
   });
 
   it('Button meets the touch target and announces its state', async () => {

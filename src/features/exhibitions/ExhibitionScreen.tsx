@@ -10,7 +10,17 @@ import type { HungObject } from '@/services/db/types';
 import { getMuseum, removeExhibition, updateExhibition } from '@/services/museum';
 import type { MuseumDeps } from '@/services/ports';
 import { strings } from '@/strings';
-import { Button, Field, Frame, LabelCard, Screen, spacing, Text, useConfirm, useTheme } from '@/ui';
+import {
+  Button,
+  Field,
+  LabelCard,
+  Screen,
+  spacing,
+  Sticker,
+  Text,
+  useConfirm,
+  useTheme,
+} from '@/ui';
 
 import { useDeps, useMuseumData } from '../museum';
 
@@ -103,7 +113,8 @@ export function ExhibitionScreen() {
         {objects.map((object) =>
           object.label ? (
             <View key={object.id} style={styles.hanging}>
-              <Frame
+              <Sticker
+                sticker={deps.images.sticker(object.id)}
                 source={deps.images.uri(object.imagePath)}
                 description={object.label.title}
                 style={styles.frame}
@@ -136,7 +147,7 @@ const styles = StyleSheet.create({
   wall: { paddingVertical: spacing.md },
   intro: { marginTop: spacing.lg },
   hanging: { marginTop: spacing.xxl },
-  frame: { alignSelf: 'center', width: '84%', maxWidth: 420 },
+  frame: { alignSelf: 'center', width: '84%', maxWidth: 420, aspectRatio: 1 },
   label: { marginTop: spacing.xl, marginRight: spacing.xxl },
   footer: { marginTop: spacing.xxl, textAlign: 'center' },
   actions: { marginTop: spacing.xl, gap: spacing.sm },

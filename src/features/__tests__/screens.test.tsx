@@ -50,7 +50,7 @@ test('Founding names the museum, appoints the curator and opens the Gallery', as
   await fireEvent.press(screen.getByText(CURATORS.naturalist.name));
   await fireEvent.press(screen.getByText(strings.founding.open));
 
-  await waitFor(() => expect(router.replace).toHaveBeenCalledWith('/'));
+  await waitFor(() => expect(router.replace).toHaveBeenCalledWith('/gallery'));
   const museum = await getMuseum(deps);
   expect(museum.name).toBe('The Pemberton Museum of Everyday Objects');
   expect(museum.defaultVoice).toBe('naturalist');
@@ -77,7 +77,15 @@ test('the Gallery shows the empty wall, then a hung and labelled object', async 
   );
 
   expect(await screen.findByText(strings.gallery.empty)).toBeTruthy();
-  expect(screen.getByText(strings.gallery.mainHall)).toBeTruthy();
+  expect(screen.getByRole('header', { name: strings.gallery.mainHall })).toBeTruthy();
+  expect(screen.getByRole('tab', { name: strings.gallery.mainHall, selected: true })).toBeTruthy();
+  // The doors to the rest of the museum, and the way to add to it (the day's request offers it too).
+  expect(
+    screen.getAllByRole('button', { name: strings.vocabulary.acquire }).length,
+  ).toBeGreaterThan(0);
+  for (const door of ['catalogue', 'curators', 'shows', 'office'] as const) {
+    expect(screen.getByRole('link', { name: strings.gallery.nav[door] })).toBeTruthy();
+  }
 
   await act(async () => {
     await acquire(deps, 'file:///photo.jpg');
@@ -86,11 +94,14 @@ test('the Gallery shows the empty wall, then a hung and labelled object', async 
   const [object] = await listObjects(deps.db);
   const title = object?.label?.title ?? 'missing';
 
-  expect(await screen.findByText(title)).toBeTruthy();
+  // The sticker is read as its wall label, stop number first.
+  expect(
+    await screen.findByRole('button', { name: new RegExp(`^Stop 1\\. ${title}`) }),
+  ).toBeTruthy();
   expect(screen.queryByText(strings.gallery.empty)).toBeNull();
 });
 
-test('the ticket shows the museum and tearing the stub opens the Gallery', async () => {
+test('the ticket shows the museum and tearing the stub opens the Main Hall', async () => {
   const { deps } = await setUp();
   await foundMuseum(deps, 'The Pemberton Museum of Everyday Objects', 'critic');
   await render(

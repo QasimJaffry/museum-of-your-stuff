@@ -13,12 +13,16 @@ import { strings } from '@/strings';
 import { AdmissionScreen } from '../admission/AdmissionScreen';
 import { CatalogueScreen } from '../catalogue/CatalogueScreen';
 import { BuilderScreen } from '../exhibitions/BuilderScreen';
+import { ExhibitionsScreen } from '../exhibitions/ExhibitionsScreen';
 import { GalleryScreen } from '../gallery/GalleryScreen';
 import { MuseumProvider, museumChanged } from '../museum';
 import { EditScreen } from '../object/EditScreen';
 import { ObjectScreen } from '../object/ObjectScreen';
 import { ReportScreen } from '../object/ReportScreen';
+import { NightScreen } from '../night/NightScreen';
 import { OfficeScreen } from '../office/OfficeScreen';
+import { PosterScreen } from '../poster/PosterScreen';
+import { CataloguingScreen } from '../cataloguing/CataloguingScreen';
 
 let mockParams: Record<string, string> = {};
 let mockOnline = true;
@@ -34,6 +38,10 @@ jest.mock('expo-speech', () => ({
   speak: jest.fn(),
   stop: async () => undefined,
 }));
+jest.mock('react-native-view-shot', () => ({
+  captureRef: jest.fn(async () => 'file:///poster.png'),
+}));
+jest.mock('expo-sharing', () => ({ shareAsync: jest.fn(async () => undefined) }));
 jest.mock(
   'react-native-safe-area-context',
   () => jest.requireActual('react-native-safe-area-context/jest/mock').default,
@@ -82,6 +90,48 @@ describe('the Gallery wall', () => {
     await acquireOne();
     expect(await screen.findByText(strings.errors.refusedPerson)).toBeTruthy();
     expect(screen.getByText(strings.vocabulary.deaccession)).toBeTruthy();
+  });
+});
+
+describe('the first day', () => {
+  test('an empty hall offers one way in, and no locked doors', async () => {
+    const { show } = await museum();
+    await show(<GalleryScreen />);
+    expect(await screen.findByText(strings.gallery.acquireFirst)).toBeTruthy();
+    expect(screen.queryByText(strings.gallery.requestDismiss)).toBeNull();
+    expect(screen.queryByText(strings.gallery.newWing)).toBeNull();
+    expect(screen.queryByLabelText(strings.gallery.share)).toBeNull();
+  });
+
+  test('an acquisition today answers the request', async () => {
+    const { show, acquireOne } = await museum();
+    await acquireOne();
+    await show(<GalleryScreen />);
+    expect(await screen.findByLabelText(strings.gallery.share)).toBeTruthy();
+    expect(screen.queryByText(strings.gallery.requestDismiss)).toBeNull();
+  });
+
+  test('exhibitions short of objects point to the camera, not a greyed-out button', async () => {
+    const { show, acquireOne } = await museum();
+    await acquireOne();
+    await show(<ExhibitionsScreen />);
+    expect(await screen.findByText(strings.exhibitions.toGo(2))).toBeTruthy();
+    expect(screen.queryByText(strings.exhibitions.new)).toBeNull();
+  });
+
+  test('the object page leads with sharing', async () => {
+    const { deps, show, acquireOne } = await museum();
+    await acquireOne();
+    const [object] = await repo.listObjects(deps.db);
+    mockParams = { id: object?.id ?? '' };
+    await show(
+      <GestureHandlerRootView>
+        <ObjectScreen />
+      </GestureHandlerRootView>,
+    );
+    await screen.findByText(strings.object.loanOut);
+    const page = JSON.stringify(screen.toJSON());
+    expect(page.indexOf(strings.object.loanOut)).toBeLessThan(page.indexOf(strings.object.edit));
   });
 });
 
@@ -202,5 +252,62 @@ describe('the record', () => {
       </GestureHandlerRootView>,
     );
     expect(await screen.findByText(strings.admission.onThisDay(2, 'Air Fryer', 0))).toBeTruthy();
+  });
+});
+
+describe('the sticker museum', () => {
+  test('the poster carries the museum, its count and a ticket stub, and shares as an image', async () => {
+    const { show, acquireOne } = await museum();
+    await acquireOne();
+    await acquireOne();
+    await show(<PosterScreen />);
+    expect(
+      await screen.findByLabelText(
+        strings.poster.describe('The Pemberton Museum of Everyday Objects', 2),
+      ),
+    ).toBeTruthy();
+    expect(screen.getByText(strings.poster.stub(2))).toBeTruthy();
+    expect(screen.getByText(strings.poster.visitor(3))).toBeTruthy();
+
+    await fireEvent.press(screen.getByRole('radio', { name: strings.poster.paints.night }));
+    expect(
+      screen.getByRole('radio', { name: strings.poster.paints.night, selected: true }),
+    ).toBeTruthy();
+    await fireEvent.press(screen.getByText(strings.poster.share));
+    const Sharing = jest.requireMock<{ shareAsync: jest.Mock }>('expo-sharing');
+    await waitFor(() =>
+      expect(Sharing.shareAsync).toHaveBeenCalledWith('file:///poster.png', {
+        mimeType: 'image/png',
+      }),
+    );
+  });
+
+  test('an empty museum has no poster yet and says what to do', async () => {
+    const { show } = await museum();
+    await show(<PosterScreen />);
+    expect(await screen.findByText(strings.poster.empty)).toBeTruthy();
+  });
+
+  test('after hours, the labelled objects are out and the lights can come on', async () => {
+    const { show, acquireOne } = await museum();
+    await acquireOne();
+    await show(
+      <GestureHandlerRootView>
+        <NightScreen />
+      </GestureHandlerRootView>,
+    );
+    expect(await screen.findByRole('header', { name: strings.night.title })).toBeTruthy();
+    expect(screen.getByText(strings.night.toGallery)).toBeTruthy();
+  });
+
+  test('cataloguing shows each step as it is done', async () => {
+    const { deps, show } = await museum();
+    const object = await act(() => acquire(deps, 'file:///photo.jpg'));
+    mockParams = { id: object.id };
+    await show(<CataloguingScreen />);
+    expect(await screen.findByText(strings.cataloguing.holdStill)).toBeTruthy();
+    // Nothing is cut out in the tests, and the observation has not come back yet.
+    expect(screen.getByLabelText(strings.cataloguing.steps.lifted)).toBeTruthy();
+    expect(screen.getByLabelText(strings.cataloguing.steps.label)).toBeTruthy();
   });
 });

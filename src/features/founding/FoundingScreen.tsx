@@ -7,9 +7,12 @@ import type { VoiceId } from '@/core/label/schema';
 import { CURATORS, CURATOR_ORDER, DEFAULT_VOICE } from '@/core/voices';
 import { foundMuseum } from '@/services/museum';
 import { strings } from '@/strings';
-import { Button, Choice, Field, screenMargin, spacing, Text, useTheme } from '@/ui';
+import { Button, Choice, Field, screenMargin, spacing, Sticker, Text, useTheme } from '@/ui';
 
 import { useDeps } from '../museum';
+
+// A public-domain duck (see marketing/raw/objects/SOURCES.tsv), cut out as the app cuts out a photograph.
+const SAMPLE = require('../../../assets/images/sample-sticker.png') as number;
 
 /** A name and a curator. That is the whole onboarding. */
 export function FoundingScreen() {
@@ -26,7 +29,8 @@ export function FoundingScreen() {
     setOpening(true);
     try {
       await foundMuseum(deps, museumName, voice);
-      router.replace('/');
+      // Straight in: the ticket is for returning visitors, not a second door on the first day.
+      router.replace('/gallery');
     } finally {
       setOpening(false);
     }
@@ -41,6 +45,31 @@ export function FoundingScreen() {
         <Text color="inkSoft" style={styles.purpose}>
           {founding.purpose}
         </Text>
+
+        {/* What the museum makes, before anything is asked of the visitor. */}
+        <View style={styles.how}>
+          <Sticker
+            sticker={SAMPLE}
+            description={founding.sampleDescription}
+            style={styles.sample}
+          />
+          <View style={styles.steps}>
+            {founding.steps.map((step, i) => (
+              <View key={step} style={styles.step}>
+                <Text
+                  variant="maker"
+                  color="onRope"
+                  style={[styles.stepNo, { backgroundColor: colors.rope }]}
+                >
+                  {i + 1}
+                </Text>
+                <Text variant="caption" style={styles.stepText}>
+                  {step}
+                </Text>
+              </View>
+            ))}
+          </View>
+        </View>
 
         <View style={styles.fieldLabel}>
           <Field
@@ -82,6 +111,19 @@ export function FoundingScreen() {
 
 const styles = StyleSheet.create({
   purpose: { marginTop: spacing.md },
+  how: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg, marginTop: spacing.xl },
+  sample: { width: 120, transform: [{ rotate: '-8deg' }] },
+  steps: { flex: 1, gap: spacing.sm },
+  step: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  stepNo: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    overflow: 'hidden',
+    textAlign: 'center',
+    textAlignVertical: 'center',
+  },
+  stepText: { flex: 1 },
   screen: { flex: 1 },
   content: { padding: screenMargin, paddingBottom: spacing.xxxl },
   fieldLabel: { marginTop: spacing.xxl },

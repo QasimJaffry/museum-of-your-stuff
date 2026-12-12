@@ -4,10 +4,13 @@ import { strToU8, zipSync } from 'fflate';
 import { NetworkError, QuotaError, RefusedError, ValidationError } from '@/core/errors';
 import { SAMPLE_DRAFT, SAMPLE_OBSERVATION } from '@/core/label';
 
+import { loadObjectViews, statusMessage } from '@/features/objectStatus';
+import { strings } from '@/strings';
+
 import { openArchive } from '../archive';
 import * as repo from '../db/repo';
 import * as museum from '../museum';
-import { processJob, processQueue } from '../queue';
+import { nextJobAt, processJob, processQueue } from '../queue';
 
 import { harness, type Harness } from '../testing/harness';
 
@@ -82,6 +85,21 @@ describe('acquisition and cataloguing', () => {
     h.state.now = new Date(h.state.now.getTime() + 31_000);
     expect(await processQueue(h.deps)).toEqual(['done']);
     expect((await repo.getObject(h.deps.db, object.id))?.status).toBe('catalogued');
+  });
+
+  it('says when the next attempt is due, and "Try again now" makes it due at once', async () => {
+    h.provider.observe.mockResolvedValueOnce({ nonsense: true });
+    const object = await museum.acquire(h.deps, 'file:///photo.jpg');
+    expect(await nextJobAt(h.deps)).toBe(h.state.now.getTime());
+    expect(await processQueue(h.deps)).toEqual(['retry']);
+    expect(await nextJobAt(h.deps)).toBe(h.state.now.getTime() + 30_000);
+    const [view] = await loadObjectViews(h.deps, await repo.listObjects(h.deps.db));
+    expect(view && statusMessage(view, true)).toBe(strings.label.retrying);
+
+    await museum.tryAgain(h.deps, object.id);
+    expect(await repo.listJobs(h.deps.db)).toHaveLength(1);
+    expect(await processQueue(h.deps)).toEqual(['done']);
+    expect(await nextJobAt(h.deps)).toBeNull();
   });
 
   it('gives up after five attempts and offers "Try again"', async () => {

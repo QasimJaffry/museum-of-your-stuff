@@ -69,7 +69,7 @@ const stampDown = new Keyframe({
 
 /**
  * The museum label, typed on the registrar's index card: the accession number
- * over a red rule, tombstone lines, wall text, and a punched hole. Each field
+ * over a red rule, tombstone lines, and wall text. Each field
  * is its own text node, in field order, so a screen reader reads the label as
  * written.
  */
@@ -199,8 +199,6 @@ export function LabelCard({
           </Text>
         </Animated.View>
       ) : null}
-
-      <View style={[styles.hole, { backgroundColor: colors.wall }]} />
     </View>
   );
 }
@@ -211,7 +209,10 @@ const GREY = [...L, ...L, ...L, 0, 0, 0, 1, 0];
 
 const styles = StyleSheet.create({
   card: {
+    // Centred when the screen is wider than a label may be.
+    width: '100%',
     maxWidth: labelMaxWidth,
+    alignSelf: 'center',
     padding: spacing.lg,
     borderWidth: StyleSheet.hairlineWidth,
     borderRadius: cardRadius,
@@ -234,13 +235,4 @@ const styles = StyleSheet.create({
     transform: [{ rotate: '-6deg' }],
   },
   stampWord: { textTransform: 'uppercase', letterSpacing: 1.5 },
-  // The card's punched hole, through which the wall shows.
-  hole: {
-    alignSelf: 'center',
-    width: 14,
-    // Sized by aspect ratio: nothing on a label has a fixed height (see the components test).
-    aspectRatio: 1,
-    borderRadius: 7,
-    marginTop: spacing.md,
-  },
 });

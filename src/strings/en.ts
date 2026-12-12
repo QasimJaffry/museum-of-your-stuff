@@ -29,7 +29,7 @@ export const en = {
     wing: 'Wing',
     exhibition: 'Exhibition',
     deaccession: 'Deaccession',
-    loanOut: 'Loan out',
+    loanOut: 'Share this label',
     museumOffice: 'Museum Office',
     curatorsRequest: "The Curator's Request",
   },
@@ -38,16 +38,47 @@ export const en = {
     nameTemplate: (name: string) => `The ${name} Museum of Everyday Objects`,
     purpose:
       'A permanent record of the things in your life, catalogued with appropriate seriousness.',
+    steps: [
+      'Photograph something you own.',
+      'The museum cuts it out and hangs it.',
+      'A curator writes its label.',
+    ],
+    sampleDescription: 'A rubber duck, cut out as a sticker',
     nameLabel: 'The museum is named for',
     namePlaceholder: 'A surname, a street, a cat',
     curatorHeading: 'Appoint a curator',
     open: 'Open the museum',
   },
 
+  /** The museum after hours: the objects are left unattended and have views. */
+  night: {
+    title: 'After Hours',
+    subtitle: 'The objects have been left unattended.',
+    toGallery: 'Lights on',
+    hint: 'Tap one. It will not like it.',
+    empty: 'The museum is empty. Not even the objects are here.',
+    poked: 'Please do not touch the objects.',
+    /** What an object says when nobody is looking. `title` is the label's title. */
+    lines: [
+      (title: string) => `I am a ${title.toLowerCase()}. I was not consulted.`,
+      () => 'Has anyone seen the Director.',
+      () => 'The Critic is staring at me again.',
+      () => 'Nobody has asked how I am.',
+      () => 'Please do not file me under miscellaneous.',
+      () => 'This is not what the label said.',
+      () => 'I would like to speak to the Registrar.',
+      () => 'Do not look at my accession number.',
+      (title: string) => `Someone should dust the ${title.toLowerCase()}. It is me. I mean me.`,
+      () => 'I have notes on the lighting.',
+    ],
+  },
+
   gallery: {
     collectionSummary: (objects: number, wings: number) =>
       `Collection: ${plural(objects, 'object', 'objects')} · ${plural(wings, 'wing', 'wings')}`,
-    empty: 'The collection awaits its first object. Anything you own will do.',
+    empty:
+      'The collection awaits its first object. Photograph anything you own and a curator will write its label.',
+    acquireFirst: 'Acquire the first object',
     mainHall: 'Main Hall',
     requestDismiss: 'Not today',
     expanded: 'The museum has expanded. A second wing is open.',
@@ -56,19 +87,48 @@ export const en = {
     newAcquisition: 'New acquisition.',
     wallLabel: (stop: number, title: string, date: string, medium: string, number: string) =>
       `Stop ${stop}. ${title}, ${date}. ${medium}. ${number}`,
-    doorway: (room: string) => `Doorway to ${room}`,
     expandedAction: 'Visit the wings',
     nav: {
-      exhibitions: 'Exhibitions',
-      wings: 'Wings',
       requests: 'Requests',
       catalogue: 'Catalogue',
+      curators: 'Curators',
+      /** The exhibitions: the toolbar has room for one short word. */
+      shows: 'Shows',
       office: 'Office',
     },
+    onDisplay: (objects: number) =>
+      `${objects === 0 ? 'Opening soon' : `${plural(objects, 'object', 'objects')}.`}\nAdmission free.`,
+    newWing: 'New wing',
+    share: 'Share the museum',
+    afterHours: 'After hours',
+    /** The row of room chips, as the screen reader names it. */
+    rooms: 'Rooms',
     backup:
       'A number of objects have arrived since the collection was last exported. The museum recommends a copy.',
     backupAction: 'Export',
     backupLater: 'Later',
+  },
+
+  /** The poster: the whole museum on one tall image, for a story. */
+  poster: {
+    heading: 'Share the museum',
+    room: (n: number, of: number) => `Room ${n} of ${of}`,
+    since: (year: number) => `Est. ${year}`,
+    stub: (objects: number) => `${plural(objects, 'object', 'objects')}. Admission free.`,
+    curated: (curator: string, notes: boolean) =>
+      `Curated by ${curator}${notes ? ', with notes from the Director' : ''}.`,
+    admit: 'Admit visitor',
+    visitor: (n: number) => `No. ${n}`,
+    paint: 'The wall',
+    paints: { tomato: 'Tomato', cobalt: 'Cobalt', butter: 'Butter', mint: 'Mint', night: 'Night' },
+    share: 'Share the poster',
+    save: 'Save to photos',
+    saved: 'Saved to photos.',
+    savePermission: 'The museum needs permission to save to your photos.',
+    failed: 'The poster could not be made. Try again.',
+    describe: (museum: string, objects: number) =>
+      `A poster for ${museum}, with ${plural(objects, 'object', 'objects')} on it.`,
+    empty: 'The poster needs at least one object. Acquire something first.',
   },
 
   admission: {
@@ -97,7 +157,7 @@ export const en = {
     preview: 'The photograph, awaiting acceptance.',
     permissionTitle: 'The museum needs the camera to acquire objects.',
     permissionBody:
-      'The camera is used only while this screen is open. Photographs stay on this phone.',
+      'The camera is used only while this screen is open. Each photograph is sent once to the curator to be catalogued, and is kept only on this phone.',
     permissionAsk: 'Allow the camera',
     permissionSettings: 'Open settings',
     note: 'A note for the record (optional)',
@@ -112,7 +172,7 @@ export const en = {
     stop: (n: number) => `Stop ${n}`,
     edit: 'Edit',
     relabel: 'Another curator',
-    loanOut: 'Loan out',
+    loanOut: 'Share this label',
     moveTo: 'Move to',
     deaccession: 'Deaccession',
     deaccessionTitle: 'Deaccession this object',
@@ -184,16 +244,14 @@ export const en = {
     ask: 'Ask for a label',
     alreadyWritten: 'Display their label',
     queued: 'The curator has the object under consideration.',
-    hangsIn: (finish: string) => `Their labels hang in ${finish} frames.`,
-    finishes: { gilt: 'gilt', ebony: 'ebony', walnut: 'walnut', silver: 'silver' },
   },
 
   loan: {
-    heading: 'Loan out',
+    heading: 'Share this label',
     portrait: 'Post',
     story: 'Story',
-    dayWall: 'Light wall',
-    nightWall: 'Dark wall',
+    dayWall: 'Daylight',
+    nightWall: 'After hours',
     wallTextOn: 'Wall text shown',
     wallTextOff: 'Wall text omitted',
     share: 'Share',
@@ -201,6 +259,8 @@ export const en = {
     saved: 'Saved to photos.',
     savePermission: 'The museum needs permission to save to your photos.',
     from: (museum: string) => `From ${museum}`,
+    madeWith: 'Catalogued at The Museum of Your Stuff',
+    fileName: (accessionNo: string) => `museum-label-${accessionNo.replace(/\W/g, '-')}`,
   },
 
   report: {
@@ -238,7 +298,8 @@ export const en = {
     empty:
       'No exhibitions have been mounted. An exhibition hangs three to eight objects together under one title, with an introduction panel written by a curator.',
     new: 'Mount an exhibition',
-    tooFew: 'An exhibition needs three labelled objects.',
+    toGo: (n: number) =>
+      `The first exhibition can be mounted after ${n} more labelled ${n === 1 ? 'object' : 'objects'}.`,
     step: (n: number) => `Step ${n} of 3`,
     chooseObjects: 'Choose three to eight objects',
     chosen: (n: number) => `${n} chosen`,
@@ -377,6 +438,8 @@ export const en = {
     stamp: 'Accessioned',
     acquiredByRequest: 'Acquired by request',
     awaitingCataloguing: 'Awaiting cataloguing',
+    /** A cataloguing attempt failed for a reason other than the line or the daily limit. */
+    retrying: 'The curator’s reply was unreadable. The museum will try again shortly.',
   },
 
   cataloguing: {
@@ -385,6 +448,11 @@ export const en = {
     inProgress: 'The curator is examining the work.',
     toGallery: 'Hang it in the Gallery',
     retake: 'Acquire another',
+    tryNow: 'Try again now',
+    /** While the photograph is cut out and the label is written. */
+    holdStill: 'The museum is deciding what this is.',
+    steps: { lifted: 'Lifted', measuring: 'Measuring', label: 'Label' },
+    stepDone: (step: string) => `${step}, done`,
   },
 
   /** Keyed by ErrorMessageKey in src/core/errors.ts. */

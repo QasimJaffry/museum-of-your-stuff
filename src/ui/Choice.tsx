@@ -16,7 +16,7 @@ export interface ChoiceProps {
   children?: ReactNode;
 }
 
-/** A selectable card. Selection is announced and drawn as a thicker rule, never by colour alone. */
+/** A selectable card. Selection is announced, filled and drawn as a thicker rule, never by colour alone. */
 export function Choice({
   title,
   detail,
@@ -26,6 +26,7 @@ export function Choice({
   children,
 }: ChoiceProps) {
   const { colors } = useTheme();
+  const ink = selected ? 'onRope' : 'paperInk';
   return (
     <Pressable
       onPress={() => {
@@ -38,26 +39,27 @@ export function Choice({
         styles.card,
         pressed && styles.sunk,
         {
-          backgroundColor: colors.card,
+          // Selection is filled as well as ruled, so it reads at a glance.
+          backgroundColor: selected ? colors.rope : colors.card,
           // The rule is always reserved so the text does not shift when a card is selected.
-          borderColor: selected ? colors.paperInk : colors.card,
+          borderColor: selected ? colors.onRope : colors.card,
           borderWidth: 3,
         },
       ]}
     >
       <View style={styles.head}>
-        <Text variant="maker" color="paperInk" style={styles.title}>
+        <Text variant="maker" color={ink} style={styles.title}>
           {title}
         </Text>
         {/* A checkbox on its own has nothing to be compared with, so it carries the ruled box of a registrar's form. */}
         {role === 'checkbox' ? (
-          <View style={[styles.box, { borderColor: colors.paperInk }]}>
-            {selected ? <View style={[styles.tick, { backgroundColor: colors.paperInk }]} /> : null}
+          <View style={[styles.box, { borderColor: colors[ink] }]}>
+            {selected ? <View style={[styles.tick, { backgroundColor: colors[ink] }]} /> : null}
           </View>
         ) : null}
       </View>
       {detail ? (
-        <Text variant="title" color="paperInkSoft">
+        <Text variant="title" color={selected ? 'onRope' : 'paperInkSoft'}>
           {detail}
         </Text>
       ) : null}

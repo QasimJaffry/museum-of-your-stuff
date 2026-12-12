@@ -17,7 +17,7 @@ import type { WallName } from '@/ui/tokens';
 import { buildArchive, openArchive } from './archive';
 import * as repo from './db/repo';
 import type { Exhibition, MuseumObject, ReportReason } from './db/types';
-import type { MuseumDeps } from './ports';
+import { stickerFiles, type MuseumDeps } from './ports';
 
 /**
  * Everything the museum does, as plain functions over the ports. Screens call
@@ -230,7 +230,7 @@ export async function deaccession(deps: MuseumDeps, objectId: string): Promise<v
   const object = await repo.getObject(deps.db, objectId);
   if (!object) return;
   await repo.deleteObject(deps.db, objectId);
-  await deps.images.remove([object.imagePath, object.thumbPath]);
+  await deps.images.remove([object.imagePath, object.thumbPath, ...stickerFiles(objectId)]);
   deps.changed();
 }
 

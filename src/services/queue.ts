@@ -107,6 +107,12 @@ let again = false;
  * Runs every due job, oldest first. Calls made while a run is in progress
  * join that run, which then looks again for jobs added since it started.
  */
+/** When the next waiting job falls due, or null when nothing waits. */
+export async function nextJobAt(deps: MuseumDeps): Promise<number | null> {
+  const jobs = await repo.listJobs(deps.db);
+  return jobs.length ? Math.min(...jobs.map((job) => job.nextAttemptAt)) : null;
+}
+
 export function processQueue(deps: MuseumDeps): Promise<JobOutcome[]> {
   if (running) {
     again = true;

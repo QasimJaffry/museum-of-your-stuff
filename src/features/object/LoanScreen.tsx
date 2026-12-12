@@ -13,10 +13,10 @@ import { strings } from '@/strings';
 import {
   Button,
   Choice,
-  Frame,
   LabelCard,
   Screen,
   spacing,
+  Sticker,
   Text,
   ThemeProvider,
   useTheme,
@@ -33,14 +33,23 @@ type Format = keyof typeof FORMATS;
 const outputHeight = (format: Format, wallText: boolean) =>
   format === 'portrait' && wallText ? 1620 : FORMATS[format];
 
-/** The image itself: wall, framed object, label, and the museum's name small at the foot. */
+/**
+ * The image is laid out at this width and scaled to fit the preview, so the label's type is
+ * small enough for the whole card to fit any format; the export is resampled to 1080 wide.
+ */
+const DESIGN_WIDTH = 440;
+
+/** The image itself: the museum's name, the sticker, the label, and the app at the foot. */
 function LoanCard({ children, museum }: { children: React.ReactNode; museum: string }) {
   const { colors } = useTheme();
   return (
     <View style={[styles.card, { backgroundColor: colors.wall }]}>
+      <Text variant="maker" color="ink" style={styles.header} numberOfLines={2}>
+        {museum}
+      </Text>
       <View style={styles.cardBody}>{children}</View>
       <Text variant="caption" color="inkSoft" style={styles.footer}>
-        {strings.loan.from(museum)}
+        {strings.loan.madeWith}
       </Text>
     </View>
   );
@@ -62,6 +71,7 @@ export function LoanScreen() {
   const [wall, setWall] = useState<WallName>('day');
   const [wallText, setWallText] = useState(true);
   const [notice, setNotice] = useState<string | null>(null);
+  const [previewWidth, setPreviewWidth] = useState(0);
   const s = strings.loan;
 
   if (!data?.object?.label) return null;
@@ -75,6 +85,7 @@ export function LoanScreen() {
       width: OUTPUT_WIDTH,
       height: outputHeight(format, wallText),
       result: 'tmpfile',
+      fileName: strings.loan.fileName(object.accessionNo),
     });
 
   const share = async () => {
@@ -118,25 +129,36 @@ export function LoanScreen() {
         onPress={() => setWallText(!wallText)}
       />
 
-      {/* The live preview is the very view that is captured, at the output's proportions. */}
+      {/* The live preview is the very view that is captured, scaled to the screen. */}
       <View
-        ref={shot}
-        collapsable={false}
+        onLayout={(e) => setPreviewWidth(e.nativeEvent.layout.width)}
         style={[styles.preview, { aspectRatio: OUTPUT_WIDTH / outputHeight(format, wallText) }]}
       >
-        <ThemeProvider wall={wall}>
-          <LoanCard museum={museum.name}>
-            <Frame
-              source={deps.images.uri(object.imagePath)}
-              description={label.title}
-              style={[
-                styles.frame,
-                { width: format === 'story' ? '70%' : wallText ? '38%' : '60%' },
-              ]}
-            />
-            <LabelCard label={label} showWallText={wallText} style={styles.label} />
-          </LoanCard>
-        </ThemeProvider>
+        <View
+          ref={shot}
+          collapsable={false}
+          style={{
+            width: DESIGN_WIDTH,
+            height: (DESIGN_WIDTH * outputHeight(format, wallText)) / OUTPUT_WIDTH,
+            transformOrigin: 'top left',
+            transform: [{ scale: previewWidth / DESIGN_WIDTH }],
+          }}
+        >
+          <ThemeProvider wall={wall}>
+            <LoanCard museum={museum.name}>
+              {/* The sticker takes whatever room the label leaves. */}
+              <View style={styles.stickerRoom}>
+                <Sticker
+                  sticker={deps.images.sticker(object.id)}
+                  source={deps.images.uri(object.imagePath)}
+                  description={label.title}
+                  style={styles.frame}
+                />
+              </View>
+              <LabelCard label={label} showWallText={wallText} style={styles.label} />
+            </LoanCard>
+          </ThemeProvider>
+        </View>
       </View>
 
       {notice ? (
@@ -155,12 +177,14 @@ export function LoanScreen() {
 const styles = StyleSheet.create({
   options: { flexDirection: 'row', gap: spacing.md },
   option: { flex: 1 },
-  preview: { width: '100%', marginTop: spacing.lg, overflow: 'hidden' },
-  card: { flex: 1, padding: spacing.lg, justifyContent: 'space-between' },
-  cardBody: { flex: 1, justifyContent: 'center' },
-  frame: { alignSelf: 'center' },
-  label: { marginTop: spacing.md },
-  footer: { textAlign: 'center', paddingTop: spacing.sm },
+  preview: { width: '100%', marginTop: spacing.lg, overflow: 'hidden', borderRadius: 12 },
+  card: { flex: 1, padding: spacing.xl },
+  header: { textAlign: 'center', marginBottom: spacing.md },
+  cardBody: { flex: 1, justifyContent: 'flex-end' },
+  stickerRoom: { flex: 1, minHeight: 0, alignItems: 'center', justifyContent: 'center' },
+  frame: { height: '100%', maxWidth: '100%', aspectRatio: 1 },
+  label: { marginTop: spacing.md, flexShrink: 0 },
+  footer: { textAlign: 'center', paddingTop: spacing.md },
   notice: { marginTop: spacing.md },
   actions: { marginTop: spacing.lg, gap: spacing.sm },
 });

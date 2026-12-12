@@ -1,5 +1,15 @@
 import { contrastRatio } from '../contrast';
-import { palettes, spacing, textPairs, typography, uiPairs, type WallName } from '../tokens';
+import {
+  palettes,
+  posterPaints,
+  rooms,
+  spacing,
+  textPairs,
+  typography,
+  uiPairs,
+  type RoomName,
+  type WallName,
+} from '../tokens';
 
 describe('design tokens', () => {
   it('computes known contrast ratios', () => {
@@ -25,11 +35,25 @@ describe('design tokens', () => {
     );
   });
 
+  describe.each(Object.keys(rooms) as RoomName[])('the %s room', (room) => {
+    const c = rooms[room];
+    it('keeps its ink, its soft ink and its action legible', () => {
+      expect(contrastRatio(c.ink, c.wall)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(c.inkSoft, c.wall)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(c.onRope, c.rope)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(c.rope, c.wall)).toBeGreaterThanOrEqual(3);
+    });
+  });
+
+  it.each(Object.entries(posterPaints))('sets the %s poster in legible ink', (_, paint) => {
+    expect(contrastRatio(paint.ink, paint.wall)).toBeGreaterThanOrEqual(4.5);
+  });
+
   it('uses the spacing scale 4, 8, 12, 16, 24, 32, 48', () => {
     expect(Object.values(spacing)).toEqual([4, 8, 12, 16, 24, 32, 48]);
   });
 
-  it('sets wall text at 16 on a 24 line', () => {
+  it('sets wall text at 17 on a 26 line', () => {
     expect(typography.wallText).toMatchObject({ fontSize: 17, lineHeight: 26 });
   });
 });

@@ -213,7 +213,7 @@ const styles = StyleSheet.create({
   },
   finder: { flex: 1, margin: spacing.xxl },
   marks: { ...StyleSheet.absoluteFill },
-  mark: { position: 'absolute', width: MARK, height: MARK, borderColor: '#FFFFFF' },
+  mark: { position: 'absolute', width: MARK, height: MARK, borderColor: palettes.night.ink },
   bottomRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -225,8 +225,8 @@ const styles = StyleSheet.create({
     height: 72,
     borderRadius: 36,
     borderWidth: 4,
-    borderColor: '#FFFFFF',
-    backgroundColor: 'rgba(255, 255, 255, 0.25)',
+    borderColor: palettes.night.ink,
+    backgroundColor: palettes.night.mat,
   },
   dimmed: { opacity: 0.6 },
   // Equal sides keep the shutter centred whatever the library label's width.

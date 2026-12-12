@@ -8,7 +8,7 @@ import { getMuseum, relabel, updateOffice } from '@/services/museum';
 import type { MuseumDeps } from '@/services/ports';
 import { processQueue } from '@/services/queue';
 import { strings } from '@/strings';
-import { Choice, finishForVoice, Gilt, Screen, spacing, Text, useTheme } from '@/ui';
+import { Choice, curatorColor, Screen, spacing, Text, useTheme } from '@/ui';
 
 import { useDeps, useMuseumData } from '../museum';
 
@@ -59,22 +59,22 @@ export function CuratorsScreen() {
             ? s.alreadyWritten
             : s.ask
           : s.appoint;
-        const finish = finishForVoice[id] ?? 'gilt';
         return (
           <Choice key={id} title={curator.name} selected={current} onPress={() => void choose(id)}>
-            <View style={styles.finishRow}>
-              {/* A corner of the moulding this curator's work hangs in. */}
-              <View style={styles.swatch} accessible={false}>
-                <Gilt finish={finish} />
-                <View style={[styles.swatchMat, { backgroundColor: colors.mat }]} />
-              </View>
-              <Text variant="caption" color="paperInkSoft" style={styles.flex}>
-                {s.hangsIn(s.finishes[finish])}
+            <View style={styles.row}>
+              <Text variant="body" color="paperInk" style={[styles.description, styles.flex]}>
+                {curator.description}
               </Text>
+              {/* The colour this curator's chip wears on every label they write. */}
+              <View
+                accessible={false}
+                style={[styles.badge, { backgroundColor: curatorColor[id] }]}
+              >
+                <Text variant="display" style={[styles.initial, { color: colors.card }]}>
+                  {initial(curator.name)}
+                </Text>
+              </View>
             </View>
-            <Text variant="body" color="paperInk" style={styles.description}>
-              {curator.description}
-            </Text>
             {curator.samples.map((sample) => (
               <Text key={sample} variant="title" color="paperInkSoft">
                 {sample}
@@ -90,11 +90,21 @@ export function CuratorsScreen() {
   );
 }
 
+/** "The Critic" is C. */
+export const initial = (name: string) => name.split(' ').pop()?.charAt(0) ?? '';
+
 const styles = StyleSheet.create({
   notice: { marginBottom: spacing.lg },
   description: { marginVertical: spacing.sm },
-  finishRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginTop: spacing.sm },
-  swatch: { width: 36, height: 44, padding: 6, boxShadow: '0px 3px 4px rgba(0, 0, 0, 0.35)' },
-  swatchMat: { flex: 1 },
+  row: { flexDirection: 'row', gap: spacing.md, alignItems: 'flex-start' },
   flex: { flex: 1 },
+  badge: {
+    marginTop: spacing.sm,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  initial: { fontSize: 20, lineHeight: 24, letterSpacing: 0 },
 });

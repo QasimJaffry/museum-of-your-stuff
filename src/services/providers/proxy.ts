@@ -18,6 +18,12 @@ export interface ProxyOptions {
 export function createProxyClient(options: ProxyOptions) {
   const fetcher = options.fetcher ?? fetch;
   const base = options.baseUrl.replace(/\/+$/, '');
+  // Without an address every request goes to a relative path and comes back unreadable; say so at start-up.
+  if (!/^https?:\/\//.test(base)) {
+    throw new Error(
+      'EXPO_PUBLIC_PROXY_URL is not an http(s) address. Fix it in .env.local or remove it.',
+    );
+  }
 
   // Photographs and notes must not cross the network in the clear; plain http is for a machine on this one.
   const clear = /^http:\/\/(?!localhost|127\.0\.0\.1|10\.0\.2\.2)/.test(base);

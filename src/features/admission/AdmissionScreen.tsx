@@ -54,7 +54,7 @@ const enter = () => {
 };
 
 /** The perforated line between ticket and stub, with a notch punched at each end. Drawn by Skia. */
-function Perforation({ wall, paper }: { wall: string; paper: string }) {
+function Perforation({ wall, paper, rule }: { wall: string; paper: string; rule: string }) {
   return (
     <Canvas style={styles.perforation} pointerEvents="none">
       <Line
@@ -66,7 +66,7 @@ function Perforation({ wall, paper }: { wall: string; paper: string }) {
       <Line
         p1={vec(NOTCH + 6, 9)}
         p2={vec(TICKET_WIDTH - NOTCH - 6, 9)}
-        color="#B79C87"
+        color={rule}
         strokeWidth={2}
       >
         <DashPathEffect intervals={[5, 4]} />
@@ -161,7 +161,7 @@ export function AdmissionScreen() {
             </Text>
           </View>
         </View>
-        <Perforation wall={colors.wall} paper={colors.card} />
+        <Perforation wall={colors.wall} paper={colors.card} rule={colors.hairline} />
         {reduceMotion ? (
           stubBody
         ) : (

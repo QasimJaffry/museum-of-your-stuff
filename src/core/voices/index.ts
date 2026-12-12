@@ -100,7 +100,7 @@ export function buildObservePrompt(): Prompt {
       '- "materials": one to four materials that are visible',
       '- "colours": the main colours',
       '- "visibleText": every word or number legible on the object, exactly as written, or []',
-      `- "sizeClass": one of ${SIZE_CLASSES.map((size) => `"${size}"`).join(', ')}`,
+      `- "sizeClass": one of ${SIZE_CLASSES.map((size) => `"${size}"`).join(', ')}. "palm-sized" fits in a closed hand (a key); "hand-held" is held in one hand (a mug, a phone); "tabletop" is set on a table or desk (a laptop, a lamp); "furniture-scale" stands on the floor (a chair); "architectural" is part of a building (a door)`,
       '- "condition": a few words on visible wear',
       '- "setting": where the object is, such as "kitchen counter"',
       '- "containsPerson": true if any person, face or body part other than a hand holding the object is visible',
