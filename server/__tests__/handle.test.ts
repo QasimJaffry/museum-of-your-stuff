@@ -172,10 +172,13 @@ describe('the proxy', () => {
 
   it('observes: asks again once when fields are missing', async () => {
     const replies = ['{"object":"cassette"}', JSON.stringify(SAMPLE_OBSERVATION)];
-    const { env, provider, deps } = setup(() => replies.shift() ?? '');
+    const { env, provider, deps, kv } = setup(() => replies.shift() ?? '');
     const response = await handle(post('/v1/observe', { image: IMAGE }), env, deps);
     expect(response.status).toBe(200);
     expect(provider.calls).toHaveLength(2);
+    // Both model calls count against the shared ceiling; the visitor is charged once.
+    expect(kv.data.get('count:all:2026-11-17')).toBe('2');
+    expect(kv.data.get(`count:observe:2026-11-17:${INSTALL}`)).toBe('1');
     expect(((await response.json()) as { observation: unknown }).observation).toEqual(
       SAMPLE_OBSERVATION,
     );

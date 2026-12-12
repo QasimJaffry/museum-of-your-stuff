@@ -84,6 +84,18 @@ const fail = (status: number, error: ErrorCode): Response => json(status, { erro
 
 const utcDay = (now: Date): string => now.toISOString().slice(0, 10);
 
+/**
+ * Counts one more model call against the shared daily ceiling, for a retry the visitor is not
+ * charged for. False when the ceiling is reached.
+ */
+async function spendShared(env: Env, now: Date): Promise<boolean> {
+  const globalKey = `count:all:${utcDay(now)}`;
+  const global = Number((await env.STATE.get(globalKey)) ?? '0');
+  if (global >= Number(env.GLOBAL_DAILY_LIMIT ?? GLOBAL_DAILY_LIMIT)) return false;
+  await env.STATE.put(globalKey, String(global + 1), { expirationTtl: COUNTER_TTL_SECONDS });
+  return true;
+}
+
 /** Counts a call against a per-install daily allowance. False when the allowance is spent. */
 async function spend(
   env: Env,
@@ -225,6 +237,8 @@ export async function handle(request: Request, env: Env, deps: Deps = {}): Promi
       // The model sometimes drops fields; one more try usually returns them all.
       let observation: unknown = null;
       for (let attempt = 0; attempt < 2; attempt += 1) {
+        // The second try is a model call too: it counts against the shared ceiling, not the visitor.
+        if (attempt === 1 && !(await spendShared(env, now))) break;
         const text = await active.chat({
           model: active.observeModel,
           prompt: buildObservePrompt(),
