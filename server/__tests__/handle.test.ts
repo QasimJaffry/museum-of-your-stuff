@@ -304,6 +304,24 @@ describe('the proxy', () => {
     expect((await as('install-cccccccccccccccc')).status).toBe(429);
   });
 
+  it('stops one address at its own daily allowance, whatever install ids it invents', async () => {
+    const { env, deps } = setup(() => JSON.stringify(SAMPLE_OBSERVATION));
+    env.DAILY_LIMIT = '1000';
+    const from = (i: number, ip: string) =>
+      handle(
+        post(
+          '/v1/observe',
+          { image: IMAGE },
+          { 'x-install-id': `install-${String(i).padStart(16, '0')}`, 'cf-connecting-ip': ip },
+        ),
+        env,
+        deps,
+      );
+    for (let i = 0; i < 30; i += 1) expect((await from(i, '203.0.113.7')).status).toBe(200);
+    expect((await from(30, '203.0.113.7')).status).toBe(429);
+    expect((await from(31, '198.51.100.9')).status).toBe(200);
+  });
+
   it('limits how many reports one install may store in a day', async () => {
     const { env, deps } = setup();
     const report = () =>

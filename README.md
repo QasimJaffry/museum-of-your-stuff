@@ -52,6 +52,19 @@ marketing/      store, video and portfolio assets, and the script that builds th
 - **Checks:** every label is checked before it is shown: length, invented numbers and brands, banned stock phrases, exclamation marks, the object named, size, date and credit form. A label that fails is written again, and if it fails twice the curator's built-in template is used.
 - **Quality:** 316 tests, ESLint, Prettier and a typecheck in CI; every text and background colour pair is tested against WCAG AA; `src/core` is kept free of React and Expo by a lint rule and a test.
 
+### What it costs, and how it is kept from running away
+
+Every label is a paid model call, so the proxy defends the budget in layers. A request must pass each one:
+
+| Layer       | Limit                                     | Why                                                      |
+| ----------- | ----------------------------------------- | -------------------------------------------------------- |
+| Install     | 3 photos a day free, 60 text calls        | The product's own allowance                              |
+| Address     | 30 photos a day per IP                    | An install id is free to invent; this bounds a script    |
+| Everything  | 450 model calls a day, retries included   | Sized to the Workers AI free allocation (10,000 neurons) |
+| Attestation | Play Integrity (built, off until release) | Only the real app, from Play, may ask                    |
+
+A photo costs about 40 neurons (two model calls), so the free allocation covers roughly 250 a day; on Workers Paid ($5 a month plus $0.011 per 1,000 neurons) a photo is about $0.0004. When a layer is reached the visitor sees that the department has closed for the day and the object waits for midnight UTC; the app never shows a raw error. Rude notes, text on the photo and rude labels are filtered by one rule that runs on the phone and on the Worker. The arithmetic is in DECISIONS items 155, 157 and 158.
+
 The reasons behind each choice are in [DECISIONS.md](DECISIONS.md).
 
 ## Run it

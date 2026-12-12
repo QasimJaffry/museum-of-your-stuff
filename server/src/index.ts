@@ -28,6 +28,8 @@ const COUNTER_TTL_SECONDS = 2 * 86_400;
 const GLOBAL_DAILY_LIMIT = 1500;
 const REPORTS_PER_INSTALL_PER_DAY = 10;
 const REPORTS_PER_DAY = 500;
+/** An install id is free to invent, so one address also has a day's allowance, wide enough for a household or a café. */
+const IP_DAILY_LIMIT = { observe: 30, write: 200 } as const;
 
 const installIdSchema = z.string().regex(/^[A-Za-z0-9-]{16,64}$/);
 const failureSchema = z.object({ rule: z.string().max(40), message: z.string().max(400) });
@@ -301,6 +303,14 @@ export async function handle(request: Request, env: Env, deps: Deps = {}): Promi
     };
   }
 
+  const ip = request.headers.get('cf-connecting-ip');
+  if (ip) {
+    const ipKey = `count:ip:${kind}:${utcDay(now)}:${ip}`;
+    const used = Number((await env.STATE.get(ipKey)) ?? '0');
+    if (used >= IP_DAILY_LIMIT[kind])
+      return finish(fail(429, 'daily-limit'), { reason: 'ip-limit' });
+    await env.STATE.put(ipKey, String(used + 1), { expirationTtl: COUNTER_TTL_SECONDS });
+  }
   if (!(await spend(env, installId.data, kind, limit, now))) {
     return finish(fail(429, 'daily-limit'));
   }
