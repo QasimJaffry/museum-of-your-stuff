@@ -322,6 +322,36 @@ describe('the proxy', () => {
     expect((await from(31, '198.51.100.9')).status).toBe(200);
   });
 
+  it('lets an install RevenueCat says is paying past the free allowance, and no other', async () => {
+    const { env, deps } = setup(() => JSON.stringify(SAMPLE_OBSERVATION));
+    env.DAILY_LIMIT = '1';
+    env.REVENUECAT_SECRET_KEY = 'sk_test';
+    const paying = 'install-paying0000000000';
+    const asked: string[] = [];
+    const fetcher = (async (url: string, init?: RequestInit) => {
+      asked.push(`${url} ${new Headers(init?.headers).get('authorization')}`);
+      const active = url.endsWith(paying);
+      return new Response(
+        JSON.stringify({
+          subscriber: {
+            entitlements: active ? { patron: { expires_date: '2027-01-01T00:00:00Z' } } : {},
+          },
+        }),
+      );
+    }) as unknown as typeof fetch;
+    const as = (install: string) =>
+      handle(post('/v1/observe', { image: IMAGE }, { 'x-install-id': install }), env, {
+        ...deps,
+        fetcher,
+      });
+    expect((await as(paying)).status).toBe(200);
+    expect((await as(paying)).status).toBe(200);
+    expect(asked).toEqual([`https://api.revenuecat.com/v1/subscribers/${paying} Bearer sk_test`]);
+    const free = 'install-free00000000000';
+    expect((await as(free)).status).toBe(200);
+    expect((await as(free)).status).toBe(429);
+  });
+
   it('limits how many reports one install may store in a day', async () => {
     const { env, deps } = setup();
     const report = () =>

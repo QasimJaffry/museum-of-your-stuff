@@ -161,8 +161,11 @@ export const en = {
       quote:
         'According to the Director, the piece supervises every bath, though it has never once helped.',
       quoteBy: 'The Critic, on a rubber duck',
-      // TODO(billing): placeholder terms; connect a subscription provider and show its real price.
-      terms: '7 days free, then $0.00 a year',
+      /** The price is the store's own string; the trial is mentioned only when the store offers one. */
+      terms: (price: string, trial: boolean, yearly: boolean) =>
+        `${trial ? 'Free to start, then ' : ''}${price}${yearly ? ' a year' : ''}`,
+      unavailable: 'The museum cannot reach the store just now.',
+      bought: 'Thank you. The museum has no daily limit for you now.',
       free: (limit: number) => `Or keep ${limit} labels a day, free.`,
       start: 'Start my free week',
       restore: 'Restore purchases',

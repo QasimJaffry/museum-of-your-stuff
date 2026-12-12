@@ -15,6 +15,7 @@ import Animated, {
 import type { VoiceId } from '@/core/label/schema';
 import { FREE_DAILY_LIMIT } from '@/core/limits';
 import { CURATORS, CURATOR_ORDER, DEFAULT_VOICE } from '@/core/voices';
+import { buy, loadOffer, restore, type Offer } from '@/services/billing';
 import { foundMuseum, recordOnboarding, updateOffice } from '@/services/museum';
 import { strings } from '@/strings';
 import {
@@ -230,6 +231,24 @@ export function OnboardingScreen() {
       await updateOffice(deps, { anniversaries: true, requestNotices: true });
     }
     next();
+  };
+
+  const [offer, setOffer] = useState<Offer | null>(null);
+  useEffect(() => {
+    if (step === 'paywall') void loadOffer(deps).then(setOffer);
+  }, [step, deps]);
+
+  const subscribe = async () => {
+    if (offer && (await buy(deps, offer))) {
+      await confirm(noticeOf(s.paywall.bought));
+      finish();
+    }
+  };
+  const restorePurchases = async () => {
+    if (await restore(deps)) {
+      await confirm(noticeOf(s.paywall.bought));
+      finish();
+    } else await confirm(noticeOf(s.paywall.nothingToRestore));
   };
 
   const finish = () =>
@@ -455,7 +474,9 @@ export function OnboardingScreen() {
         <Ticket
           top={
             <Text variant="display" color="paperInk" style={styles.price}>
-              {s.paywall.terms}
+              {offer
+                ? s.paywall.terms(offer.price, offer.trial, offer.yearly)
+                : s.paywall.unavailable}
             </Text>
           }
           bottom={
@@ -471,13 +492,12 @@ export function OnboardingScreen() {
     );
     footer = (
       <>
-        {/* TODO(billing): start the trial here once a subscription provider is connected. */}
-        <Button label={s.paywall.start} onPress={finish} />
+        {offer ? <Button label={s.paywall.start} onPress={() => void subscribe()} /> : null}
         <Quiet>
           <Button
             kind="text"
             label={s.paywall.restore}
-            onPress={() => void confirm(noticeOf(s.paywall.nothingToRestore))}
+            onPress={() => void restorePurchases()}
             style={flat}
           />
           <Button kind="text" label={s.paywall.keepFree} onPress={finish} style={flat} />

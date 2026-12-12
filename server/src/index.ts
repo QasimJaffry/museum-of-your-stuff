@@ -120,6 +120,37 @@ async function spend(
   return true;
 }
 
+/**
+ * Whether RevenueCat says this install holds an active `patron` entitlement. The install id is the
+ * RevenueCat user. Asked only once a visitor is past the free allowance, and remembered a few minutes.
+ */
+async function isPatron(env: Env, installId: string, now: Date, fetcher: typeof fetch) {
+  if (!env.REVENUECAT_SECRET_KEY) return false;
+  const key = `patron:${installId}`;
+  const known = await env.STATE.get(key);
+  if (known !== null) return known === '1';
+  let active = false;
+  try {
+    const response = await fetcher(
+      `https://api.revenuecat.com/v1/subscribers/${encodeURIComponent(installId)}`,
+      { headers: { authorization: `Bearer ${env.REVENUECAT_SECRET_KEY}` } },
+    );
+    if (!response.ok) return false; // Not remembered: try again next time.
+    const body = (await response.json()) as {
+      subscriber?: { entitlements?: Record<string, { expires_date: string | null }> };
+    };
+    const entitlement = body.subscriber?.entitlements?.patron;
+    active = Boolean(
+      entitlement &&
+      (entitlement.expires_date === null || new Date(entitlement.expires_date) > now),
+    );
+  } catch {
+    return false;
+  }
+  await env.STATE.put(key, active ? '1' : '0', { expirationTtl: active ? 300 : 60 });
+  return active;
+}
+
 async function refund(env: Env, installId: string, kind: 'observe' | 'write', now: Date) {
   const key = `count:${kind}:${utcDay(now)}:${installId}`;
   const used = Number((await env.STATE.get(key)) ?? '0');
@@ -227,8 +258,15 @@ export async function handle(request: Request, env: Env, deps: Deps = {}): Promi
   }
 
   const kind = route === 'POST /v1/observe' ? 'observe' : 'write';
-  const limit =
-    kind === 'observe' ? Number(env.DAILY_LIMIT ?? FREE_DAILY_LIMIT) : DAILY_WRITE_LIMIT;
+  let limit = kind === 'observe' ? Number(env.DAILY_LIMIT ?? FREE_DAILY_LIMIT) : DAILY_WRITE_LIMIT;
+  if (kind === 'observe') {
+    const used = Number(
+      (await env.STATE.get(`count:observe:${utcDay(now)}:${installId.data}`)) ?? '0',
+    );
+    if (used >= limit && (await isPatron(env, installId.data, now, deps.fetcher ?? fetch))) {
+      limit = Number(env.PATRON_DAILY_LIMIT ?? 100);
+    }
+  }
 
   let run: () => Promise<Response>;
   if (route === 'POST /v1/observe') {
