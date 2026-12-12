@@ -7,8 +7,14 @@ const { AndroidHaptics: A, ImpactFeedbackStyle: I, NotificationFeedbackType: N }
  * What the visitor feels, named by purpose. On Android expo-haptics' iOS-style calls drive the
  * vibration motor; `performAndroidHapticsAsync` uses the haptics engine the system keys use.
  */
-const either = (android: Haptics.AndroidHaptics, ios: () => Promise<void>) => () =>
-  void (Platform.OS === 'android' ? Haptics.performAndroidHapticsAsync(android) : ios());
+const either = (android: Haptics.AndroidHaptics, other: () => Promise<void>) => () =>
+  void (
+    Platform.OS === 'android'
+      ? // Some constants are newer than the phone (segment-tick needs Android 14, confirm 11):
+        // the phone refuses them, and the motor stands in.
+        Haptics.performAndroidHapticsAsync(android).catch(other)
+      : other()
+  ).catch(() => undefined); // A haptic that cannot be felt is not an error.
 
 export const feel = {
   /** One choice among several: a card, a room, a door. */
