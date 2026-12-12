@@ -35,8 +35,8 @@ export const en = {
   },
 
   /**
-   * The first day: thirteen rooms from the door to the Main Hall. The testimonials and the price
-   * are PLACEHOLDERS (see DECISIONS.md): replace both before release.
+   * The first day: thirteen rooms from the door to the Main Hall. The proof and the paywall quote
+   * are real curator lines, not reviews; the price comes from the store (see DECISIONS.md).
    */
   onboarding: {
     continue: 'Continue',
@@ -71,23 +71,23 @@ export const en = {
       },
     },
     proof: {
-      headline: 'Visitors are already hanging their things.',
-      /** PLACEHOLDER testimonials: replace with real reviews before release. */
-      testimonials: [
+      headline: 'The curators have already started.',
+      /** Real lines the curators wrote for the test collection (see README), not visitors' reviews. */
+      curatorLines: [
         {
-          who: 'M.R.',
-          tag: 'Collector',
-          text: 'The Archaeologist dated my kettle to a period I do not remember. I have not stopped laughing.',
+          who: 'The Naturalist',
+          tag: 'Flamingo ornament',
+          text: 'The object survived four winters and the dog next door.',
         },
         {
-          who: 'T.A.',
-          tag: 'Moving house',
-          text: 'I photographed forty things before the van came. The wall looked better than the flat.',
+          who: 'The Critic',
+          tag: 'Sneakers',
+          text: 'As noted by the Director, these sneakers retired from running in 2019 but remain on the payroll.',
         },
         {
-          who: 'J.O.',
-          tag: 'Gift giver',
-          text: 'I sent my sister the label for her old teapot. She asked for the poster.',
+          who: 'The Archaeologist',
+          tag: 'Fidget spinner',
+          text: 'Scholars suggest this fidget spinner functioned as a primitive navigational tool for small-scale maritime expeditions.',
         },
       ],
     },
@@ -157,9 +157,10 @@ export const en = {
     },
     paywall: {
       headline: 'Your museum, with no daily limit.',
-      /** PLACEHOLDER quote: replace with a real review before release. */
-      quote: 'I added forty objects in a week and the wall still looked like a real gallery.',
-      quoteBy: 'T.A., Moving house',
+      /** A real label line, from a rubber duck in the test collection, not a review. */
+      quote:
+        'According to the Director, the piece supervises every bath, though it has never once helped.',
+      quoteBy: 'The Critic, on a rubber duck',
       // TODO(billing): placeholder terms; connect a subscription provider and show its real price.
       terms: '7 days free, then $0.00 a year',
       free: (limit: number) => `Or keep ${limit} labels a day, free.`,

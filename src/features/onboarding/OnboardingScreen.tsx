@@ -297,13 +297,13 @@ export function OnboardingScreen() {
     );
     footer = <Button label={s.continue} onPress={next} />;
   } else if (step === 'proof') {
-    // Three labels hung a little crooked on the butter wall, each with an object stuck to it.
-    const stickers = [art.teapot, art.sneakers, art.gnome];
+    // Three real labels hung a little crooked on the butter wall, each with its own object stuck to it.
+    const stickers = [art.flamingo, art.sneakers, art.spinner];
     body = (
       <>
         <Heading>{s.proof.headline}</Heading>
         <View style={styles.labels}>
-          {s.proof.testimonials.map((t, i) => (
+          {s.proof.curatorLines.map((t, i) => (
             <PaperLabel
               key={t.who}
               sticker={stickers[i] ?? art.duck}
