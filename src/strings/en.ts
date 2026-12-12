@@ -427,6 +427,10 @@ export const en = {
     empty:
       'No exhibitions have been mounted. An exhibition hangs three to eight objects together under one title, with an introduction panel written by a curator.',
     new: 'Mount an exhibition',
+    thisWeek: 'This week’s acquisitions',
+    thisWeekBody: (n: number) =>
+      `${n} objects arrived this week. The museum suggests they hang together.`,
+    thisWeekMount: 'Mount them together',
     toGo: (n: number) =>
       `The first exhibition can be mounted after ${n} more labelled ${n === 1 ? 'object' : 'objects'}.`,
     step: (n: number) => `Step ${n} of 3`,

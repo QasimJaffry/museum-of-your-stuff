@@ -112,6 +112,18 @@ describe('the first day', () => {
     expect(screen.queryByText(strings.gallery.requestDismiss)).toBeNull();
   });
 
+  test('a week of acquisitions is offered as a show, already chosen', async () => {
+    const { deps, show, acquireOne } = await museum();
+    for (let i = 0; i < 3; i += 1) await acquireOne();
+    await show(<ExhibitionsScreen />);
+    expect(await screen.findByText(strings.exhibitions.thisWeek)).toBeTruthy();
+    expect(screen.getByText(strings.exhibitions.thisWeekBody(3))).toBeTruthy();
+
+    mockParams = { ids: (await repo.listObjects(deps.db)).map((o) => o.id).join(',') };
+    await show(<BuilderScreen />);
+    expect(await screen.findByText(strings.exhibitions.chosen(3))).toBeTruthy();
+  });
+
   test('exhibitions short of objects point to the camera, not a greyed-out button', async () => {
     const { show, acquireOne } = await museum();
     await acquireOne();

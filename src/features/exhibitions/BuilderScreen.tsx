@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -24,8 +24,12 @@ const load = async (d: MuseumDeps) => ({
 export function BuilderScreen() {
   const deps = useDeps();
   const data = useMuseumData(load);
+  // The week's show arrives with its objects already chosen; they can still be changed.
+  const { ids } = useLocalSearchParams<{ ids?: string }>();
   const [step, setStep] = useState<1 | 2 | 3>(1);
-  const [chosen, setChosen] = useState<string[]>([]);
+  const [chosen, setChosen] = useState<string[]>(() =>
+    (ids ?? '').split(',').filter(Boolean).slice(0, EXHIBITION_MAX_OBJECTS),
+  );
   const [voice, setVoice] = useState<VoiceId | null>(null);
   const [panel, setPanel] = useState<{ title: string; intro: string } | null>(null);
   const s = strings.exhibitions;

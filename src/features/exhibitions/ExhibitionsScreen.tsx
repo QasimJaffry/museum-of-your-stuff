@@ -1,20 +1,30 @@
 import { router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { weeklyShow } from '@/core/exhibition';
 import { EXHIBITION_MIN_OBJECTS } from '@/core/limits';
 import * as repo from '@/services/db/repo';
 import type { MuseumDeps } from '@/services/ports';
 import { strings } from '@/strings';
-import { feel, Button, cardRadius, palettes, Screen, spacing, Text, useTheme } from '@/ui';
+import { feel, Button, cardRadius, palettes, rooms, Screen, spacing, Text, useTheme } from '@/ui';
 
 import { art } from '../art';
 import { useMuseumData } from '../museum';
 import { RoomHeader } from '../onboarding/pieces';
 
-const load = async (d: MuseumDeps) => ({
-  exhibitions: await repo.listExhibitions(d.db),
-  labelled: (await repo.listObjects(d.db)).filter((object) => object.label).length,
-});
+const load = async (d: MuseumDeps) => {
+  const exhibitions = await repo.listExhibitions(d.db);
+  const objects = await repo.listObjects(d.db);
+  return {
+    exhibitions,
+    labelled: objects.filter((object) => object.label).length,
+    thisWeek: weeklyShow(
+      objects.map((o) => ({ id: o.id, acquiredAt: o.acquiredAt, labelled: Boolean(o.label) })),
+      exhibitions,
+      d.clock.now(),
+    ),
+  };
+};
 
 export function ExhibitionsScreen() {
   const { colors } = useTheme();
@@ -26,6 +36,25 @@ export function ExhibitionsScreen() {
   return (
     <Screen room="catalogue">
       <RoomHeader title={s.heading} sticker={art.teapot} />
+      {/* The week's acquisitions, offered as a show already chosen. */}
+      {data.thisWeek ? (
+        <View style={[styles.week, { backgroundColor: rooms.poster.wall }]}>
+          <Text variant="display" style={{ color: rooms.poster.ink }}>
+            {s.thisWeek}
+          </Text>
+          <Text style={{ color: rooms.poster.ink }}>{s.thisWeekBody(data.thisWeek.length)}</Text>
+          <Button
+            kind="paper"
+            label={s.thisWeekMount}
+            onPress={() =>
+              router.push({
+                pathname: '/exhibitions/new',
+                params: { ids: data.thisWeek?.join(',') ?? '' },
+              })
+            }
+          />
+        </View>
+      ) : null}
       {data.exhibitions.length === 0 ? (
         <Text color="inkSoft" style={styles.empty}>
           {s.empty}
@@ -79,6 +108,13 @@ export function ExhibitionsScreen() {
 
 const styles = StyleSheet.create({
   empty: { marginBottom: spacing.lg },
+  week: {
+    padding: spacing.xl,
+    borderRadius: cardRadius,
+    marginBottom: spacing.xl,
+    gap: spacing.md,
+    transform: [{ rotate: '1deg' }],
+  },
   poster: {
     padding: spacing.xl,
     borderRadius: cardRadius,
