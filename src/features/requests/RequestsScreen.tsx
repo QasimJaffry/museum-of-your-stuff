@@ -4,9 +4,11 @@ import { StyleSheet, View } from 'react-native';
 import { fulfilledRequests, todaysRequest } from '@/services/museum';
 import type { MuseumDeps } from '@/services/ports';
 import { strings } from '@/strings';
-import { Button, Screen, spacing, Text, useTheme } from '@/ui';
+import { Button, cardRadius, palettes, Screen, spacing, Text, useTheme } from '@/ui';
 
+import { art } from '../art';
 import { useMuseumData } from '../museum';
+import { RoomHeader } from '../onboarding/pieces';
 
 const load = async (d: MuseumDeps) => ({
   today: await todaysRequest(d),
@@ -22,24 +24,28 @@ export function RequestsScreen() {
   const { today, past } = data;
 
   return (
-    <Screen title={s.heading}>
-      <View style={[styles.today, { borderColor: colors.ink }]}>
-        <Text variant="caption" color="ink">
+    <Screen room="poster">
+      <RoomHeader title={s.heading} sticker={art.phone} />
+
+      {/* A paper slip from the curator, with a stamp across it once answered. */}
+      <View style={[styles.slip, { backgroundColor: colors.card }]}>
+        <Text variant="maker" color="paperInkSoft">
           {s.today}
         </Text>
-        <Text variant="title">{today.text}</Text>
+        <Text variant="display" color="paperInk" style={styles.request}>
+          {today.text}
+        </Text>
         {today.fulfilled ? (
-          <Text variant="caption" color="ink" style={styles.gap}>
-            {s.fulfilled}
-          </Text>
-        ) : (
-          <View style={styles.gap}>
-            <Button
-              kind="text"
-              label={strings.vocabulary.acquire}
-              onPress={() => router.push({ pathname: '/acquire', params: { forRequest: '1' } })}
-            />
+          <View style={[styles.stamp, { backgroundColor: palettes.day.rope }]}>
+            <Text variant="maker" color="paperInk">
+              {s.fulfilled}
+            </Text>
           </View>
+        ) : (
+          <Button
+            label={strings.vocabulary.acquire}
+            onPress={() => router.push({ pathname: '/acquire', params: { forRequest: '1' } })}
+          />
         )}
       </View>
 
@@ -50,7 +56,7 @@ export function RequestsScreen() {
         <Text color="inkSoft">{s.none}</Text>
       ) : (
         past.map((request) => (
-          <View key={request.dateKey} style={styles.past}>
+          <View key={request.dateKey} style={[styles.past, { backgroundColor: colors.mat }]}>
             <Text variant="mono" color="inkSoft">
               {request.dateKey}
             </Text>
@@ -63,8 +69,20 @@ export function RequestsScreen() {
 }
 
 const styles = StyleSheet.create({
-  today: { padding: spacing.lg, borderWidth: 1, borderRadius: 2 },
-  gap: { marginTop: spacing.sm },
+  slip: {
+    padding: spacing.xl,
+    borderRadius: cardRadius,
+    gap: spacing.md,
+    transform: [{ rotate: '-1deg' }],
+  },
+  request: { marginBottom: spacing.sm },
+  stamp: {
+    alignSelf: 'flex-start',
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.sm,
+    borderRadius: 999,
+    transform: [{ rotate: '-4deg' }],
+  },
   heading: { marginTop: spacing.xxl, marginBottom: spacing.md },
-  past: { marginBottom: spacing.md },
+  past: { padding: spacing.lg, borderRadius: cardRadius, marginBottom: spacing.sm, gap: 2 },
 });

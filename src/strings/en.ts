@@ -395,6 +395,7 @@ export const en = {
     includePhoto: 'Include the photo',
     includePhotoHint: 'Without this, the report is sent with the label text only.',
     send: 'Send the report',
+    sentTitle: 'Received',
     sent: 'The report has been received. It will be sent when the line is restored, if it is not already.',
   },
 

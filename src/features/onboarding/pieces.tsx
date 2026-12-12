@@ -29,6 +29,24 @@ export function Decor({
   );
 }
 
+/** A room's title with a sticker leaning out of the corner. */
+export function RoomHeader({ title, sticker }: { title: string; sticker: number }) {
+  return (
+    <View style={headerStyles.row}>
+      <Text variant="display" accessibilityRole="header" style={headerStyles.title}>
+        {title}
+      </Text>
+      <Decor sticker={sticker} width={110} style={headerStyles.sticker} />
+    </View>
+  );
+}
+
+const headerStyles = StyleSheet.create({
+  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  title: { flex: 1, marginBottom: spacing.xl },
+  sticker: { marginRight: spacing.sm, marginTop: -spacing.md, transform: [{ rotate: '8deg' }] },
+});
+
 /** Objects heaped on the wall, a little crooked: many things, no limit. */
 export function Pile({ stickers }: { stickers: readonly [number, number, number] }) {
   const [left, middle, right] = stickers;
