@@ -1,3 +1,4 @@
+/* global jest */
 // The store SDK is native; screens under test never reach it.
 module.exports = {
   __esModule: true,

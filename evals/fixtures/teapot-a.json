@@ -1,7 +1,5 @@
 {
   "image": "teapot-a.jpg",
-  "object": [
-    "teapot"
-  ],
+  "object": ["teapot"],
   "materials": []
 }

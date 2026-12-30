@@ -1,8 +1,5 @@
 {
   "image": "roller-skates.jpg",
-  "object": [
-    "roller skates",
-    "skates"
-  ],
+  "object": ["roller skates", "skates"],
   "materials": []
 }

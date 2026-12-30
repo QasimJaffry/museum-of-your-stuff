@@ -1,10 +1,5 @@
 {
   "image": "flip-phone.jpg",
-  "object": [
-    "flip phone",
-    "mobile phone",
-    "phone",
-    "cell phone"
-  ],
+  "object": ["flip phone", "mobile phone", "phone", "cell phone"],
   "materials": []
 }

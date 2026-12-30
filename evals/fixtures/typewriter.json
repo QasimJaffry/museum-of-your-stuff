@@ -1,7 +1,5 @@
 {
   "image": "typewriter.jpg",
-  "object": [
-    "typewriter"
-  ],
+  "object": ["typewriter"],
   "materials": []
 }

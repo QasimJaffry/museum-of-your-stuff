@@ -1,10 +1,5 @@
 {
   "image": "sneakers.jpg",
-  "object": [
-    "sneakers",
-    "shoes",
-    "sneaker",
-    "trainers"
-  ],
+  "object": ["sneakers", "shoes", "sneaker", "trainers"],
   "materials": []
 }

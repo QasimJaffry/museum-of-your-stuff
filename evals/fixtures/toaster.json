@@ -1,7 +1,5 @@
 {
   "image": "toaster.jpg",
-  "object": [
-    "toaster"
-  ],
+  "object": ["toaster"],
   "materials": []
 }

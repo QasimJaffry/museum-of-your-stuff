@@ -1,8 +1,5 @@
 {
   "image": "cassette.jpg",
-  "object": [
-    "cassette",
-    "cassette tape"
-  ],
+  "object": ["cassette", "cassette tape"],
   "materials": []
 }

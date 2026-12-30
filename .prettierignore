@@ -4,3 +4,6 @@ android
 ios
 dist
 package-lock.json
+# Written by scripts/eval.ts
+evals/recorded
+evals/results
