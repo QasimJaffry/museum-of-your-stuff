@@ -49,6 +49,9 @@ export async function harness(): Promise<Harness> {
     read: async (path) => files.get(path) ?? new Uint8Array(),
     write: async (path, bytes) => void files.set(path, bytes),
     removeAll: async () => files.clear(),
+    sticker: (id) => (files.has(`stickers/${id}.png`) ? `file:///stickers/${id}.png` : null),
+    needsSticker: () => false,
+    makeSticker: async () => {},
   };
   const sent: ReportPayload[] = [];
   const deps: MuseumDeps = {

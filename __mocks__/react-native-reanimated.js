@@ -48,6 +48,13 @@ module.exports = {
   FadeIn: chain(),
   FadeOut: chain(),
   ZoomIn: chain(),
+  Keyframe: class {
+    duration() {
+      return this;
+    }
+  },
   SlideInRight: chain(),
+  // CSS animations are style; the stand-in keeps the rule and plays nothing.
+  css: { keyframes: identity, create: identity },
   ReduceMotion: { System: 'system', Always: 'always', Never: 'never' },
 };

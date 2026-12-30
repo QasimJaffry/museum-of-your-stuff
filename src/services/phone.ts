@@ -12,6 +12,8 @@ import type { MuseumDeps } from './ports';
 import { createProxyClient } from './providers/proxy';
 
 /** The real ports, on the phone. Opened once at launch. */
+const DEFAULT_PROXY_URL = 'https://museum-label-proxy.museum-label-proxy.workers.dev';
+
 export async function createPhoneDeps(changed: () => void): Promise<MuseumDeps> {
   const sqlite = await openDatabaseAsync('museum.db');
   // expo-sqlite requires the params argument that SqlDb leaves optional.
@@ -26,7 +28,8 @@ export async function createPhoneDeps(changed: () => void): Promise<MuseumDeps> 
   await migrate(db);
 
   const client = createProxyClient({
-    baseUrl: process.env.EXPO_PUBLIC_PROXY_URL ?? '',
+    // The address is public (it ships in every build); the env var only overrides it, e.g. for a local proxy.
+    baseUrl: process.env.EXPO_PUBLIC_PROXY_URL || DEFAULT_PROXY_URL,
     installId: async () => (await getSetting(db, 'install_id')) ?? '',
     // shortcut: no Play Integrity token yet, so the proxy must allow unverified installs; wire @expo/app-integrity before the closed test.
     integrityToken: async () => null,

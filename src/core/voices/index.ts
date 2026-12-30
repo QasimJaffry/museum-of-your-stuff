@@ -5,6 +5,7 @@ import {
   WALL_TEXT_MIN_WORDS,
   type CheckFailure,
 } from '../label/checks';
+import { hasBadLanguage } from '../label/language';
 import { SIZES, SIZE_CLASSES, type Observation, type VoiceId } from '../label/schema';
 
 export interface Curator {
@@ -12,7 +13,7 @@ export interface Curator {
   name: string;
   /** Shown on the Curators screen. */
   description: string;
-  /** Three sample sentences; the first is used on the Founding screen. */
+  /** Three sample sentences; the first is used when appointing a curator on the first day. */
   samples: readonly [string, string, string];
   /** Instructions given to the writer. Never shown to the user. */
   voiceRules: string;
@@ -93,19 +94,20 @@ export function buildObservePrompt(): Prompt {
       'You catalogue photographs of household objects. Report only what is visible in the photo. ' +
       'Do not guess at anything that cannot be seen. Reply with one JSON object and nothing else.',
     user: [
+      'The main object is the one the photograph is of: the largest, nearest the centre. If several things qualify, choose the one that fills most of the frame. Ignore things in the background or fixed to a wall.',
       'Describe the main object in this photo as JSON with exactly these keys:',
-      '- "object": the plain, generic name of the object in lower case, with no brand name. If there is no single main object, use "none"',
+      '- "object": the plain, generic name of the object in lower case, with no brand name. If the photo shows no object at all, use "none"',
       '- "synonyms": up to three other plain names for the same object',
       '- "category": a short category, such as "kitchen appliance"',
       '- "materials": one to four materials that are visible',
       '- "colours": the main colours',
       '- "visibleText": every word or number legible on the object, exactly as written, or []',
-      `- "sizeClass": one of ${SIZE_CLASSES.map((size) => `"${size}"`).join(', ')}`,
+      `- "sizeClass": one of ${SIZE_CLASSES.map((size) => `"${size}"`).join(', ')}. "palm-sized" fits in a closed hand (a key); "hand-held" is held in one hand (a mug, a phone); "tabletop" is set on a table or desk (a laptop, a lamp); "furniture-scale" stands on the floor (a chair); "architectural" is part of a building (a door)`,
       '- "condition": a few words on visible wear',
       '- "setting": where the object is, such as "kitchen counter"',
       '- "containsPerson": true if any person, face or body part other than a hand holding the object is visible',
       '- "isAnimal": true if the main subject is a living animal',
-      '- "unsafe": true if the photo shows nudity, violence, weapons in use, drugs or anything illegal',
+      '- "unsafe": true if the photo shows nudity, violence, weapons in use, drugs, hate symbols, obscene gestures or anything illegal',
       '- "confidence": a number from 0 to 1 for how sure you are about "object"',
       'If a person is visible, do not describe the person in any field.',
     ].join('\n'),
@@ -152,7 +154,13 @@ export function buildWritePrompt(
   note = '',
 ): Prompt {
   const curator = CURATORS[voice];
-  const trimmedNote = note.trim();
+  // Words the museum will not print are not offered to the curator to quote: a note that holds
+  // them is left out, and so is any such line read off the object.
+  const trimmedNote = hasBadLanguage(note) ? '' : note.trim();
+  const shown = {
+    ...observation,
+    visibleText: observation.visibleText.filter((t) => !hasBadLanguage(t)),
+  };
   const system = [
     'You write object labels for a museum of everyday objects. The museum is entirely serious.',
     `Voice: ${curator.voiceRules}`,
@@ -165,7 +173,7 @@ export function buildWritePrompt(
 
   const user = [
     'Observation:',
-    JSON.stringify(observation, null, 2),
+    JSON.stringify(shown, null, 2),
     ...(trimmedNote ? ['', "The Director's note:", JSON.stringify(trimmedNote)] : []),
     ...(failures.length > 0
       ? [

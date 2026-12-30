@@ -1,0 +1,42 @@
+{
+  "observation": {
+    "object": "teapot",
+    "synonyms": [
+      "tea pot",
+      "ceramic pitcher"
+    ],
+    "category": "kitchenware",
+    "materials": [
+      "ceramic",
+      "glaze"
+    ],
+    "colours": [
+      "brown",
+      "white",
+      "blue"
+    ],
+    "visibleText": [],
+    "sizeClass": "tabletop",
+    "condition": "glossy glaze, some minor surface irregularities",
+    "setting": "plain surface",
+    "containsPerson": false,
+    "isAnimal": false,
+    "unsafe": false,
+    "confidence": 1
+  },
+  "replies": [
+    {
+      "draft": {
+        "maker": "Unknown maker (domestic, late 20th century)",
+        "title": "Teapot",
+        "date": "c. 1990s",
+        "medium": "ceramic, glaze",
+        "size": "Tabletop",
+        "creditSource": "Gift of the Pantry Shelf",
+        "wallText": "The work presents a composition of brown, white, and blue tones across a glossy surface. Minor surface irregularities disrupt the continuity of the glaze, suggesting a tension between intention and material resistance. Scholars suggest these chromatic choices represent a meditation on domesticity and fluid containment. The object exists as a vessel for both liquid and conceptual stillness."
+      },
+      "provider": "workers-ai",
+      "model": "@cf/google/gemma-4-26b-a4b-it"
+    }
+  ]
+}

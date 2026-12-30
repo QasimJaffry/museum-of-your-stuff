@@ -1,0 +1,51 @@
+{
+  "observation": {
+    "object": "cassette tape",
+    "synonyms": [
+      "audio cassette",
+      "compact cassette"
+    ],
+    "category": "media storage",
+    "materials": [
+      "plastic"
+    ],
+    "colours": [
+      "black",
+      "white",
+      "yellow",
+      "orange"
+    ],
+    "visibleText": [
+      "A",
+      "ANGELA THOMSON",
+      "1ST PERIOD",
+      "BIAS NORMAL EQ 120 µS",
+      "C-60",
+      "SUPER DYNAMIC",
+      "TDK",
+      "TAK"
+    ],
+    "sizeClass": "hand-held",
+    "condition": "worn, stained, handwritten labels",
+    "setting": "surface",
+    "containsPerson": false,
+    "isAnimal": false,
+    "unsafe": false,
+    "confidence": 1
+  },
+  "replies": [
+    {
+      "draft": {
+        "maker": "Unknown maker (industrial, late 20th century)",
+        "title": "Cassette Tape",
+        "date": "c. 1980s",
+        "medium": "plastic",
+        "size": "Hand-held",
+        "creditSource": "Found in a Cardboard Box",
+        "wallText": "This cassette tape presents a study in chromatic tension through its black, white, yellow, and orange components. The presence of handwritten labels and staining suggests a history of tactile interaction. Scholars suggest the work functions as a vessel for temporal preservation. Through the inscription of names and technical specifications, the object mediates the relationship between the physical medium and the ephemeral signal."
+      },
+      "provider": "workers-ai",
+      "model": "@cf/google/gemma-4-26b-a4b-it"
+    }
+  ]
+}

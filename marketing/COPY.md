@@ -56,7 +56,7 @@ Post `linkedin/carousel.pdf` as a document (title: "The Museum of Your Stuff"). 
 
 > A complete Android app, designed and built alone. You photograph something you own; the app's curators write it a museum label in one of four voices and hang it on a gallery wall you walk along sideways.
 >
-> What I did: the product idea and its voice, the visual design (an oxblood gallery, gilt frames drawn with Skia, a card catalogue), the Expo and React Native app, offline storage and a cataloguing queue in SQLite, and the Cloudflare Worker that calls a vision model and then a writing model. Every label passes automated checks before anyone sees it, and the codebase carries 259 tests, strict TypeScript and WCAG AA contrast checks in CI.
+> What I did: the product idea and its voice, the visual design (a white-walled gallery with numbered rooms, gilt frames drawn with Skia, museum-style labels), the Expo and React Native app, offline storage and a cataloguing queue in SQLite, and the Cloudflare Worker that calls a vision model and then a writing model. Every label passes automated checks before anyone sees it, and the codebase carries 272 tests, strict TypeScript and WCAG AA contrast checks in CI.
 >
 > On the first live run I found and fixed two production bugs: the model spent its whole token budget thinking and returned nothing, and a photo of a clock face was rejected for having too many numerals. Both now have tests.
 

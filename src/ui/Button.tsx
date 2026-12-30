@@ -1,45 +1,61 @@
-import { Pressable, StyleSheet, type PressableProps } from 'react-native';
+import {
+  Pressable,
+  StyleSheet,
+  type PressableProps,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 
-import { Gilt } from './Gilt';
+import { feel } from './haptics';
 import { Text } from './Text';
 import { useTheme } from './theme';
-import { cardRadius, minTouchTarget, spacing } from './tokens';
+import { minTouchTarget, pillRadius, spacing } from './tokens';
 
 export interface ButtonProps extends Omit<PressableProps, 'children' | 'style'> {
   label: string;
-  /** Filled in brass; text in brass on the wall; or 'paper', an underlined link in ink on a paper label. */
+  /** Filled: the one action a screen is for. Text: a tonal pill on the wall. Paper: the same on a white sheet. */
   kind?: 'filled' | 'text' | 'paper';
+  /** Laid over the button's own style, for a button that sits outside a row of pills. */
+  style?: StyleProp<ViewStyle>;
 }
 
-export function Button({ label, kind = 'filled', disabled, ...rest }: ButtonProps) {
+export function Button({
+  label,
+  kind = 'filled',
+  disabled,
+  onPressIn,
+  style,
+  ...rest
+}: ButtonProps) {
   const { colors } = useTheme();
   const filled = kind === 'filled';
   return (
     <Pressable
       {...rest}
       disabled={disabled}
-      // A link is only as wide as its word; the 48dp target reaches past it instead of pushing its neighbours away.
-      hitSlop={kind === 'text' ? { left: 12, right: 12 } : undefined}
+      onPressIn={(event) => {
+        // Felt going down, not when the finger lifts.
+        void (filled ? feel.press() : feel.tick());
+        onPressIn?.(event);
+      }}
       accessibilityRole="button"
       accessibilityState={{ disabled: disabled === true }}
       style={({ pressed }) => [
         styles.base,
-        filled && [styles.plate, { backgroundColor: colors.rope }],
-        // Disabled and pressed are shown by opacity and, for disabled, announced
-        // through accessibilityState: colour is never the only signal.
-        kind === 'paper' && styles.compact,
-        // A text link sits on the page's left edge with the words around it, not centred in a column.
-        kind === 'text' && styles.link,
-        (pressed || disabled) && styles.dimmed,
-        pressed && styles.sunk,
+        filled
+          ? [styles.plate, { backgroundColor: colors.rope }]
+          : [styles.pill, { backgroundColor: kind === 'paper' ? colors.hairline : colors.mat }],
+        // Disabled is announced through accessibilityState as well: colour is never the only signal.
+        disabled && styles.dimmed,
+        // The press answers the finger at once, by squeezing.
+        pressed && styles.squeezed,
+        style,
       ]}
     >
-      {/* A brass plate: the frames' gilt, with a bevelled edge. */}
-      {filled ? <Gilt /> : null}
       <Text
         variant="button"
-        color={filled ? 'onRope' : kind === 'paper' ? 'paperInk' : 'rope'}
-        style={[styles.label, kind === 'paper' && styles.underline]}
+        color={filled ? 'onRope' : kind === 'paper' ? 'paperInk' : 'ink'}
+        style={styles.label}
       >
         {label}
       </Text>
@@ -51,35 +67,24 @@ const styles = StyleSheet.create({
   base: {
     minHeight: minTouchTarget,
     minWidth: minTouchTarget,
-    paddingHorizontal: spacing.xl,
-    paddingVertical: spacing.md,
-    borderRadius: cardRadius,
+    borderRadius: pillRadius,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  // A link on paper sits inside a small card; it keeps the 48pt height, not the wide padding.
-  compact: { paddingHorizontal: spacing.sm },
-  // The right margin keeps neighbouring links in a row apart.
-  // alignItems keeps a short label on the left edge instead of centred in the 48dp minimum width.
-  link: {
-    alignSelf: 'flex-start',
-    alignItems: 'flex-start',
-    minWidth: 0,
-    paddingHorizontal: 0,
-    marginRight: spacing.lg,
-  },
   plate: {
-    overflow: 'hidden',
-    borderWidth: 1,
-    borderTopColor: '#F3DFA8',
-    borderLeftColor: '#E9CF8C',
-    borderRightColor: '#6E4C1C',
-    borderBottomColor: '#5C3E15',
-    boxShadow: '0px 3px 6px rgba(0, 0, 0, 0.45)',
+    paddingHorizontal: spacing.xl,
+    paddingVertical: spacing.md,
+    boxShadow: '0px 6px 14px rgba(10,16,60,0.28)',
   },
-  dimmed: { opacity: 0.6 },
-  // The press answers the finger at once; no timing curve to wait for.
-  sunk: { transform: [{ scale: 0.97 }] },
-  label: { textAlign: 'center', letterSpacing: 0.4 },
-  underline: { textDecorationLine: 'underline' },
+  // A tonal pill sits in a row with its neighbours, from the left edge.
+  pill: {
+    alignSelf: 'flex-start',
+    paddingHorizontal: spacing.lg + 2,
+    paddingVertical: spacing.sm,
+    marginRight: spacing.sm,
+    marginBottom: spacing.sm,
+  },
+  dimmed: { opacity: 0.5 },
+  squeezed: { transform: [{ scale: 0.95 }] },
+  label: { textAlign: 'center' },
 });

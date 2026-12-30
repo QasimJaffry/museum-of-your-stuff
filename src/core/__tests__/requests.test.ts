@@ -6,6 +6,7 @@ import {
   requestDateKey,
   requestForDate,
   requestIndexForDate,
+  upcomingRequestNotices,
 } from '../requests';
 
 describe("the Curator's Request", () => {
@@ -67,5 +68,32 @@ describe("the Curator's Request", () => {
 
   it('formats the date key in local time', () => {
     expect(requestDateKey(new Date(2026, 0, 5, 23, 59))).toBe('2026-01-05');
+  });
+});
+
+describe('request notices', () => {
+  it('names a week of evenings, each with its own request', () => {
+    const morning = new Date(2026, 11, 12, 9, 0);
+    const notices = upcomingRequestNotices(morning, false);
+    expect(notices).toHaveLength(7);
+    expect(notices[0]?.date).toEqual(new Date(2026, 11, 12, 18, 0));
+    expect(notices[6]?.dateKey).toBe('2026-12-18');
+    expect(notices[1]?.text).toBe(requestForDate(new Date(2026, 11, 13)));
+  });
+
+  it('leaves today out once it is answered or the hour has passed', () => {
+    expect(upcomingRequestNotices(new Date(2026, 11, 12, 9, 0), true)[0]?.dateKey).toBe(
+      '2026-12-13',
+    );
+    expect(upcomingRequestNotices(new Date(2026, 11, 12, 19, 0), false)[0]?.dateKey).toBe(
+      '2026-12-13',
+    );
+  });
+
+  it('crosses the end of the month and the year', () => {
+    const keys = upcomingRequestNotices(new Date(2026, 11, 30, 9, 0), false, 3).map(
+      (n) => n.dateKey,
+    );
+    expect(keys).toEqual(['2026-12-30', '2026-12-31', '2027-01-01']);
   });
 });

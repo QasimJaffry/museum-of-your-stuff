@@ -1,6 +1,6 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 
 import { CURATORS, CURATOR_ORDER } from '@/core/voices';
 import * as repo from '@/services/db/repo';
@@ -8,9 +8,10 @@ import { getMuseum, relabel, updateOffice } from '@/services/museum';
 import type { MuseumDeps } from '@/services/ports';
 import { processQueue } from '@/services/queue';
 import { strings } from '@/strings';
-import { Choice, finishForVoice, Gilt, Screen, spacing, Text, useTheme } from '@/ui';
+import { Screen, spacing, Text } from '@/ui';
 
 import { useDeps, useMuseumData } from '../museum';
+import { CuratorProfile } from './CuratorProfile';
 
 /**
  * The four curators with three sample sentences each. With `objectId`, choosing
@@ -19,7 +20,6 @@ import { useDeps, useMuseumData } from '../museum';
  */
 export function CuratorsScreen() {
   const deps = useDeps();
-  const { colors } = useTheme();
   const { objectId } = useLocalSearchParams<{ objectId?: string }>();
   const [queued, setQueued] = useState(false);
   const load = useCallback(
@@ -45,7 +45,7 @@ export function CuratorsScreen() {
   };
 
   return (
-    <Screen title={objectId ? s.relabelHeading : s.heading}>
+    <Screen room="catalogue" title={objectId ? s.relabelHeading : s.heading}>
       {queued ? (
         <Text color="inkSoft" accessibilityLiveRegion="polite" style={styles.notice}>
           {s.queued}
@@ -59,31 +59,14 @@ export function CuratorsScreen() {
             ? s.alreadyWritten
             : s.ask
           : s.appoint;
-        const finish = finishForVoice[id] ?? 'gilt';
         return (
-          <Choice key={id} title={curator.name} selected={current} onPress={() => void choose(id)}>
-            <View style={styles.finishRow}>
-              {/* A corner of the moulding this curator's work hangs in. */}
-              <View style={styles.swatch} accessible={false}>
-                <Gilt finish={finish} />
-                <View style={[styles.swatchMat, { backgroundColor: colors.mat }]} />
-              </View>
-              <Text variant="caption" color="paperInkSoft" style={styles.flex}>
-                {s.hangsIn(s.finishes[finish])}
-              </Text>
-            </View>
-            <Text variant="body" color="paperInk" style={styles.description}>
-              {curator.description}
-            </Text>
-            {curator.samples.map((sample) => (
-              <Text key={sample} variant="title" color="paperInkSoft">
-                {sample}
-              </Text>
-            ))}
-            <Text variant="caption" color="paperInk" style={styles.description}>
-              {current ? s.current : action}
-            </Text>
-          </Choice>
+          <CuratorProfile
+            key={id}
+            curator={curator}
+            selected={current}
+            action={current ? s.current : action}
+            onPress={() => void choose(id)}
+          />
         );
       })}
     </Screen>
@@ -92,9 +75,4 @@ export function CuratorsScreen() {
 
 const styles = StyleSheet.create({
   notice: { marginBottom: spacing.lg },
-  description: { marginVertical: spacing.sm },
-  finishRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginTop: spacing.sm },
-  swatch: { width: 36, height: 44, padding: 6, boxShadow: '0px 3px 4px rgba(0, 0, 0, 0.35)' },
-  swatchMat: { flex: 1 },
-  flex: { flex: 1 },
 });

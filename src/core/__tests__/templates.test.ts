@@ -2,6 +2,7 @@ import * as fc from 'fast-check';
 
 import {
   checkLabel,
+  nameRefused,
   observationSchema,
   SAMPLE_OBSERVATION,
   SIZE_CLASSES,
@@ -139,7 +140,9 @@ describe('property: every template passes the checks for any valid observation',
     })
     .map((raw) => observationSchema.safeParse(raw))
     .filter((result) => result.success)
-    .map((result) => result.data as Observation);
+    .map((result) => result.data as Observation)
+    // Screening refuses an object whose name the museum will not print; no template sees one.
+    .filter((o) => ![o.object, ...o.synonyms].some(nameRefused));
 
   it.each(VOICE_IDS)('%s', (voice) => {
     fc.assert(

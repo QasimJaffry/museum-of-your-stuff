@@ -7,7 +7,9 @@ import { reportLabel } from '@/services/museum';
 import { strings } from '@/strings';
 import { Button, Choice, Field, Screen, spacing, Text } from '@/ui';
 
+import { art } from '../art';
 import { useDeps } from '../museum';
+import { RoomHeader } from '../onboarding/pieces';
 
 const REASONS: readonly ReportReason[] = ['offensive', 'wrong', 'other'];
 
@@ -23,7 +25,8 @@ export function ReportScreen() {
 
   if (sent) {
     return (
-      <Screen title={s.heading}>
+      <Screen room="object">
+        <RoomHeader title={s.sentTitle} sticker={art.duck} />
         <Text accessibilityLiveRegion="polite">{s.sent}</Text>
         <View style={styles.actions}>
           <Button label={strings.acquire.close} onPress={() => router.back()} />
@@ -33,7 +36,8 @@ export function ReportScreen() {
   }
 
   return (
-    <Screen title={s.heading}>
+    <Screen room="object">
+      <RoomHeader title={s.heading} sticker={art.typewriter} />
       <Text color="inkSoft" style={styles.intro}>
         {s.intro}
       </Text>

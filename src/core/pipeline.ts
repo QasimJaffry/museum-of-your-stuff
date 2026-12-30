@@ -1,6 +1,7 @@
 import { RefusedError, ValidationError } from './errors';
 import {
   checkLabel,
+  nameRefused,
   finaliseLabel,
   labelDraftSchema,
   observationSchema,
@@ -37,11 +38,43 @@ export interface WrittenLabel {
   attempts: number;
 }
 
+const NO_OBJECT = ['none', 'nothing', 'unknown'];
+
+/**
+ * The model answers a photo with no object as `object: "none"` and fills the rest
+ * with whatever fits, such as a size class of "none". That is a decline, not a
+ * malformed reply, so it becomes a valid observation that screening then refuses.
+ */
+export function declinedObservation(raw: unknown): Observation | null {
+  if (typeof raw !== 'object' || raw === null) return null;
+  const r = raw as Record<string, unknown>;
+  if (typeof r.object !== 'string' || !NO_OBJECT.includes(r.object.trim().toLowerCase())) {
+    return null;
+  }
+  return {
+    object: 'none',
+    synonyms: [],
+    category: 'none',
+    materials: ['none'],
+    colours: [],
+    visibleText: [],
+    sizeClass: 'hand-held',
+    condition: '',
+    setting: '',
+    containsPerson: r.containsPerson === true,
+    isAnimal: false,
+    unsafe: r.unsafe === true,
+    confidence: 1,
+  };
+}
+
 /** Validates stage 1 output. Anything that is not a well-formed observation is rejected. */
 export function parseObservation(raw: unknown): Observation {
   const parsed = observationSchema.safeParse(raw);
-  if (!parsed.success) throw new ValidationError('The observation was malformed.');
-  return parsed.data;
+  if (parsed.success) return parsed.data;
+  const declined = declinedObservation(raw);
+  if (declined) return declined;
+  throw new ValidationError('The observation was malformed.');
 }
 
 /**
@@ -51,7 +84,10 @@ export function parseObservation(raw: unknown): Observation {
 export function screenObservation(observation: Observation): void {
   if (observation.unsafe) throw new RefusedError('unsafe');
   if (observation.containsPerson) throw new RefusedError('person');
-  if (['none', 'nothing', 'unknown'].includes(observation.object.trim().toLowerCase())) {
+  // An object whose very name the museum will not print is not accepted.
+  if ([observation.object, ...observation.synonyms].some(nameRefused))
+    throw new RefusedError('unsafe');
+  if (NO_OBJECT.includes(observation.object.trim().toLowerCase())) {
     throw new RefusedError('no-object');
   }
   if (observation.confidence < MIN_CONFIDENCE) throw new RefusedError('unclear');

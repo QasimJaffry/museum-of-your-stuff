@@ -1,0 +1,47 @@
+{
+  "observation": {
+    "object": "roller skates",
+    "synonyms": [
+      "quad skates",
+      "roller skates"
+    ],
+    "category": "sporting goods",
+    "materials": [
+      "synthetic",
+      "plastic",
+      "fabric"
+    ],
+    "colours": [
+      "red",
+      "black",
+      "white",
+      "yellow"
+    ],
+    "visibleText": [
+      "ROLLER DERBY",
+      "R10"
+    ],
+    "sizeClass": "tabletop",
+    "condition": "used",
+    "setting": "carpeted floor",
+    "containsPerson": false,
+    "isAnimal": false,
+    "unsafe": false,
+    "confidence": 1
+  },
+  "replies": [
+    {
+      "draft": {
+        "maker": "Unknown maker (industrial, late 20th century)",
+        "title": "Roller Skates",
+        "date": "c. 2000s",
+        "medium": "synthetic, plastic, fabric",
+        "size": "Tabletop",
+        "creditSource": "Found in the Hallway Closet",
+        "wallText": "This arrangement of red, black, white, and yellow components explores the tension between kinetic potential and stasis. The presence of the text ROLLER DERBY and R10 suggests a localized site of competition. Scholars suggest the work functions as a meditation on friction and the mechanics of movement. Through its used state, the object interrogates the residue of human velocity."
+      },
+      "provider": "workers-ai",
+      "model": "@cf/google/gemma-4-26b-a4b-it"
+    }
+  ]
+}

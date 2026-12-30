@@ -1,0 +1,47 @@
+{
+  "observation": {
+    "object": "toaster",
+    "synonyms": [
+      "bread toaster"
+    ],
+    "category": "kitchen appliance",
+    "materials": [
+      "metal",
+      "plastic"
+    ],
+    "colours": [
+      "silver",
+      "red",
+      "black"
+    ],
+    "visibleText": [
+      "Lift",
+      "Bagel",
+      "Frozen",
+      "Cancel",
+      "Oster"
+    ],
+    "sizeClass": "tabletop",
+    "condition": "new",
+    "setting": "white surface",
+    "containsPerson": false,
+    "isAnimal": false,
+    "unsafe": false,
+    "confidence": 1
+  },
+  "replies": [
+    {
+      "draft": {
+        "maker": "Oster (domestic, early 21st century)",
+        "title": "Toaster",
+        "date": "c. 2020s",
+        "medium": "metal, plastic",
+        "size": "Tabletop",
+        "creditSource": "Gift of the Breakfast Nook",
+        "wallText": "This silver, red, and black device presents a study in mechanical intention. The surface contains textual directives such as Lift, Bagel, Frozen, and Cancel. Scholars suggest the work explores the tension between heat and stasis. Through its rigid geometry, the object interrogates the necessity of controlled transformation."
+      },
+      "provider": "workers-ai",
+      "model": "@cf/google/gemma-4-26b-a4b-it"
+    }
+  ]
+}

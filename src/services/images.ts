@@ -3,7 +3,8 @@ import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 
 import { UPLOAD_LONG_EDGE } from '@/core/limits';
 
-import type { ImageStore } from './ports';
+import StickerCutout from '../../modules/sticker-cutout/src/StickerCutoutModule';
+import { stickerFiles, type ImageStore } from './ports';
 
 /**
  * Photographs on the phone. Every image is re-encoded through the image
@@ -77,6 +78,21 @@ export function createImageStore(): ImageStore {
     async removeAll() {
       const dir = root();
       if (dir.exists) dir.delete();
+    },
+
+    sticker(objectId) {
+      const file = new File(root(), stickerFiles(objectId)[0]);
+      return file.exists ? file.uri : null;
+    },
+
+    needsSticker: (objectId) =>
+      StickerCutout !== null && stickerFiles(objectId).every((p) => !new File(root(), p).exists),
+
+    async makeSticker(objectId, imagePath) {
+      if (!StickerCutout) return;
+      const [png, none] = stickerFiles(objectId);
+      const made = await StickerCutout.cutOut(new File(root(), imagePath).uri, ensure(png).uri);
+      if (!made) ensure(none).write('');
     },
   };
 }

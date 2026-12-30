@@ -4,10 +4,20 @@ import { AppState } from 'react-native';
 
 import { sendPendingReports } from '@/services/museum';
 import type { MuseumDeps } from '@/services/ports';
-import { processQueue } from '@/services/queue';
+import { nextJobAt, processQueue } from '@/services/queue';
 
-/** Waiting labels and reports go out when the app returns to the foreground or the line is restored. */
+import { useMuseumVersion } from './museum';
+
+/** setTimeout cannot wait longer than this (about 24 days). */
+const MAX_DELAY = 2 ** 31 - 1;
+
+/**
+ * Waiting labels and reports go out when the app returns to the foreground,
+ * when the line is restored, and when a job's next attempt falls due.
+ */
 export function useQueueTriggers(deps: MuseumDeps): void {
+  const version = useMuseumVersion();
+
   useEffect(() => {
     const run = () => {
       void processQueue(deps).then(() => sendPendingReports(deps));
@@ -21,4 +31,21 @@ export function useQueueTriggers(deps: MuseumDeps): void {
       network.remove();
     };
   }, [deps]);
+
+  // One timer for the earliest job, re-armed whenever the museum changes.
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let cancelled = false;
+    void nextJobAt(deps).then((at) => {
+      if (at === null || cancelled) return;
+      const delay = Math.min(Math.max(at - deps.clock.now().getTime(), 1000), MAX_DELAY);
+      timer = setTimeout(() => {
+        void processQueue(deps).then(() => sendPendingReports(deps));
+      }, delay);
+    });
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [deps, version]);
 }

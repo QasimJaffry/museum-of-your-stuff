@@ -1,0 +1,45 @@
+{
+  "observation": {
+    "object": "camera",
+    "synonyms": [
+      "twin lens reflex camera",
+      "vintage camera"
+    ],
+    "category": "electronics",
+    "materials": [
+      "plastic",
+      "metal",
+      "leatherette"
+    ],
+    "colours": [
+      "brown",
+      "gold",
+      "black"
+    ],
+    "visibleText": [
+      "Kodak"
+    ],
+    "sizeClass": "hand-held",
+    "condition": "vintage, slight surface wear",
+    "setting": "white surface",
+    "containsPerson": false,
+    "isAnimal": false,
+    "unsafe": false,
+    "confidence": 1
+  },
+  "replies": [
+    {
+      "draft": {
+        "maker": "Unknown maker (industrial, mid-20th century)",
+        "title": "Camera",
+        "date": "c. 1950s",
+        "medium": "plastic, metal, leatherette",
+        "size": "Hand-held",
+        "creditSource": "Found in the Attic",
+        "wallText": "This Kodak apparatus presents a composition of brown, gold, and black surfaces. The presence of slight surface wear suggests a history of tactile engagement with the external environment. Scholars suggest the work functions as a mechanism for the mediation of perception. It serves as a site where the mechanical and the visual intersect through its dual lenses."
+      },
+      "provider": "workers-ai",
+      "model": "@cf/google/gemma-4-26b-a4b-it"
+    }
+  ]
+}

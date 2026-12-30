@@ -32,6 +32,18 @@ const ok = (body: unknown) => new Response(JSON.stringify(body));
 const err = (status: number, error: string) => new Response(JSON.stringify({ error }), { status });
 
 describe('proxy client', () => {
+  it('refuses to start without a proxy address', () => {
+    const options = {
+      installId: async () => 'install-0123456789abcdef',
+      integrityToken: async () => null,
+      readBase64: async () => 'x',
+    };
+    expect(() => createProxyClient({ ...options, baseUrl: '' })).toThrow(/EXPO_PUBLIC_PROXY_URL/);
+    expect(() => createProxyClient({ ...options, baseUrl: '/v1' })).toThrow(
+      /EXPO_PUBLIC_PROXY_URL/,
+    );
+  });
+
   it('will not send a photograph over plain http to a remote host', async () => {
     const fetcher = jest.fn();
     const client = createProxyClient({
@@ -114,6 +126,6 @@ describe('proxy client', () => {
       widget: false,
       patron: false,
     });
-    expect((await make(() => new Response('x', { status: 500 })).config()).dailyLimit).toBe(10);
+    expect((await make(() => new Response('x', { status: 500 })).config()).dailyLimit).toBe(3);
   });
 });

@@ -45,6 +45,13 @@ describe('prompts', () => {
     for (const key of Object.keys(SAMPLE_OBSERVATION)) expect(user).toContain(`"${key}"`);
   });
 
+  it('tells the observer which object is the subject, so the label matches the cut-out', () => {
+    // A monstera photographed under a wall-mounted fire extinguisher was once catalogued as the extinguisher.
+    expect(buildObservePrompt().user).toContain(
+      'fills most of the frame. Ignore things in the background',
+    );
+  });
+
   it('gives the writer the observation, the voice and the rules', () => {
     const { system, user } = buildWritePrompt(SAMPLE_OBSERVATION, 'archaeologist');
     expect(system).toContain(CURATORS.archaeologist.voiceRules);
@@ -115,7 +122,8 @@ describe('core purity', () => {
         ),
       ].map((match) => match[1] ?? '');
       for (const specifier of imports) {
-        expect(specifier === 'zod' || specifier.startsWith('.')).toBe(true);
+        // zod for schemas, obscenity for the language rule: both pure TypeScript with no platform code.
+        expect(['zod', 'obscenity'].includes(specifier) || specifier.startsWith('.')).toBe(true);
         expect(specifier).not.toMatch(/\.\.\/\.\.\/(ui|features|services)/);
       }
     }

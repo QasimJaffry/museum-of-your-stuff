@@ -1,0 +1,51 @@
+{
+  "observation": {
+    "object": "mobile phone",
+    "synonyms": [
+      "cell phone",
+      "mobile device"
+    ],
+    "category": "electronics",
+    "materials": [
+      "plastic",
+      "metal"
+    ],
+    "colours": [
+      "silver"
+    ],
+    "visibleText": [
+      "1 oo",
+      "2 abc",
+      "3 def",
+      "4 ghi",
+      "5 jkl",
+      "6 mno",
+      "7 pqrs",
+      "8 tuv",
+      "9 wxyz",
+      "0 +"
+    ],
+    "sizeClass": "hand-held",
+    "condition": "used, some surface wear",
+    "setting": "plain surface",
+    "containsPerson": false,
+    "isAnimal": false,
+    "unsafe": false,
+    "confidence": 1
+  },
+  "replies": [
+    {
+      "draft": {
+        "maker": "Unknown maker (industrial, late 20th century)",
+        "title": "Mobile Phone",
+        "date": "c. 2000s",
+        "medium": "plastic, metal",
+        "size": "Hand-held",
+        "creditSource": "Found in a Drawer",
+        "wallText": "This silver object presents a surface marked by wear. The work features an array of alphanumeric characters, including sequences such as 1 oo and 9 wxyz. Scholars suggest these inscriptions function as a semiotic interface for human interaction. The juxtaposition of metal and plastic explores the tension between durability and the ephemeral nature of communication."
+      },
+      "provider": "workers-ai",
+      "model": "@cf/google/gemma-4-26b-a4b-it"
+    }
+  ]
+}

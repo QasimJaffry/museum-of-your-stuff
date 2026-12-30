@@ -1,0 +1,41 @@
+{
+  "observation": {
+    "object": "potted plant",
+    "synonyms": [
+      "houseplant",
+      "plant in pot"
+    ],
+    "category": "plant",
+    "materials": [
+      "organic matter",
+      "terracotta"
+    ],
+    "colours": [
+      "green",
+      "reddish-brown"
+    ],
+    "visibleText": [],
+    "sizeClass": "furniture-scale",
+    "condition": "healthy",
+    "setting": "corner of a room",
+    "containsPerson": false,
+    "isAnimal": false,
+    "unsafe": false,
+    "confidence": 0.95
+  },
+  "replies": [
+    {
+      "draft": {
+        "maker": "Unknown maker (domestic, late 20th century)",
+        "title": "Potted Plant",
+        "date": "c. 2020s",
+        "medium": "organic matter, terracotta",
+        "size": "Furniture-scale",
+        "creditSource": "Found in the corner of a room",
+        "wallText": "The work presents a study in the tension between organic matter and the reddish-brown containment of terracotta. Green foliage extends upward from its vessel, asserting a presence within the architectural void. Scholars suggest the arrangement functions as a meditation on stillness and biological persistence. This composition explores the intersection of living form and mineral substrate."
+      },
+      "provider": "workers-ai",
+      "model": "@cf/google/gemma-4-26b-a4b-it"
+    }
+  ]
+}

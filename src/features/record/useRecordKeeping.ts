@@ -3,12 +3,14 @@ import { router } from 'expo-router';
 import { useEffect } from 'react';
 import { AppState } from 'react-native';
 
+import { requestDateKey } from '@/core/requests';
 import * as repo from '@/services/db/repo';
 import { getMuseum } from '@/services/museum';
 import type { MuseumDeps } from '@/services/ports';
 
 import { useMuseumData } from '../museum';
 import { objectIdOf, scheduleAnniversaries, showNoticesInForeground } from './anniversaries';
+import { isRequestResponse, scheduleRequestNotices } from './requestNotices';
 import { updateObjectOfTheDay } from './widget';
 
 const load = async (d: MuseumDeps) => ({
@@ -18,8 +20,8 @@ const load = async (d: MuseumDeps) => ({
 
 /**
  * Keeps what lives outside the app in step with the collection: the home
- * screen widget and the anniversary notices. Opens the object a tapped notice
- * names.
+ * screen widget, the anniversary notices and the request notices. Opens the
+ * object a tapped notice names, or the camera for a request.
  */
 export function useRecordKeeping(deps: MuseumDeps): void {
   const data = useMuseumData(load);
@@ -40,6 +42,13 @@ export function useRecordKeeping(deps: MuseumDeps): void {
       scheduleAnniversaries(data.museum.anniversaries, data.museum.name, data.objects, now).catch(
         (error: unknown) => console.warn('Anniversaries not scheduled', error),
       );
+      const today = requestDateKey(now);
+      scheduleRequestNotices(
+        data.museum.requestNotices,
+        data.museum.name,
+        data.objects.some((o) => o.requestDate === today),
+        now,
+      ).catch((error: unknown) => console.warn('Request notices not scheduled', error));
     };
     sync();
     // A new day may have begun while the app was in the background.
@@ -49,8 +58,10 @@ export function useRecordKeeping(deps: MuseumDeps): void {
 
   useEffect(() => {
     const objectId = objectIdOf(response);
-    if (!objectId) return;
-    router.push({ pathname: '/object/[id]', params: { id: objectId } });
+    if (objectId) router.push({ pathname: '/object/[id]', params: { id: objectId } });
+    else if (isRequestResponse(response)) {
+      router.push({ pathname: '/acquire', params: { forRequest: '1' } });
+    } else return;
     void Notifications.clearLastNotificationResponseAsync();
   }, [response]);
 }

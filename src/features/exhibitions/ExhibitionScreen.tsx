@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import * as Sharing from 'expo-sharing';
 import { useCallback, useRef, useState } from 'react';
-import { Alert, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import type { HostInstance } from 'react-native';
 import { captureRef } from 'react-native-view-shot';
 
@@ -10,12 +10,24 @@ import type { HungObject } from '@/services/db/types';
 import { getMuseum, removeExhibition, updateExhibition } from '@/services/museum';
 import type { MuseumDeps } from '@/services/ports';
 import { strings } from '@/strings';
-import { Button, Field, Frame, LabelCard, Screen, spacing, Text, useTheme } from '@/ui';
+import {
+  Button,
+  cardRadius,
+  Field,
+  LabelCard,
+  Screen,
+  spacing,
+  Sticker,
+  Text,
+  useConfirm,
+  useTheme,
+} from '@/ui';
 
 import { useDeps, useMuseumData } from '../museum';
 
 export function ExhibitionScreen() {
   const deps = useDeps();
+  const confirm = useConfirm();
   const { colors } = useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
   const load = useCallback(
@@ -52,19 +64,20 @@ export function ExhibitionScreen() {
     await Sharing.shareAsync(uri, { mimeType: 'image/png' });
   };
 
-  const confirmRemove = () =>
-    Alert.alert(exhibition.title, s.removeBody, [
-      { text: strings.office.cancel, style: 'cancel' },
-      {
-        text: s.remove,
-        style: 'destructive',
-        onPress: () => void removeExhibition(deps, exhibition.id).then(() => router.back()),
-      },
-    ]);
+  const confirmRemove = async () => {
+    const remove = await confirm({
+      title: exhibition.title,
+      body: s.removeBody,
+      action: s.remove,
+      cancel: strings.office.cancel,
+      destructive: true,
+    });
+    if (remove) await removeExhibition(deps, exhibition.id).then(() => router.back());
+  };
 
   if (editing) {
     return (
-      <Screen title={s.edit}>
+      <Screen room="catalogue" title={s.edit}>
         <Field
           label={s.titleField}
           value={editing.title}
@@ -90,21 +103,26 @@ export function ExhibitionScreen() {
   }
 
   return (
-    <Screen>
+    <Screen room="catalogue">
       <View ref={wall} collapsable={false} style={[styles.wall, { backgroundColor: colors.wall }]}>
-        <Text variant="display" accessibilityRole="header">
-          {exhibition.title}
-        </Text>
-        <Text variant="wallText" style={styles.intro}>
-          {exhibition.introText}
-        </Text>
-        {objects.map((object) =>
+        {/* The introduction panel, pasted up at the gallery's entrance. */}
+        <View style={[styles.panel, { backgroundColor: colors.card }]}>
+          <Text variant="display" color="paperInk" accessibilityRole="header">
+            {exhibition.title}
+          </Text>
+          <Text variant="wallText" color="paperInk" style={styles.intro}>
+            {exhibition.introText}
+          </Text>
+        </View>
+        {objects.map((object, index) =>
           object.label ? (
             <View key={object.id} style={styles.hanging}>
-              <Frame
+              <Sticker
+                sticker={deps.images.sticker(object.id)}
                 source={deps.images.uri(object.imagePath)}
                 description={object.label.title}
-                style={styles.frame}
+                // Hung a little crooked, alternately, as on the Gallery wall.
+                style={[styles.frame, { transform: [{ rotate: index % 2 ? '4deg' : '-4deg' }] }]}
               />
               <LabelCard label={object.label} revised={object.label.revised} style={styles.label} />
             </View>
@@ -132,9 +150,14 @@ export function ExhibitionScreen() {
 
 const styles = StyleSheet.create({
   wall: { paddingVertical: spacing.md },
-  intro: { marginTop: spacing.lg },
+  panel: {
+    padding: spacing.xl,
+    borderRadius: cardRadius,
+    transform: [{ rotate: '-1deg' }],
+  },
+  intro: { marginTop: spacing.md },
   hanging: { marginTop: spacing.xxl },
-  frame: { alignSelf: 'center', width: '84%', maxWidth: 420 },
+  frame: { alignSelf: 'center', width: '84%', maxWidth: 420, aspectRatio: 1 },
   label: { marginTop: spacing.xl, marginRight: spacing.xxl },
   footer: { marginTop: spacing.xxl, textAlign: 'center' },
   actions: { marginTop: spacing.xl, gap: spacing.sm },

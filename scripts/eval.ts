@@ -10,6 +10,7 @@ import {
   type FixtureScore,
   type RecordedRun,
 } from '@/core/evals';
+import { ValidationError } from '@/core/errors';
 import type { Label } from '@/core/label/schema';
 import { writeCheckedLabel, type WriterReply } from '@/core/pipeline';
 
@@ -31,8 +32,14 @@ async function run(name: string, imagePath: string): Promise<RecordedRun> {
       throw new Error(`No recording for ${name}. Run with --live first.`);
     return JSON.parse(await readFile(recordedPath, 'utf8')) as RecordedRun;
   }
-  const { provider } = nodeProxy();
-  const recorded: RecordedRun = { observation: await provider.observe(imagePath), replies: [] };
+  // One install id per photograph: the proxy allows 10 observations a day to each install.
+  const { provider } = nodeProxy(`eval-runner-${name}-fixture`);
+  // An unreadable reply after the proxy's retry is a result, not a crash: it scores as incorrect.
+  const observed = await provider.observe(imagePath).catch((error: unknown) => {
+    if (error instanceof ValidationError) return null;
+    throw error;
+  });
+  const recorded: RecordedRun = { observation: observed, replies: [] };
   const { observation } = screen(recorded.observation);
   if (observation && screen(recorded.observation).refusal === null) {
     await writeCheckedLabel(observation, 'critic', '2026.0', async (o, v, f) => {

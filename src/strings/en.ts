@@ -11,6 +11,16 @@ export const en = {
     name: 'The Museum of Your Stuff',
   },
 
+  /** The way back out of a room, at the top of every room but the Gallery. */
+  nav: {
+    back: 'Back',
+  },
+
+  dialog: {
+    /** The one answer to a notice. */
+    understood: 'Understood',
+  },
+
   vocabulary: {
     gallery: 'The Gallery',
     acquire: 'Acquire',
@@ -19,44 +29,230 @@ export const en = {
     wing: 'Wing',
     exhibition: 'Exhibition',
     deaccession: 'Deaccession',
-    loanOut: 'Loan out',
+    loanOut: 'Share this label',
     museumOffice: 'Museum Office',
     curatorsRequest: "The Curator's Request",
   },
 
-  founding: {
-    nameTemplate: (name: string) => `The ${name} Museum of Everyday Objects`,
-    purpose:
-      'A permanent record of the things in your life, catalogued with appropriate seriousness.',
-    nameLabel: 'The museum is named for',
-    namePlaceholder: 'A surname, a street, a cat',
-    curatorHeading: 'Appoint a curator',
-    open: 'Open the museum',
+  /**
+   * The first day: thirteen rooms from the door to the Main Hall. The proof and the paywall quote
+   * are real curator lines, not reviews; the price comes from the store (see DECISIONS.md).
+   */
+  onboarding: {
+    continue: 'Continue',
+    progress: 'Progress',
+    welcome: {
+      headline: 'Your things, finally on display.',
+      body: 'Photograph an object. A curator writes its label. It goes up on your wall.',
+      sampleDescription: 'A rubber duck, cut out as a sticker',
+      cta: 'Open my museum',
+    },
+    goal: {
+      headline: 'What brings you to the museum?',
+      options: {
+        treasures: 'I want to see my belongings as treasures.',
+        funny: 'I want something funny to send friends.',
+        record: 'I want a record of what I own.',
+        goodbye: "I'm clearing out and want to say goodbye properly.",
+        collector: 'I collect things and they need a home.',
+        curious: "I'm just curious what a curator would say.",
+      },
+    },
+    pains: {
+      headline: 'What keeps your things from getting the attention they deserve?',
+      hint: 'Choose as many as apply.',
+      options: {
+        lost: 'Their photos are lost in my camera roll.',
+        unasked: 'Nobody has asked me about them.',
+        forgotten: "I can't remember when I got half of it.",
+        dull: 'Captions I write are dull.',
+        toomuch: 'I own too much to look at it all.',
+        guilt: 'I feel guilty letting things go.',
+      },
+    },
+    proof: {
+      headline: 'The curators have already started.',
+      /** Real lines the curators wrote for the test collection (see README), not visitors' reviews. */
+      curatorLines: [
+        {
+          who: 'The Naturalist',
+          tag: 'Flamingo ornament',
+          text: 'The object survived four winters and the dog next door.',
+        },
+        {
+          who: 'The Critic',
+          tag: 'Sneakers',
+          text: 'As noted by the Director, these sneakers retired from running in 2019 but remain on the payroll.',
+        },
+        {
+          who: 'The Archaeologist',
+          tag: 'Fidget spinner',
+          text: 'Scholars suggest this fidget spinner functioned as a primitive navigational tool for small-scale maritime expeditions.',
+        },
+      ],
+    },
+    cards: {
+      headline: 'Do you recognise this?',
+      hint: 'Swipe right if you do, left if you do not.',
+      agree: 'That is me',
+      dismiss: 'Not me',
+      statements: [
+        'I have a drawer I am afraid to open.',
+        'Every object here has a story I have never told.',
+        'I keep things for reasons I cannot explain.',
+        'My camera roll is a warehouse, not a gallery.',
+      ],
+    },
+    solution: {
+      headline: 'A smarter way to look at what you own.',
+      /** Each pain is answered by one thing the museum does. */
+      items: {
+        lost: 'Every object gets its own sticker and its own place on the wall.',
+        unasked: 'A curator takes an interest, and writes it down.',
+        forgotten: 'Every object is numbered and dated on the record.',
+        dull: 'Four curators, four voices, one label each.',
+        toomuch: 'Wings and exhibitions sort the collection as it grows.',
+        guilt: 'A label and a poster keep the memory, whatever happens to the object.',
+      },
+    },
+    name: {
+      headline: 'Whose museum is it?',
+      label: 'The museum is named for',
+      placeholder: 'A surname, a street, a cat',
+      template: (name: string) => `The ${name} Museum of Everyday Objects`,
+      /** What a museum is called when the visitor would rather not say. */
+      unnamed: 'The Museum of Everyday Objects',
+      cta: 'Name my museum',
+      skip: 'Leave it unnamed',
+    },
+    curator: {
+      headline: 'Who should write your labels?',
+      cta: 'Appoint my curator',
+    },
+    camera: {
+      headline: 'Show us something you own.',
+      bullets: [
+        'Photograph it or choose from your library.',
+        'It is cut out on your phone.',
+        'Each photograph is sent once to the curator, and never kept there. Photographs of people are declined.',
+      ],
+      allow: 'Allow the camera',
+      later: 'Not now',
+    },
+    processing: 'Preparing your first gallery wall...',
+    demo: {
+      headline: 'Photograph one object.',
+      body: 'Anything. Your keys. A mug. A sock with a past.',
+      cta: 'Take the photograph',
+    },
+    notices: {
+      headline: 'Hear from your museum.',
+      bullets: [
+        'On this day: objects you added a year ago.',
+        'Anniversary notices.',
+        'The Curator’s Request, each evening.',
+      ],
+      allow: 'Allow notices',
+      later: 'Not now',
+    },
+    paywall: {
+      headline: 'Your museum, with no daily limit.',
+      /** A real label line, from a rubber duck in the test collection, not a review. */
+      quote:
+        'According to the Director, the piece supervises every bath, though it has never once helped.',
+      quoteBy: 'The Critic, on a rubber duck',
+      /** The price is the store's own string; the trial is mentioned only when the store offers one. */
+      terms: (price: string, trial: boolean, yearly: boolean) =>
+        `${trial ? 'Free to start, then ' : ''}${price}${yearly ? ' a year' : ''}`,
+      unavailable: 'The museum cannot reach the store just now.',
+      bought: 'Thank you. The museum has no daily limit for you now.',
+      free: (limit: number) => `Or keep ${limit} labels a day, free.`,
+      start: 'Start my free week',
+      restore: 'Restore purchases',
+      nothingToRestore: 'There are no purchases to restore.',
+      keepFree: 'Keep the free museum',
+    },
+  },
+
+  /** The museum after hours: the objects are left unattended and have views. */
+  night: {
+    title: 'After Hours',
+    subtitle: 'The objects have been left unattended.',
+    toGallery: 'Lights on',
+    hint: 'Tap one. It will not like it.',
+    empty: 'The museum is empty. Not even the objects are here.',
+    poked: 'Please do not touch the objects.',
+    /** What an object says when nobody is looking. `title` is the label's title. */
+    lines: [
+      (title: string) => `I am a ${title.toLowerCase()}. I was not consulted.`,
+      () => 'Has anyone seen the Director.',
+      () => 'The Critic is staring at me again.',
+      () => 'Nobody has asked how I am.',
+      () => 'Please do not file me under miscellaneous.',
+      () => 'This is not what the label said.',
+      () => 'I would like to speak to the Registrar.',
+      () => 'Do not look at my accession number.',
+      (title: string) => `Someone should dust the ${title.toLowerCase()}. It is me. I mean me.`,
+      () => 'I have notes on the lighting.',
+    ],
   },
 
   gallery: {
     collectionSummary: (objects: number, wings: number) =>
       `Collection: ${plural(objects, 'object', 'objects')} · ${plural(wings, 'wing', 'wings')}`,
-    empty: 'The collection awaits its first object. Anything you own will do.',
+    empty:
+      'The collection awaits its first object. Photograph anything you own and a curator will write its label.',
+    acquireFirst: 'Acquire the first object',
     mainHall: 'Main Hall',
     requestDismiss: 'Not today',
     expanded: 'The museum has expanded. A second wing is open.',
     /** Read for a wall label: its stop number, title and date, medium and number. */
+    /** The gallery red dot, said before the label when an object was just acquired. */
+    newAcquisition: 'New acquisition.',
     wallLabel: (stop: number, title: string, date: string, medium: string, number: string) =>
       `Stop ${stop}. ${title}, ${date}. ${medium}. ${number}`,
-    doorway: (room: string) => `Doorway to ${room}`,
     expandedAction: 'Visit the wings',
     nav: {
-      exhibitions: 'Exhibitions',
-      wings: 'Wings',
       requests: 'Requests',
       catalogue: 'Catalogue',
+      curators: 'Curators',
+      /** The exhibitions: the toolbar has room for one short word. */
+      shows: 'Shows',
       office: 'Office',
     },
+    onDisplay: (objects: number) =>
+      `${objects === 0 ? 'Opening soon' : `${plural(objects, 'object', 'objects')}.`}\nAdmission free.`,
+    newWing: 'New wing',
+    share: 'Share the museum',
+    afterHours: 'After hours',
+    /** The row of room chips, as the screen reader names it. */
+    rooms: 'Rooms',
     backup:
       'A number of objects have arrived since the collection was last exported. The museum recommends a copy.',
     backupAction: 'Export',
     backupLater: 'Later',
+  },
+
+  /** The poster: the whole museum on one tall image, for a story. */
+  poster: {
+    heading: 'Share the museum',
+    room: (n: number, of: number) => `Room ${n} of ${of}`,
+    since: (year: number) => `Est. ${year}`,
+    stub: (objects: number) => `${plural(objects, 'object', 'objects')}. Admission free.`,
+    curated: (curator: string, notes: boolean) =>
+      `Curated by ${curator}${notes ? ', with notes from the Director' : ''}.`,
+    admit: 'Admit visitor',
+    visitor: (n: number) => `No. ${n}`,
+    paint: 'The wall',
+    paints: { tomato: 'Tomato', cobalt: 'Cobalt', butter: 'Butter', mint: 'Mint', night: 'Night' },
+    share: 'Share the poster',
+    save: 'Save to photos',
+    saved: 'Saved to photos.',
+    savePermission: 'The museum needs permission to save to your photos.',
+    failed: 'The poster could not be made. Try again.',
+    describe: (museum: string, objects: number) =>
+      `A poster for ${museum}, with ${plural(objects, 'object', 'objects')} on it.`,
+    empty: 'The poster needs at least one object. Acquire something first.',
   },
 
   admission: {
@@ -85,7 +281,7 @@ export const en = {
     preview: 'The photograph, awaiting acceptance.',
     permissionTitle: 'The museum needs the camera to acquire objects.',
     permissionBody:
-      'The camera is used only while this screen is open. Photographs stay on this phone.',
+      'The camera is used only while this screen is open. Each photograph is sent once to the curator to be catalogued, and is kept only on this phone.',
     permissionAsk: 'Allow the camera',
     permissionSettings: 'Open settings',
     note: 'A note for the record (optional)',
@@ -100,7 +296,7 @@ export const en = {
     stop: (n: number) => `Stop ${n}`,
     edit: 'Edit',
     relabel: 'Another curator',
-    loanOut: 'Loan out',
+    loanOut: 'Share this label',
     moveTo: 'Move to',
     deaccession: 'Deaccession',
     deaccessionTitle: 'Deaccession this object',
@@ -111,7 +307,9 @@ export const en = {
     accessionNo: 'Accession number',
     acquired: 'Acquired',
     curator: 'Curator',
-    otherLabels: 'Other labels',
+    otherLabels: 'What each curator wrote',
+    onDisplay: 'On display',
+    hangThis: 'Hang this one',
     show: 'Display this label',
     report: 'Report this label',
     zoomHint: 'Pinch to look closer.',
@@ -152,6 +350,7 @@ export const en = {
     latest: (title: string) => `Its most recent acquisition is ${title}.`,
     closing: 'The museum thanks its Director for another year of service.',
     untitled: 'an object awaiting cataloguing',
+    titled: (title: string) => `“${title}”`,
     share: 'Share the report',
   },
 
@@ -171,16 +370,20 @@ export const en = {
     ask: 'Ask for a label',
     alreadyWritten: 'Display their label',
     queued: 'The curator has the object under consideration.',
-    hangsIn: (finish: string) => `Their labels hang in ${finish} frames.`,
-    finishes: { gilt: 'gilt', ebony: 'ebony', walnut: 'walnut', silver: 'silver' },
   },
 
   loan: {
-    heading: 'Loan out',
+    heading: 'Share this label',
     portrait: 'Post',
     story: 'Story',
-    dayWall: 'Light wall',
-    nightWall: 'Dark wall',
+    paint: 'Paint the wall',
+    paints: {
+      cobalt: 'Cobalt',
+      object: 'Butter',
+      poster: 'Tomato',
+      catalogue: 'Mint',
+      night: 'After hours',
+    },
     wallTextOn: 'Wall text shown',
     wallTextOff: 'Wall text omitted',
     share: 'Share',
@@ -188,6 +391,8 @@ export const en = {
     saved: 'Saved to photos.',
     savePermission: 'The museum needs permission to save to your photos.',
     from: (museum: string) => `From ${museum}`,
+    madeWith: 'Catalogued at The Museum of Your Stuff',
+    fileName: (accessionNo: string) => `museum-label-${accessionNo.replace(/\W/g, '-')}`,
   },
 
   report: {
@@ -202,6 +407,7 @@ export const en = {
     includePhoto: 'Include the photo',
     includePhotoHint: 'Without this, the report is sent with the label text only.',
     send: 'Send the report',
+    sentTitle: 'Received',
     sent: 'The report has been received. It will be sent when the line is restored, if it is not already.',
   },
 
@@ -222,9 +428,15 @@ export const en = {
 
   exhibitions: {
     heading: 'Exhibitions',
-    empty: 'No exhibitions have been mounted.',
+    empty:
+      'No exhibitions have been mounted. An exhibition hangs three to eight objects together under one title, with an introduction panel written by a curator.',
     new: 'Mount an exhibition',
-    tooFew: 'An exhibition needs three labelled objects.',
+    thisWeek: 'This week’s acquisitions',
+    thisWeekBody: (n: number) =>
+      `${n} objects arrived this week. The museum suggests they hang together.`,
+    thisWeekMount: 'Mount them together',
+    toGo: (n: number) =>
+      `The first exhibition can be mounted after ${n} more labelled ${n === 1 ? 'object' : 'objects'}.`,
     step: (n: number) => `Step ${n} of 3`,
     chooseObjects: 'Choose three to eight objects',
     chosen: (n: number) => `${n} chosen`,
@@ -274,6 +486,26 @@ export const en = {
     audio: 'Audio guide',
     voiceDefault: 'The phone’s voice',
     voiceOthers: 'Other voices',
+    /** The engine names voices by code ("en-au-x-aua-network"); the Director sees the accent and a number. */
+    voiceName: (language: string, n: number) => {
+      const region = language.split(/[-_]/)[1]?.toUpperCase() ?? '';
+      const accents: Record<string, string> = {
+        US: 'American',
+        GB: 'British',
+        AU: 'Australian',
+        IN: 'Indian',
+        CA: 'Canadian',
+        IE: 'Irish',
+        NZ: 'New Zealand',
+        ZA: 'South African',
+        NG: 'Nigerian',
+        SG: 'Singaporean',
+        PH: 'Philippine',
+      };
+      return `${accents[region] ?? language} English, voice ${n}`;
+    },
+    voiceNeedsConnection: 'Needs a connection',
+    voiceOffline: 'Works without a connection',
     speed: 'Speed',
     speeds: { slow: 'Slower', normal: 'Normal', fast: 'Faster' },
     sample: 'Welcome to the museum. Please do not touch the objects.',
@@ -288,7 +520,9 @@ export const en = {
     importConfirm: 'Replace the collection',
     imported: (n: number) => `${plural(n, 'object', 'objects')} imported.`,
     importFailed: 'The file is not a collection exported by this museum.',
-    anniversariesHeading: 'Anniversaries',
+    noticesHeading: 'Notices',
+    requestNotices: 'The Curator’s Request',
+    requestNoticesHint: 'The day’s request, at six in the evening, unless it has been answered.',
     anniversaries: 'Anniversary notices',
     anniversariesHint:
       'A short notice on the anniversary of each acquisition, at ten in the morning.',
@@ -302,6 +536,11 @@ export const en = {
     privacyHeading: 'Privacy',
     privacy:
       'Everything in the museum lives on this phone. There is no account. To write a label, a reduced copy of the photograph, without location or other metadata, is sent to the museum’s cataloguing service with the Director’s note, if there is one. Neither is kept there. Photographs that show a person are declined and nothing about the person is stored. Reports include the photograph only when you ask.',
+  },
+
+  requestNotice: {
+    channel: 'The Curator’s Request',
+    title: (museum: string) => museum,
   },
 
   anniversary: {
@@ -339,16 +578,26 @@ export const en = {
     /** Between title and date, and between credit source and accession number. */
     separator: ', ',
     revised: 'Revised by the Director',
+    /** The registrar's rubber stamp on a catalogued label, over the date of acquisition. */
+    stamp: 'Accessioned',
     acquiredByRequest: 'Acquired by request',
     awaitingCataloguing: 'Awaiting cataloguing',
+    /** A cataloguing attempt failed for a reason other than the line or the daily limit. */
+    retrying: 'The curator’s reply was unreadable. The museum will try again shortly.',
   },
 
   cataloguing: {
+    requestFulfilled: 'Request fulfilled',
     stillConsidering: 'The curator is still considering the work.',
     tryAgain: 'Try again',
     inProgress: 'The curator is examining the work.',
     toGallery: 'Hang it in the Gallery',
     retake: 'Acquire another',
+    tryNow: 'Try again now',
+    /** While the photograph is cut out and the label is written. */
+    holdStill: 'The museum is deciding what this is.',
+    steps: { lifted: 'Lifted', measuring: 'Measuring', label: 'Label' },
+    stepDone: (step: string) => `${step}, done`,
   },
 
   /** Keyed by ErrorMessageKey in src/core/errors.ts. */

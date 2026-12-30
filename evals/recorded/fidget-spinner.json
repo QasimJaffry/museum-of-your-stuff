@@ -1,0 +1,40 @@
+{
+  "observation": {
+    "object": "fidget spinner",
+    "synonyms": [
+      "spinner toy"
+    ],
+    "category": "toy",
+    "materials": [
+      "plastic",
+      "metal"
+    ],
+    "colours": [
+      "green",
+      "silver"
+    ],
+    "visibleText": [],
+    "sizeClass": "hand-held",
+    "condition": "new",
+    "setting": "dark textured surface",
+    "containsPerson": false,
+    "isAnimal": false,
+    "unsafe": false,
+    "confidence": 1
+  },
+  "replies": [
+    {
+      "draft": {
+        "maker": "Unknown maker (domestic, early 21st century)",
+        "title": "Fidget Spinner",
+        "date": "c. 2020s",
+        "medium": "plastic, metal",
+        "size": "Hand-held",
+        "creditSource": "Found in a junk drawer",
+        "wallText": "This green and silver object explores the tension between stasis and momentum. Through its rotation, the work interrogates the limits of kinetic equilibrium. Scholars suggest the interaction between the plastic and metal components facilitates a meditation on repetitive motion. The piece functions as a study of centrifugal force and sensory regulation."
+      },
+      "provider": "workers-ai",
+      "model": "@cf/google/gemma-4-26b-a4b-it"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "observation": {
+    "object": "hole punch",
+    "synonyms": [
+      "paper punch",
+      "perforator"
+    ],
+    "category": "office supply",
+    "materials": [
+      "metal",
+      "plastic"
+    ],
+    "colours": [
+      "grey"
+    ],
+    "visibleText": [],
+    "sizeClass": "tabletop",
+    "condition": "used",
+    "setting": "white surface",
+    "containsPerson": false,
+    "isAnimal": false,
+    "unsafe": false,
+    "confidence": 1
+  },
+  "replies": [
+    {
+      "draft": {
+        "maker": "Unknown maker (industrial, late 20th century)",
+        "title": "Hole Punch",
+        "date": "c. 2020s",
+        "medium": "metal, plastic",
+        "size": "Tabletop",
+        "creditSource": "Found in the Home Office",
+        "wallText": "This grey composition of metal and plastic sits upon a white surface. The work explores the tension between structural integrity and the necessity of absence. Scholars suggest that the perforations represent a systematic approach to void creation. Its used condition implies a history of repetitive mechanical engagement with the material world."
+      },
+      "provider": "workers-ai",
+      "model": "@cf/google/gemma-4-26b-a4b-it"
+    }
+  ]
+}

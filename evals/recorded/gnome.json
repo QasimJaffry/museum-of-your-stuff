@@ -1,0 +1,43 @@
+{
+  "observation": {
+    "object": "garden gnome",
+    "synonyms": [
+      "gnome figurine",
+      "garden ornament"
+    ],
+    "category": "garden decor",
+    "materials": [
+      "resin"
+    ],
+    "colours": [
+      "red",
+      "blue",
+      "white",
+      "pink",
+      "brown"
+    ],
+    "visibleText": [],
+    "sizeClass": "tabletop",
+    "condition": "some paint chipping and weathering",
+    "setting": "grass",
+    "containsPerson": false,
+    "isAnimal": false,
+    "unsafe": false,
+    "confidence": 1
+  },
+  "replies": [
+    {
+      "draft": {
+        "maker": "Unknown maker (domestic, late 20th century)",
+        "title": "Garden Gnome",
+        "date": "c. 20th century",
+        "medium": "resin, paint",
+        "size": "Tabletop",
+        "creditSource": "Found in the Grass",
+        "wallText": "This resin figure features a palette of red, blue, white, pink, and brown. Weathering and paint chipping suggest a history of exposure to the elements. Scholars suggest the work functions as a silent witness to the cyclical nature of growth and decay. Its presence in the grass establishes a dialogue between the manufactured and the organic."
+      },
+      "provider": "workers-ai",
+      "model": "@cf/google/gemma-4-26b-a4b-it"
+    }
+  ]
+}

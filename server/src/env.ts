@@ -29,6 +29,10 @@ export interface Env {
   DAILY_LIMIT?: string;
   /** Model calls per day across all installs. Defaults to 1500. */
   GLOBAL_DAILY_LIMIT?: string;
+  /** RevenueCat secret key (a Worker secret). Without it nobody is treated as a paying visitor. */
+  REVENUECAT_SECRET_KEY?: string;
+  /** Objects per day for a paying install. Defaults to 100. */
+  PATRON_DAILY_LIMIT?: string;
   /** JSON for GET /v1/config: flags and the daily limit. */
   CONFIG_JSON?: string;
 

@@ -1,7 +1,7 @@
 import { createContext, useContext, useMemo, type ReactNode } from 'react';
 import { useColorScheme } from 'react-native';
 
-import { palettes, type Palette, type WallName } from './tokens';
+import { palettes, rooms, type Palette, type RoomName, type WallName } from './tokens';
 
 export interface Theme {
   wall: WallName;
@@ -20,6 +20,16 @@ export function ThemeProvider({ wall, children }: ThemeProviderProps) {
   const system = useColorScheme();
   const resolved: WallName = wall ?? (system === 'dark' ? 'night' : 'day');
   const theme = useMemo<Theme>(() => ({ wall: resolved, colors: palettes[resolved] }), [resolved]);
+  return <ThemeContext.Provider value={theme}>{children}</ThemeContext.Provider>;
+}
+
+/** Repaints everything inside it in one room's colours. */
+export function RoomTheme({ room, children }: { room?: RoomName; children: ReactNode }) {
+  const outer = useContext(ThemeContext);
+  const theme = useMemo<Theme>(
+    () => (room ? { ...outer, colors: { ...outer.colors, ...rooms[room] } } : outer),
+    [outer, room],
+  );
   return <ThemeContext.Provider value={theme}>{children}</ThemeContext.Provider>;
 }
 
