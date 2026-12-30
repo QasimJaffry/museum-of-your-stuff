@@ -1,8 +1,5 @@
 {
   "image": "duck.jpg",
-  "object": [
-    "rubber duck",
-    "duck"
-  ],
+  "object": ["rubber duck", "duck"],
   "materials": []
 }

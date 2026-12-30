@@ -1,8 +1,5 @@
 {
   "image": "alarm-clock.jpg",
-  "object": [
-    "alarm clock",
-    "clock"
-  ],
+  "object": ["alarm clock", "clock"],
   "materials": []
 }

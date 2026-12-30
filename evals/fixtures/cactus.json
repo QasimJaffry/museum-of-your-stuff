@@ -1,7 +1,5 @@
 {
   "image": "cactus.jpg",
-  "object": [
-    "cactus"
-  ],
+  "object": ["cactus"],
   "materials": []
 }

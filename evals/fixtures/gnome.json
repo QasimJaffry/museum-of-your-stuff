@@ -1,8 +1,5 @@
 {
   "image": "gnome.jpg",
-  "object": [
-    "garden gnome",
-    "gnome"
-  ],
+  "object": ["garden gnome", "gnome"],
   "materials": []
 }

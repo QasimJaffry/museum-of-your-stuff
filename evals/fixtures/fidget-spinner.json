@@ -1,8 +1,5 @@
 {
   "image": "fidget-spinner.jpg",
-  "object": [
-    "fidget spinner",
-    "spinner"
-  ],
+  "object": ["fidget spinner", "spinner"],
   "materials": []
 }

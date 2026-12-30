@@ -1,10 +1,5 @@
 {
   "image": "plant-and-extinguisher.jpg",
-  "object": [
-    "plant",
-    "potted plant",
-    "monstera",
-    "houseplant"
-  ],
+  "object": ["plant", "potted plant", "monstera", "houseplant"],
   "materials": []
 }
